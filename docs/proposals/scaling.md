@@ -325,6 +325,8 @@ and be checked against the release.
   - **Memory.** 3XL ran out of memory at batch 32 on an RTX 3090, so it
     trains with `micro_batch = 16`: the same step, in two passes
     ([training/README.md](../../training/README.md#micro-batches)).
+    The launcher's automatic retry of the batch-32 run then got
+    through, on the edge of memory, so 3XL trained both ways.
   - **The calibration run.** S scored 68.13 valid and 54.26 probe at the
     end of its main phase, 506M tokens. That is 0.7 and 0.85 points
     below `vg3`'s S on 0.36.0.
@@ -335,6 +337,16 @@ and be checked against the release.
     in the evidence.
   - **Rule.** As for XL: within 1.5 points of valid, the law holds to
     203M.
+  - **Result (F62): the law holds to 205M.** 2XL scored 82.57 valid
+    (+0.4 against the prediction) and 64.76 probe. 3XL scored 83.76
+    valid (−1.2, within the rule) and 66.22 probe. On the bench, 2XL
+    passes 45.32%, 2.9 points above XL, and 3XL 45.03%, no more.
+  - **What it means for a 3090.** At 506M tokens, 2XL is the knee.
+    Doubling the model to 3XL adds 1.2 valid points where the law
+    expected 2.4, nothing on the bench, and 1.65 times the time: 5.0
+    hours against 3.0. The law gives 3XL more for a doubling of the
+    tokens (+2.6) than for a doubling of its size, so a larger model
+    pays only with more data.
 - **The learning rate per size.** It is 1e-3 at every size. Porian et
   al. (2024) warn that an untuned rate bends a size curve. XL fell
   below the prediction on the bench, so its rate is the first suspect.

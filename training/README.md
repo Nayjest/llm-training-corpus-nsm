@@ -1233,10 +1233,18 @@ Use it only where the batch does not fit:
   without it. Remove the key there: the same step costs a few percent
   less time without it.
 
-Smaller passes use the GPU a little less well. The estimate, from the
-batch timings of `training.timing`, is about 3–5% more time for two
-passes at 3XL. Activation checkpointing would save memory too, but at
-about 30% more time.
+Smaller passes use the GPU a little less well. 3XL trained twice on
+0.36.0, at batch 32 and with `micro_batch = 16`, from the same seed
+([F62](../experiments/README.md)). Two passes cost 5% of the text
+phase's throughput: 30.0k against 31.5k tokens a second. The two runs
+learned the same: their text loss agrees to the third decimal in every
+stretch of 10,000 steps, and their valid answers end at 83.73 and
+83.78. Activation checkpointing would save memory too, but at about
+30% more time.
+
+The batch of 32 without micro-batches does fit at 3XL, but only just:
+its first attempt ran out of memory on the first step, and the retry
+finished with allocator warnings all the way. Do not count on it.
 
 ## The mix of the data
 
