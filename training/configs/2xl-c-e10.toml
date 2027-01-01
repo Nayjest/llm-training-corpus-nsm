@@ -1,8 +1,8 @@
-# The scaling law above L (docs/proposals/scaling.md §5): `l-c-e10` at 2XL, twice XL: about
-# 99M parameters without the embedding (hidden 768, 14 layers, ffn 2.75x), the recipe
-# otherwise the same. Trained on the latest decoder (vg3.1) and datasets 0.36.0 with
-# training/cloud-scaling-2xl-3xl.yml, beside an S run of the same recipe that gives the
-# law its level. At batch 32 it needs about 12 GiB of a 24 GB GPU.
+# Size 2XL of the ten-epoch chat recipe: `l-c-e10` at 2XL, about 99M parameters without the
+# embedding (hidden 768, 14 layers, ffn 2.75x), the recipe otherwise the same. A standard size
+# since the scaling check (docs/proposals/scaling.md §5, F62): at 506M tokens it is the knee
+# of abilities against training time, about 3 hours on one RTX 3090. At batch 32 it needs
+# about 12 GiB of a 24 GB GPU.
 name = "2xl-c-e10"
 
 [model]

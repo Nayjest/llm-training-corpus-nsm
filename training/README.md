@@ -43,7 +43,7 @@ es, pl, uk) and compare with six-language runs only roughly.
 
 Standard training includes [contrast families](#contrast-families)
 automatically, including the main `s` command above and the
-S, M and L ten-epoch chat recipes. The trainer generates these chats
+S, M, L and 2XL ten-epoch chat recipes. The trainer generates these chats
 during packing. The release's `train.txt` alone gives the fixed corpus.
 
 `s` is the main model: the corpus's text for 30 epochs with the
@@ -2116,6 +2116,22 @@ comparison needs it.
 - **The config.** [`s-c-fast-x3-det`](configs/s-c-fast-x3-det.toml) is
   `s-c-fast-x3` with the flag. Its name is its own, so its runs never share an id
   with the plain recipe's.
+
+## Release models
+
+A datasets release is followed by its models: the standard sizes S, M, L and
+2XL of the ten-epoch chat recipe (`s-c-e10`, `m-c-e10`, `l-c-e10`,
+`2xl-c-e10`), seed 0, each scored on the chat bench, on one machine each:
+
+```bash
+python -m training.cloud up training/cloud-release.yml
+```
+
+2XL joined the standard sizes with the scaling check: at the ten epochs'
+506M tokens it is the knee of abilities against training time (F62 of
+[experiments/](../experiments/README.md)). It sets the launch's time, about
+3 hours on an RTX 3090; the four machines cost about $2. 3XL stays an
+experiment: it adds little at these tokens and needs `micro_batch` on a 24 GB GPU.
 
 ## The models of datasets 0.36.0
 
