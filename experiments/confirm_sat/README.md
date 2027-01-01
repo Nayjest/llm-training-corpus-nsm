@@ -3,7 +3,66 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg4.1`](#vg41-text-training) at all sizes.
+mixed results by language. New runs use [`vg5`](#canon-a-with-deltanet-2) at all sizes.
+
+## Canon-A with DeltaNet-2
+
+**Adopt the combined decoder as [vg5](../../training/README.md#vg5) at all sizes.**
+Adding a learned four-tap filter before the attention projections improved
+mean chat accuracy from 40.40% to 40.86% (+0.46 percentage points).
+M accounts for most of the gain. S lost six replies.
+
+| Size | vg4 correct / 2,818 | Combined correct / 2,818 | Change | vg4 parameters | Combined parameters |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 1,076 | 1,070 | −6 | 8,910,533 | 8,910,533 |
+| M | 1,115 | 1,156 | +41 | 17,297,286 | 17,288,326 |
+| L | 1,224 | 1,228 | +4 | 36,309,896 | 36,302,984 |
+| **Mean** | **1,138.3** | **1,151.3** | **+13.0** | | |
+
+**Selection.** Choose one decoder for all sizes if it increases the unweighted
+mean over S/M/L. We reused the [vg4 controls](#four-decoder-candidates-on-0360)
+at the exact same 0.36.0 snapshot (`2526fcbf`, before #602), tokenizer and
+C-e10 recipe. We checked the digests of the input IDs, loss masks and chat
+targets. Each run used seed 0, ten epochs, 35,429 text steps and 1,771 chat
+steps with late averaging. Benchmark 7.0.0 regraded both sets of 8,454
+answers. Both arms trained with vg4's PyTorch loss. Production vg5 retains
+the [vg4.1 loss](#vg41-text-training), whose rounding can affect training.
+We have no separate chat score for this combination of loss and decoder.
+
+**Where the score changed.** The combined model gained 1,060 answers and lost
+1,021. Spanish gained 28 and Polish 18. English lost 11 and Ukrainian 5.
+Belief gained 4, logic 2 and counting lost 8. Ranked transfer remained close
+to chance (49.98% to 49.78%). A single seed gives no estimate of variation
+across seeds. These results support the stated chat decision only.
+
+**Cache verification.** The first research implementation discarded the
+recurrent layer's three preceding inputs during generation. We excluded the
+first S run and interrupted M and L before evaluation. We ran all three from
+scratch with the correction. On the final weights, cached and full-prefix
+decoding agreed on all 60 next-token checks. The [archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/214e737b15e7fe7a5bbc95c4dfa412a77a08b0c8/experiments/vg4next)
+contains the input digests, raw answers, cache tests and regrading code.
+
+**Net training speed.** On the same 300 W RTX 3090, vg5 processed 1.4%
+more targets per second than vg4 and 5.9% fewer than vg4.1 on average.
+We selected vg5 for mean chat quality. The loss optimization paid for
+most of the local filters' cost. L was 0.7% slower than vg4.
+
+| Size | vg4 targets/s | vg4.1 targets/s | vg5 targets/s | vg5 vs vg4 | vg5 vs vg4.1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 381,030 | 427,072 | 396,196 | +4.0% | −7.2% |
+| M | 240,376 | 258,013 | 242,791 | +1.0% | −5.9% |
+| L | 137,010 | 142,473 | 136,044 | −0.7% | −4.5% |
+
+The [three-way timing](https://github.com/Nayjest/llm-training-corpus-nsm/tree/a8ffc55d4fb334ce95eda90960a4150764f88e9d/experiments/vg4next#final-training-comparison)
+rotated the paths through all six orders with 24 steps per window after
+24 warmup steps each. It used the full compiled text step, synthetic
+32 × 512 batch, clipping and AdamW at zero LR. The table shows medians.
+Here vg4.1 gained 7.8% over vg4. The earlier 5.5% measurement below used
+a different card. These figures exclude chat, validation and inference.
+
+The follow-up cost about $1.27 on Vast.ai, including the excluded work,
+three complete corrected runs and all timing checks. Reusing the archived
+vg4 predictions avoided three additional training runs.
 
 ## vg4.1 text training
 

@@ -41,6 +41,7 @@ class ValueGatedConfig(PreTrainedConfig):
     ffn_widths: list[int] | None = None
     # vg4 uses a Gated Delta Rule-2 update in the middle attention layer.
     delta_rank: int = 0
+    canon: bool = False
     tie_word_embeddings: bool = True
     use_cache: bool = True
     bos_token_id: int = 0
@@ -49,7 +50,7 @@ class ValueGatedConfig(PreTrainedConfig):
 
     @property
     def layer_types(self):
-        types = ["full_attention"] * self.num_hidden_layers
+        types = ["hybrid" if self.canon else "full_attention"] * self.num_hidden_layers
         if self.delta_rank:
             types[self.num_hidden_layers // 2] = "linear_attention"
         return types
@@ -157,6 +158,30 @@ def _delta_chunks(q, k, e, z, log_decay, state, chunk=64):
     return torch.cat(outputs, dim=-2)[:, :, :length], state
 
 
+def _canon(z, taps, mask=None, cache=None, depth=0):
+    """Residual Canon-A, a four-tap causal depthwise convolution."""
+    length = z.shape[1]
+    if mask is not None:
+        # The last causal query sees all unpadded keys. Ignore left padding
+        # before caching inputs so it cannot change the first real tokens.
+        if mask.ndim == 2:
+            keep = mask[:, -length:].bool()
+        else:
+            visible = mask[:, 0, -1, -length:]
+            keep = visible if visible.dtype == torch.bool else visible == 0
+        z = z.masked_fill(~keep.unsqueeze(-1), 0)
+    window = z
+    if cache is not None:
+        window = cache.update_conv_state(z.transpose(1, 2), depth, conv_kernel_size=3).transpose(1, 2)
+    if window.shape[1] < length + 3:
+        window = F.pad(window, (0, 0, length + 3 - window.shape[1], 0))
+    # Fixed shifts let the compiler fuse this without a B×T×4×D tensor.
+    y = torch.addcmul(z, z, taps[0])
+    y = torch.addcmul(y, window[:, -length-1:-1], taps[1])
+    y = torch.addcmul(y, window[:, -length-2:-2], taps[2])
+    return torch.addcmul(y, window[:, -length-3:-3], taps[3])
+
+
 class ValueGatedLayer(nn.Module):
     def __init__(self, cfg, index):
         super().__init__()
@@ -164,6 +189,7 @@ class ValueGatedLayer(nn.Module):
         self.geglu = cfg.ffn_activation == "gelu"
         self.training_geglu = None  # The trainer can install a callable. Exports stay self-contained.
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
+        self.taps = nn.Parameter(torch.zeros(4, cfg.hidden_size)) if cfg.canon else None
         self.edit = self.edit_projection(cfg) if cfg.delta_rank and index == cfg.num_hidden_layers // 2 else None
 
     @staticmethod
@@ -208,10 +234,12 @@ class ValueGatedLayer(nn.Module):
     def mix_values(self, z, v, first_v):
         return torch.lerp(v, first_v, self.mix.to(v.dtype))
 
-    def forward(self, x, phases, mask, cache, depth, first_v):
+    def forward(self, x, phases, mask, cache, depth, first_v, padding=None):
         b = self.block
         batch, length, width = x.shape
         z = b.attn_norm(x)
+        if self.taps is not None:
+            z = _canon(z, self.taps, padding, cache, depth)
         projected = b.qkv(z).view(batch, length, 3 * b.heads, b.dim)
         qk, v = projected.split((2 * b.heads, b.heads), dim=2)
         qk = b.qk_norm(qk).unflatten(2, (2, b.heads))
@@ -285,7 +313,7 @@ class ValueGatedDecoder(nn.Module):
         first_v = None
         for depth, layer in enumerate(self.layers):
             layer_mask = delta_mask if layer.edit is not None else mask
-            x, first_v = layer(x, phases, layer_mask, past_key_values, depth, first_v)
+            x, first_v = layer(x, phases, layer_mask, past_key_values, depth, first_v, delta_mask)
         return BaseModelOutputWithPast(last_hidden_state=self.norm(x),
                                        past_key_values=past_key_values if use_cache else None)
 

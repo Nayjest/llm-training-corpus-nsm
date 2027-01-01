@@ -15,7 +15,7 @@ from transformers import Qwen3ForCausalLM
 from training import common
 from training.model import build, export, load_model, prepare, sizes
 from training.train import chat_phase, optimizer_of
-from training.value_gated import ValueGatedForCausalLM, _delta_chunks
+from training.value_gated import ValueGatedForCausalLM, _canon, _delta_chunks
 
 
 def recipe(size="4xs"):
@@ -62,6 +62,8 @@ class ValueGatedTests(unittest.TestCase):
     @torch.no_grad()
     def test_delta_cache_padding_and_chunk_boundaries(self):
         net = build(recipe("s-c-e10"), 97, 0, 0).eval()
+        for layer in net.model.layers:
+            layer.taps.normal_(std=.1)
         ids = torch.randint(1, 97, (2, 71))
         mask = torch.ones_like(ids)
         mask[0, :12] = 0
@@ -85,6 +87,40 @@ class ValueGatedTests(unittest.TestCase):
         for impl in ("dynamic", "static"):
             actual = net.generate(ids, use_cache=True, cache_implementation=impl, **args)
             self.assertTrue(torch.equal(actual, expected), impl)
+
+    def test_canon_matches_causal_depthwise_convolution(self):
+        z = torch.randn(3, 10, 7, requires_grad=True)
+        taps = torch.randn(4, z.shape[-1], requires_grad=True)
+        kernel = taps.flip(0).T[:, None, :]
+        padded = torch.nn.functional.pad(z.transpose(1, 2), (3, 0))
+        wanted = z + torch.nn.functional.conv1d(padded, kernel, groups=z.shape[-1]).transpose(1, 2)
+        actual = _canon(z, taps)
+        torch.testing.assert_close(actual, wanted)
+        grad = torch.randn_like(actual)
+        torch.testing.assert_close(torch.autograd.grad(actual, (z, taps), grad),
+                                   torch.autograd.grad(wanted, (z, taps), grad))
+
+    @torch.no_grad()
+    def test_canon_left_padding_and_cached_chunks(self):
+        model = build(recipe(), 97, 0, 7).eval()
+        for layer in model.model.layers:
+            layer.taps.normal_(std=.25)
+        pos = (MASK.cumsum(-1) - 1).clamp_min(0)
+        full = model(IDS, position_ids=pos, attention_mask=MASK, use_cache=False).logits
+        single = model(IDS[1:, 2:], use_cache=False).logits
+        torch.testing.assert_close(full[1:, 2:], single)
+        for widths in ([1] * 5, [2, 1, 2], [4, 1]):
+            start, cache = 0, None
+            for width in widths:
+                end = start + width
+                result = model(IDS[:, start:end], position_ids=pos[:, start:end],
+                               attention_mask=MASK[:, :end], use_cache=True, past_key_values=cache)
+                valid = MASK[:, start:end].bool()
+                torch.testing.assert_close(result.logits[valid], full[:, start:end][valid])
+                cache, start = result.past_key_values, end
+        args = dict(attention_mask=MASK, do_sample=False, max_new_tokens=5, num_beams=3)
+        self.assertTrue(torch.equal(model.generate(IDS, use_cache=True, **args),
+                                    model.generate(IDS, use_cache=False, **args)))
 
     def test_compiled_dense_attention(self):
         net = build(recipe(), 97, 0, 7).model.train()
@@ -144,14 +180,14 @@ class ValueGatedTests(unittest.TestCase):
                 old = build(dict(cfg, model=dict(m, arch_version="2.1")), vocab, 0, 7)
                 old_count = sizes(old)["total"]
                 self.assertTrue(0 <= native - old_count < 24 * d)
-                self.assertTrue(0 <= old_count - sizes(net)["total"] < 24 * net.config.hidden_size)
+                self.assertTrue(0 <= old_count - sizes(net)["total"] < 48 * net.config.hidden_size)
                 self.assertEqual(net.config.num_attention_heads, m["heads"] + 1)
                 self.assertEqual(net.config.ffn_widths, [b.block.down.in_features for b in net.model.layers])
                 del old
                 self.assertEqual(net(IDS, use_cache=False).logits.shape, (*IDS.shape, vocab))
                 del net
 
-    def test_vg4_keeps_measured_vg31_budgets(self):
+    def test_vg5_stays_within_vg4_budgets(self):
         for size, width, depth, count in (("s", 320, 6, 8_910_533), ("m", 448, 7, 17_297_286),
                                          ("l", 576, 9, 36_309_896)):
             cfg = recipe(size + "-c-e10")
@@ -159,6 +195,11 @@ class ValueGatedTests(unittest.TestCase):
             vg31 = build(dict(cfg, model=dict(cfg["model"], arch_version="3.1")), 8192, 0, 0)
             self.assertEqual(sizes(vg31)["total"], count)
             self.assertTrue(all(b.edit is None for b in vg31.model.layers))
+            legacy = build(dict(cfg, model=dict(cfg["model"], arch_version="4.1")), 8192, 0, 0)
+            self.assertEqual(sizes(legacy)["total"], count)
+            self.assertTrue(all(b.taps is None for b in legacy.model.layers))
+            self.assertTrue(all(torch.count_nonzero(b.taps) == 0 for b in net.model.layers))
+            count -= (24 * ((depth + 5) // 6) - 4 * depth) * width
             self.assertEqual([i for i, b in enumerate(net.model.layers) if b.edit is not None], [depth // 2])
             self.assertEqual((net.config.hidden_size, len(net.model.layers), sizes(net)["total"]),
                              (width, depth, count))

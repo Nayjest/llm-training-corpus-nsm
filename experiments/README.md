@@ -923,6 +923,13 @@ are optimiser steps at batch 256.
   on S, M and L and used about 1 GiB less peak memory at batch 32 × 512.
   Chat quality and inference speed were outside this test.
 
+- **F61. Local mixing improved the hybrid's mean chat score.**
+  [vg5](confirm_sat/README.md#canon-a-with-deltanet-2) adds Canon-A in
+  every layer, including the recurrent layer. On the same 0.36.0 inputs,
+  S lost 6 replies, M gained 41 and L gained 4. Mean accuracy rose 0.46
+  percentage points on one seed. Ranked transfer stayed near chance.
+  Mean training throughput rose 1.4% vs vg4 and fell 5.9% vs vg4.1.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -1069,7 +1076,8 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    selected `vg3` for new runs (F55).
    The [0.36.0 comparison](confirm_sat/README.md#four-decoder-candidates-on-0360)
    selected `vg4` (F59). [vg4.1](confirm_sat/README.md#vg41-text-training)
-   speeds up its text loss (F60). Hold the decoder revision fixed for dataset comparisons. Track counting, uncertainty and
+   speeds up its text loss (F60). [vg5](confirm_sat/README.md#canon-a-with-deltanet-2)
+   keeps this kernel and adds local mixing (F61). Hold the decoder revision fixed for dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
    On books, check both option orders to expose fixed-letter answers.

@@ -116,11 +116,14 @@ def expand(runs: list[dict]) -> list[dict]:
         vg31 = row.get("legacy_vg31", False)
         if not isinstance(vg31, bool):
             raise ValueError("legacy_vg31 must be a boolean")
+        vg41 = row.get("legacy_vg41", False)
+        if not isinstance(vg41, bool):
+            raise ValueError("legacy_vg41 must be a boolean")
         vg4 = row.get("legacy_vg4", False)
         if not isinstance(vg4, bool):
             raise ValueError("legacy_vg4 must be a boolean")
         name = run_name(toml, legacy_qwen3=legacy, legacy_vg2=vg2, legacy_vg21=vg21,
-                        legacy_vg3=vg3, legacy_vg31=vg31, legacy_vg4=vg4)
+                        legacy_vg3=vg3, legacy_vg31=vg31, legacy_vg4=vg4, legacy_vg41=vg41)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
             out.append({"key": key, "config": shown(config), "name": name,
@@ -136,6 +139,7 @@ def expand(runs: list[dict]) -> list[dict]:
                         **({"bench": True} if bench else {}),
                         **({"legacy_vg3": True} if vg3 else {}),
                         **({"legacy_vg31": True} if vg31 else {}),
+                        **({"legacy_vg41": True} if vg41 else {}),
                         **({"legacy_vg4": True} if vg4 else {}),
                         "seed": int(seed), "epochs": row.get("epochs"), "smoke": bool(row.get("smoke")),
                         "weight": width * epochs * float(row.get("weight", 1)) * (0.02 if row.get("smoke") else 1)})
