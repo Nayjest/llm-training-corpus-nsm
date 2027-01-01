@@ -8,6 +8,18 @@ datasets. The overview table is in the
 [marks](#marks): what the generator knows of its text that the text
 does not say, kept outside it for training.
 
+## Grouped release records
+
+The six languages share three additional types. The adapters replay
+answers from the visible text and preserve the original family split.
+Look up `group:` in a record's tags to collect all the related questions.
+
+| Type | What changes across questions | Source |
+|---|---|---|
+| `dialogue` | Later turns refer back to a quantity, event or rule. Some ask what would happen under a changed condition. | [Dialogue and contrast](../nsm/transfer_release.py) |
+| `branch` | Two actors or destinations exchange the objects involved in the last actions. Each story answers the same four questions. | [Object swaps](../nsm/branch_release.py) |
+| `contrast` | Related worlds change a premise, an order, a rule or the role of an object. The group includes questions whose answers stay the same. | [Contrast families](contrast.md) |
+
 ## Dictionary records (Ukrainian)
 
 ```text

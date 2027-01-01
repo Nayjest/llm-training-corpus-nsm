@@ -968,6 +968,7 @@ def main() -> None:
     # The prefix and chat phases may replay access too. Neither may reintroduce
     # a held prompt that the rotation removed from the bounded pass.
     safe = [r for r in fit if r.type != "access" or r.lang not in rotations or r.text in rotations[r.lang].safe]
+    safe = data.training_sources(safe, dialogue_config is not None)
     first_recs = data.first_passes(safe, first)
     static = data.mixed([r for r in safe if r.type != "access" or r.lang not in rotations], weights)
     if a.smoke:

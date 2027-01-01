@@ -26,6 +26,12 @@ def corpus(tok, languages, context, *, rotation=None):
             fixed, last = rotation(lang, recs[start:])
             recs[start:] = fixed
             fresh.extend(last)
+        if any(not r.type for r in recs[start:]):
+            types = data.types(lang)
+            for r in recs[start:]:
+                r.type = types.get(r.text.strip("\n"), "")
+            del types
+        recs[start:] = data.training_sources(recs[start:], live_dialogue=True)
         print(lang, len(recs)+len(fresh), "cumulative replay candidates", flush=True)
     return recs + fresh
 

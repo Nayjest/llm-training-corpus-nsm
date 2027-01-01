@@ -58,13 +58,18 @@ def plan(name, order):
                    opening=opening, steps=steps, needs=list(dict.fromkeys(s["action"] for s in steps)))
 
 
+def leaves():
+    """Only specific, non-overlapping objects can play the two roles."""
+    # A category and one of its members ("food" and "an egg") overlap.
+    lib = library()
+    return frozenset(lib.kinds) - lib.generic - set(lib.parent.values())
+
+
 def draw(name, order, seed):
     """Cross both objects with both holders or destinations. Read truth from the final world."""
     part = plan(name, order)
     lib = library()
-    # A category and one of its members ("food" and "an egg") overlap.
-    objects = frozenset(lib.kinds) - lib.generic - set(lib.parent.values())
-    scene, world, cast = story.simulate(lib, [part], random.Random(seed), objects)
+    scene, world, cast = story.simulate(lib, [part], random.Random(seed), leaves())
     moves = [p for p in scene.props if p.action in ("take_from_place", "move_spot")]
     if len(moves) != 2:
         raise ValueError(f"{name}/{seed}: missing intervention")
@@ -88,6 +93,9 @@ def check(scenes):
     first, second = scenes
     if first.props[:-2] != second.props[:-2]:
         raise ValueError("the setup changed across the swap")
+    for a, b in zip(first.props[-2:], second.props[-2:], strict=True):
+        if a.arg("patient") == b.arg("patient") or replace(a, args=dict(a.args, patient=b.arg("patient"))) != b:
+            raise ValueError("only the patients may change across the swap")
     for scene in scenes:
         errors = validate.spaces(scene, library().actions)
         if errors or len(scene.questions) != 4 or sum(q.yes for q in scene.questions) != 2:
