@@ -1,39 +1,13 @@
-# Local ledger policies. Both forms of each line express the same relation.
-- page: ["El registro está abierto por la página {p}.", "Estos datos figuran en la página {p}."]
-  labels:
-    exam: "Resultados de exámenes"
-    parcel: "Peso de los paquetes"
-    museum: "Visitas al museo"
-    tank: "Temperatura del agua"
-    race: "Tiempos de carrera"
-    river: "Profundidad del río"
-  fact:
-    exam: ["La puntuación del último examen es de {v} puntos.", "Una alumna obtuvo {v} puntos en el examen."]
-    parcel: ["El nuevo paquete pesa {v} kg.", "La báscula marca {v} kg al pesar este paquete."]
-    museum: ["Hoy el museo ha recibido a {v} visitantes.", "Durante el día han entrado {v} personas en el museo."]
-    tank: ["El agua del depósito está a {v} °C.", "El termómetro del depósito de agua marca {v} °C."]
-    race: ["El corredor ha completado el recorrido en {v} segundos.", "Al terminar la carrera, el cronómetro marca {v} segundos."]
-    river: ["Aquí el río tiene {v} cm de profundidad.", "La profundidad del río en este punto es de {v} cm."]
-  rule:
-    add: ["En el apartado «{s}», el programa suma {k} a cada número.", "Cada valor del apartado «{s}» se incrementa en {k}."]
-    subtract: ["En el apartado «{s}», el programa resta {k} a cada número.", "Cada valor del apartado «{s}» se reduce en {k}."]
-    change: ["En el apartado «{s}», el programa siempre suma o siempre resta la misma cantidad. Cambió {e} por {r}.", "En el apartado «{s}», todos los valores se ajustan en la misma cantidad y en el mismo sentido. El programa guardó {r} en lugar de {e}."]
-    above: ["En el apartado «{s}», el programa marca todos los números mayores que {k} y solo esos.", "En el apartado «{s}» se marcan todos los valores por encima de {k}. Los demás quedan sin marcar."]
-    below: ["En el apartado «{s}», el programa marca todos los números menores que {k} y solo esos.", "En el apartado «{s}» se marcan todos los valores por debajo de {k}. Los demás quedan sin marcar."]
-    hit: ["En el apartado «{s}», el programa marca o bien todos los números mayores que {k} o bien todos los menores. Marcó el {e}.", "En el apartado «{s}», el límite es {k}. Todos los valores de un lado se marcan y los del otro quedan sin marcar. El {e} lleva una marca."]
-    miss: ["En el apartado «{s}», el programa marca o bien todos los números mayores que {k} o bien todos los menores. No marcó el {e}.", "En el apartado «{s}», el límite es {k}. Todos los valores de un lado se marcan y los del otro quedan sin marcar. El {e} no lleva ninguna marca."]
-  link:
-    same: ["En el apartado «{t}» se aplica la misma regla.", "El programa usa esta regla también en el apartado «{t}»."]
-    shift: ["En el apartado «{t}», el programa aplica la misma corrección en sentido contrario.", "En el apartado «{t}», la cantidad es la misma, pero la suma y la resta intercambian sus funciones."]
-    mark: ["En el apartado «{t}» se marcan los valores del otro lado del mismo límite.", "En el apartado «{t}» se mantiene el límite y se cambia el lado que se marca."]
-  step:
-    shift: ["¿Qué corrección hay que aplicar al nuevo valor?", "¿Cómo debe cambiar el programa el nuevo número?"]
-    mark: ["¿Qué valores se marcan en este apartado?", "¿Qué números debe marcar el programa aquí?"]
-  ask:
-    shift: ["¿Qué número guardará el programa?", "¿Qué número aparecerá en el registro?"]
-    mark: ["¿Marcará el programa esta entrada?", "¿Se marcará el nuevo valor?"]
-  answer:
-    add: "Sumar {k}."
-    subtract: "Restar {k}."
-    above: "Los valores mayores que {k}."
-    below: "Los valores menores que {k}."
+# Each setting has its own situation, intermediate question and decision.
+- tour: ["En la visita de la mañana se admiten hasta {max} personas. El límite es el mismo por la tarde. Ya hay {used} personas apuntadas para la tarde.","¿Cuántas plazas quedan para la tarde?","¿Hay sitio para un grupo de {want} personas por la tarde?"]
+  library: ["La biblioteca permite tener hasta {max} libros en préstamo a la vez. Elena ya tiene {used} libros de la biblioteca en casa.","¿Cuántos libros más puede llevarse?","¿Puede Elena llevarse otros {want} libros sin devolver ninguno?"]
+  cups: ["En cada caja caben {max} tazas. Ya hemos guardado {used} tazas en la primera caja.","¿Cuántas tazas más caben en la primera caja?","¿Caben otras {want} tazas en esa caja?"]
+  parcel: ["En correos aceptan paquetes de hasta {max} kg. El paquete ya pesa {used} kg con el embalaje.","¿Cuántos kilos más podemos añadir?","¿Aceptarán el paquete si añadimos otros {want} kg?"]
+  workshop: ["El taller tiene {max} puestos de trabajo. El primer grupo ha reservado {used}. Cada estudiante necesita un puesto propio.","¿Cuántos puestos quedan para el segundo grupo?","¿Pueden trabajar allí otros {want} estudiantes al mismo tiempo que el primer grupo?"]
+  ferry: ["El ferry puede llevar hasta {max} coches. Ya hay {used} coches a bordo.","¿Cuántas plazas para coches quedan libres?","¿Hay sitio en el ferry para otros {want} coches?"]
+  bus: ["Han cambiado las horas de salida de dos autobuses, manteniendo el intervalo entre ambos. El primero sale ahora a las {new} en vez de a las {old}. El segundo salía a las {next}.","¿Cuántos minutos ha cambiado la hora de salida del primero?","¿A qué hora sale ahora el segundo autobús?"]
+  school: ["El colegio ha cambiado la hora de entrada sin cambiar la duración de las clases ni la de los recreos. La primera clase empieza ahora a las {new} en vez de a las {old}. La clase de música empezaba a las {next}.","¿En cuántos minutos ha cambiado la hora de entrada?","¿A qué hora empieza ahora la clase de música?"]
+  clinic: ["La médica ha cambiado todas las citas, manteniendo los intervalos entre ellas. Ahora espera al primer paciente a las {new} en vez de a las {old}. Elena tenía cita a las {next}.","¿En cuántos minutos ha cambiado la hora de la primera cita?","¿A qué hora tiene cita Elena ahora?"]
+  museum: ["El museo abre ahora a las {new} en vez de a las {old}. La visita guiada empezaba a las {next}. El tiempo entre la apertura y el inicio de la visita sigue siendo el mismo.","¿En cuántos minutos ha cambiado la hora de apertura?","¿A qué hora empieza ahora la visita guiada?"]
+  cinema: ["El cine ha cambiado el horario de todas las sesiones, manteniendo los intervalos entre ellas. La primera empieza ahora a las {new} en vez de a las {old}. La película de dibujos animados empezaba a las {next}.","¿En cuántos minutos ha cambiado el inicio de la primera sesión?","¿A qué hora empieza ahora la película de dibujos animados?"]
+  weather: ["El informativo empieza ahora a las {new} en vez de a las {old}. El pronóstico del tiempo empezaba a las {next}. Se mantiene el intervalo entre el inicio de ambos programas.","¿En cuántos minutos ha cambiado el inicio del informativo?","¿A qué hora empieza ahora el pronóstico del tiempo?"]
