@@ -928,6 +928,7 @@ are optimiser steps at batch 256.
   every layer, including the recurrent layer. On the same 0.36.0 inputs,
   S lost 6 replies, M gained 41 and L gained 4. Mean accuracy rose 0.46
   percentage points on one seed. Ranked transfer stayed near chance.
+  Mean training throughput rose 1.4% vs vg4 and fell 5.9% vs vg4.1.
 
 ## Rules for every experiment
 

@@ -42,6 +42,28 @@ scratch with the correction. On the final weights, cached and full-prefix
 decoding agreed on all 60 next-token checks. The [archive](https://github.com/Nayjest/llm-training-corpus-nsm/tree/214e737b15e7fe7a5bbc95c4dfa412a77a08b0c8/experiments/vg4next)
 contains the input digests, raw answers, cache tests and regrading code.
 
+**Net training speed.** On the same 300 W RTX 3090, vg5 processed 1.4%
+more targets per second than vg4 and 5.9% fewer than vg4.1 on average.
+We selected vg5 for mean chat quality. The loss optimization paid for
+most of the local filters' cost. L was 0.7% slower than vg4.
+
+| Size | vg4 targets/s | vg4.1 targets/s | vg5 targets/s | vg5 vs vg4 | vg5 vs vg4.1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 381,030 | 427,072 | 396,196 | +4.0% | −7.2% |
+| M | 240,376 | 258,013 | 242,791 | +1.0% | −5.9% |
+| L | 137,010 | 142,473 | 136,044 | −0.7% | −4.5% |
+
+The [three-way timing](https://github.com/Nayjest/llm-training-corpus-nsm/tree/a8ffc55d4fb334ce95eda90960a4150764f88e9d/experiments/vg4next#final-training-comparison)
+rotated the paths through all six orders with 24 steps per window after
+24 warmup steps each. It used the full compiled text step, synthetic
+32 × 512 batch, clipping and AdamW at zero LR. The table shows medians.
+Here vg4.1 gained 7.8% over vg4. The earlier 5.5% measurement below used
+a different card. These figures exclude chat, validation and inference.
+
+The follow-up cost about $1.26 on Vast.ai, including the excluded work,
+three complete corrected runs and all timing checks. Reusing the archived
+vg4 predictions avoided three additional training runs.
+
 ## vg4.1 text training
 
 **Use the fused text loss across all sizes.** [vg4.1](../../training/README.md#vg41)
