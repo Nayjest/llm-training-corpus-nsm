@@ -50,7 +50,7 @@ class TextDecoder(unittest.TestCase):
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "torch")
             deterministic.return_value = False
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "triton")
-            for version in (3, "3.1", 4, "4.1"):
+            for version in (3, "3.1", 4, "4.1", 5):
                 self.assertEqual(train.training_geglu(net, version, "inductor", None), "triton")
             self.assertTrue(all(b.training_geglu is not None for b in net.model.layers))
             self.assertEqual(tuple(net.state_dict()), keys)
@@ -87,6 +87,7 @@ class TextDecoder(unittest.TestCase):
         for version in (1, 2, "2.1", 3, "3.1", 4):
             self.assertEqual(train.text_ce_backend(version, 8192, "triton", None), "torch")
         self.assertEqual(train.text_ce_backend("4.1", 8192, "triton", None), "triton")
+        self.assertEqual(train.text_ce_backend(5, 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend("4.1", 4096, "triton", None), "torch")
         self.assertEqual(train.text_ce_backend("4.1", 8192, "torch", None), "torch")
         for prior in ({}, {"text_ce_backend": "torch"}, {"text_ce_backend": "triton"}):
