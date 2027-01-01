@@ -201,7 +201,7 @@ def training_geglu(model, version, text_backend, previous):
     if getattr(model.config, "ffn_activation", None) != "gelu":
         return None
     use = text_backend == "inductor" if previous is None else previous.get("geglu_backend") == "triton"
-    if (common.network(version) not in ("2.1", 3, 4, 5) or not use or not supports_inductor(model)
+    if (common.network(version) not in ("2.1", 3, 4, 5, 6) or not use or not supports_inductor(model)
             or torch.are_deterministic_algorithms_enabled()):
         return "torch"
     from training.fused_geglu import Fused
@@ -212,7 +212,7 @@ def training_geglu(model, version, text_backend, previous):
 
 def training_canon(model, version, text_backend, geglu_backend, previous):
     """Use the verified dense S/M/L kernels. Preserve the prior run's selection."""
-    if (version != "5.1" or text_backend != "inductor" or geglu_backend != "triton"
+    if (version not in ("5.1", 6) or text_backend != "inductor" or geglu_backend != "triton"
             or model.config.hidden_size not in (320, 448, 576)
             or (previous is not None and previous.get("canon_backend") != "triton")
             or torch.are_deterministic_algorithms_enabled()):
@@ -226,7 +226,7 @@ def training_canon(model, version, text_backend, geglu_backend, previous):
 
 def text_ce_backend(version, vocab, geglu_backend, previous):
     """Follow the training kernel selection and preserve older runs' loss arithmetic."""
-    if version not in ("4.1", 5, "5.1") or vocab != 8192 or geglu_backend != "triton":
+    if version not in ("4.1", 5, "5.1", 6) or vocab != 8192 or geglu_backend != "triton":
         return "torch"
     return "triton" if previous is None or previous.get("text_ce_backend") == "triton" else "torch"
 
@@ -731,6 +731,8 @@ def main() -> None:
                         help="retain vg3: its tokenizer, which splits some decisive words, and its id")
     legacy.add_argument("--legacy-vg3.1", dest="legacy_vg31", action="store_true",
                         help="retain the vg3.1 decoder, whole-word tokenizer and run id")
+    legacy.add_argument("--legacy-vg5.1", dest="legacy_vg51", action="store_true",
+                        help="retain the vg5.1 network, training arithmetic and id")
     legacy.add_argument("--legacy-vg5", action="store_true", help="retain the original vg5 training arithmetic and id")
     legacy.add_argument("--legacy-vg4.1", dest="legacy_vg41", action="store_true",
                         help="retain the vg4.1 network, text loss and id")
@@ -777,7 +779,7 @@ def main() -> None:
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
         legacy_vg = dict(legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3,
                          legacy_vg31=a.legacy_vg31, legacy_vg4=a.legacy_vg4, legacy_vg41=a.legacy_vg41,
-                         legacy_vg5=a.legacy_vg5)
+                         legacy_vg5=a.legacy_vg5, legacy_vg51=a.legacy_vg51)
         code_version = common.arch_version(m["arch"], **legacy_vg)
     except ValueError as e:
         ap.error(str(e))
@@ -1155,7 +1157,7 @@ def main() -> None:
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
-    if common.network(m["arch_version"]) in (3, 4, 5):
+    if common.network(m["arch_version"]) in (3, 4, 5, 6):
         c = model.config
         info["decoder_shape"] = dict(hidden_size=c.hidden_size, layers=c.num_hidden_layers,
                                      heads=c.num_attention_heads, head_dim=c.head_dim, ffn_widths=c.ffn_widths)
@@ -1424,7 +1426,7 @@ def main() -> None:
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
                                         contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
-                                        ema=common.network(m["arch_version"]) in (3, 4, 5))
+                                        ema=common.network(m["arch_version"]) in (3, 4, 5, 6))
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:

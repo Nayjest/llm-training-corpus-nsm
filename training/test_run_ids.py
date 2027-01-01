@@ -36,7 +36,8 @@ class Names(unittest.TestCase):
     def test_the_name_ends_with_the_decoder_and_its_version_then_the_tag(self):
         cfg = {"name": "qwen3-l-c-e10", "model": {"arch": "value_gated"}, "books": {"enabled": False},
                "chat": {"instruction_rate": 0.5}}
-        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-inplace0.5-vg5.1")
+        self.assertEqual(common.run_name(cfg), "qwen3-l-c-e10-inplace0.5-vg6")
+        self.assertEqual(common.run_name(cfg, legacy_vg51=True), "qwen3-l-c-e10-inplace0.5-vg5.1")
         self.assertEqual(common.run_name(cfg, legacy_vg5=True), "qwen3-l-c-e10-inplace0.5-vg5")
         self.assertEqual(common.run_name(cfg, legacy_vg41=True), "qwen3-l-c-e10-inplace0.5-vg4.1")
         self.assertEqual(common.run_name(cfg, legacy_vg4=True), "qwen3-l-c-e10-inplace0.5-vg4")
@@ -45,7 +46,7 @@ class Names(unittest.TestCase):
         self.assertEqual(common.run_name(cfg, legacy_vg21=True), "qwen3-l-c-e10-inplace0.5-vg2.1")
         self.assertEqual(common.run_name(cfg, legacy_qwen3=True), "qwen3-l-c-e10-inplace0.5-qwen3v1")
         self.assertEqual(common.run_name({**cfg, "model": {"arch": "qwen3"}}), "qwen3-l-c-e10-inplace0.5-qwen3v1")
-        self.assertEqual(common.run_name({**cfg, "tag": "x"}), "qwen3-l-c-e10-inplace0.5-vg5.1-x")
+        self.assertEqual(common.run_name({**cfg, "tag": "x"}), "qwen3-l-c-e10-inplace0.5-vg6-x")
         for two in ({"legacy_vg3": True, "legacy_vg21": True}, {"legacy_vg3": True, "legacy_vg2": True}):
             with self.subTest(flags=two), self.assertRaisesRegex(ValueError, "no other legacy flag"):
                 common.run_name(cfg, **two)
@@ -153,7 +154,7 @@ class Trainer(unittest.TestCase):
                 said = str(caught.exception)
                 self.assertIn("holds a run (started 2026-12-28T16:50:24, qwen3", said)
                 self.assertIn("--tag <word>", said)
-                self.assertIn("_4xs-vg5.1-<word>_dtest_s0", said)
+                self.assertIn("_4xs-vg6-<word>_dtest_s0", said)
                 self.assertEqual(json.loads((folder / "run.json").read_text(encoding="utf-8"))["started"],
                                  "2026-12-28T16:50:24")             # untouched
 
@@ -216,7 +217,7 @@ class Trainer(unittest.TestCase):
             common.write_json(Path(tmp) / "runs" / self.run_id(versioned=False) / "run.json", info())
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
-            self.assertTrue(self.run_id().endswith("_4xs-vg5.1_dtest_s0"))
+            self.assertTrue(self.run_id().endswith("_4xs-vg6_dtest_s0"))
             self.assertTrue((Path(tmp) / "runs" / self.run_id()).is_dir())
 
     def test_an_unversioned_qwen3_run_keeps_its_name(self):
@@ -256,15 +257,15 @@ class Trainer(unittest.TestCase):
     def test_unversioned_value_gated_cannot_resume_as_geglu(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.unfinished(tmp, self.run_id(versioned=False), arch="value_gated")
-            with self.assertRaisesRegex(SystemExit, "trains value_gated v1, and this code has v5.1"):
+            with self.assertRaisesRegex(SystemExit, "trains value_gated v1, and this code has v6"):
                 self.main(tmp, "--resume")
             self.assertFalse((Path(tmp) / "runs" / self.run_id()).exists())
-            self.assertTrue(self.run_id().endswith("-vg5.1_dtest_s0"))
+            self.assertTrue(self.run_id().endswith("-vg6_dtest_s0"))
             self.assertTrue((folder / "run.json").exists())
 
     def test_vg21_resumes_only_with_compatibility_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg5.1_", "-vg2.1_")
+            old = self.run_id().replace("-vg6_", "-vg2.1_")
             self.unfinished(tmp, old, arch="value_gated", version="2.1")
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
@@ -273,16 +274,26 @@ class Trainer(unittest.TestCase):
 
     def test_vg2_resumes_only_with_compatibility_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg5.1_", "-vg2_")
+            old = self.run_id().replace("-vg6_", "-vg2_")
             self.unfinished(tmp, old, arch="value_gated", version=2)
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
             with self.assertRaisesRegex(RuntimeError, f"resuming {old}$"):
                 self.main(tmp, "--legacy-vg2", "--resume")
 
+    def test_vg51_resumes_only_with_compatibility_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = self.run_id().replace("-vg6_", "-vg5.1_")
+            self.unfinished(tmp, old, arch="value_gated", version="5.1")
+            with self.assertRaisesRegex(RuntimeError, "past the folders"):
+                self.main(tmp, "--resume")
+            self.assertTrue((Path(tmp) / "runs" / self.run_id()).is_dir())
+            with self.assertRaisesRegex(RuntimeError, f"resuming {old}$"):
+                self.main(tmp, "--legacy-vg5.1", "--resume")
+
     def test_vg5_resumes_only_with_compatibility_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg5.1_", "-vg5_")
+            old = self.run_id().replace("-vg6_", "-vg5_")
             self.unfinished(tmp, old, arch="value_gated", version=5)
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
@@ -292,7 +303,7 @@ class Trainer(unittest.TestCase):
 
     def test_vg41_resumes_only_with_compatibility_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg5.1_", "-vg4.1_")
+            old = self.run_id().replace("-vg6_", "-vg4.1_")
             self.unfinished(tmp, old, arch="value_gated", version="4.1")
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
@@ -302,7 +313,7 @@ class Trainer(unittest.TestCase):
 
     def test_vg4_resumes_only_with_compatibility_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg5.1_", "-vg4_")
+            old = self.run_id().replace("-vg6_", "-vg4_")
             self.unfinished(tmp, old, arch="value_gated", version=4)
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
@@ -312,7 +323,7 @@ class Trainer(unittest.TestCase):
 
     def test_vg31_resumes_only_with_compatibility_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg5.1_", "-vg3.1_")
+            old = self.run_id().replace("-vg6_", "-vg3.1_")
             self.unfinished(tmp, old, arch="value_gated", version="3.1")
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
@@ -322,9 +333,9 @@ class Trainer(unittest.TestCase):
 
     def test_vg3_resumes_only_with_compatibility_flag(self):
         """A vg3 run, begun before vg3.1, goes on under its own name only with --legacy-vg3; plain
-        --resume starts a vg5.1 run beside it."""
+        --resume starts a vg6 run beside it."""
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg5.1_", "-vg3_")
+            old = self.run_id().replace("-vg6_", "-vg3_")
             self.unfinished(tmp, old, arch="value_gated", version=3)
             with self.assertRaisesRegex(RuntimeError, "past the folders"):
                 self.main(tmp, "--resume")
@@ -340,7 +351,8 @@ class Trainer(unittest.TestCase):
         def chosen(cfg, version):
             asked.append(common.whole_words(cfg))
             return "test"
-        for flags, config, whole in (((), CONFIG, True), (("--legacy-vg5",), CONFIG, True),
+        for flags, config, whole in (((), CONFIG, True), (("--legacy-vg5.1",), CONFIG, True),
+                                       (("--legacy-vg5",), CONFIG, True),
                                        (("--legacy-vg4.1",), CONFIG, True),
                                        (("--legacy-vg4",), CONFIG, True),
                                      (("--legacy-vg3.1",), CONFIG, True),
@@ -358,7 +370,7 @@ class Trainer(unittest.TestCase):
                     self.main(tmp, *flags, config=config, chosen=chosen)
                 self.assertEqual(asked, [whole])
         with tempfile.TemporaryDirectory() as tmp:
-            old = self.run_id().replace("-vg5.1_", "-vg3_")
+            old = self.run_id().replace("-vg6_", "-vg3_")
             self.unfinished(tmp, old, arch="value_gated", version=3)
             asked.clear()
             with self.assertRaisesRegex(RuntimeError, f"resuming {old}$"):
@@ -428,6 +440,7 @@ class DecoderVersions(unittest.TestCase):
     KNOWN["value_gated", "4.1"] = KNOWN["value_gated", 4]
     KNOWN["value_gated", 5] = ("7c857d60e77f", [-323.9125, 966.0535, -1.0765, -2.0397])
     KNOWN["value_gated", "5.1"] = KNOWN["value_gated", 5]
+    KNOWN["value_gated", 6] = ("6e57b84dd37f", [-18.8297, 748.4512, 0.3322, -1.4103])
 
     def test_a_decoders_outputs_change_only_with_its_version(self):
         current = {(arch, version) for arch, (_, version) in common.DECODERS.items()}
