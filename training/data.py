@@ -507,6 +507,17 @@ def packed(recs: list[Record], context: int, eos: int, seed: int, epoch: int,
     return seqs, fill, torch.from_numpy(mask.reshape(n_rows, context))
 
 
+def training_sources(recs: list[Record], live_dialogue: bool) -> list[Record]:
+    """Keep one source per family for main, prefix and chat replay.
+
+    Standard runs draw contrast in padding. Controlled runs either draw
+    their own mix or disable it altogether. Only the dedicated dialogue
+    experiment supplies its own multi-turn records. Evaluation and
+    standalone consumers keep the published samples.
+    """
+    return [r for r in recs if r.type != "contrast" and not (live_dialogue and r.type == "dialogue")]
+
+
 def fitting(recs: list[Record], context: int) -> list[Record]:
     """The records that fit a sequence with their separators."""
     return [r for r in recs if r.size + 1 <= context]

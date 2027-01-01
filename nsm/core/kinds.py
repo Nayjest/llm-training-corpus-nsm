@@ -20,3 +20,7 @@ ONE_PASS = ("clock", "calendar", "explain", "science", "measure", "geography", "
             "translate", "application", "pretend", "vocabulary", "access", "transfer",
             "instruct", "structured")
 RECORDS = ("arithmetic", *ONE_PASS, "words", "talk", "meaning")
+
+# These have their own grammars, replay checks and family splitters.
+# The release takes complete groups, never independent one-pass records.
+GROUPED = ("dialogue", "branch", "contrast")

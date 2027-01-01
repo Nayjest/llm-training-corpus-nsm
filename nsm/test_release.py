@@ -131,6 +131,30 @@ class Probe(unittest.TestCase):
         item = Item(type=type, text=text, tags=frozenset(tags), word=word)
         return release.split_of(item, self.held[code])
 
+    def test_group_admission_and_split(self):
+        held = self.held["en"]
+        items = [Item("story", text="Already in train.")]
+
+        def pair(a, b):
+            return [Item("dialogue", text=t) for t in (a, b)]
+
+        stats = release.add_groups(items, [
+            ("train", "a", pair("One.", "Already in train.")),
+            ("train", "b", pair("One.", "A new medicine.")),
+            ("valid", "c", pair("One.", "Two.")),
+            ("probe", "d", pair("Three.", "Three.")),
+            ("probe", "e", pair("Four.", "Five.")),
+        ], held)
+        self.assertEqual(stats["dialogue"], {"generated": 10, "duplicate": 4, "held": 2, "valid": 2, "probe": 2})
+        self.assertEqual([release.split_of(i, held) for i in items[1:]], ["valid", "valid", "probe", "probe"])
+        self.assertEqual([i.draw for i in items[1:]], ["c:0", "c:1", "e:0", "e:1"])
+        self.assertIn("group:c", items[1].tags)
+
+    def test_group_cannot_cross_splits(self):
+        with self.assertRaises(ValueError):
+            release.add_groups([], [(s, "a", [Item("branch", text=s)]) for s in ("train", "valid")],
+                               self.held["en"])
+
     def test_combination_by_the_text(self):
         # the scene had a red cup; the record asks only where the cup is
         self.assertNotEqual(self.split("> Is “Where is the cup?” a question?\n< Yes.",
