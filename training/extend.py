@@ -275,7 +275,7 @@ def main() -> None:
     arch, arch_version = common.decoder(src)
     # a vg3 run reads its own tokenizer, so vg3.1's whole words change nothing for it
     if (arch_version != common.arch_version(arch)
-            and (arch, common.network(arch_version)) not in {("value_gated", "2.1"), ("value_gated", 3), ("value_gated", 4)}):
+            and (arch, common.network(arch_version)) not in {("value_gated", "2.1"), ("value_gated", 3), ("value_gated", 4), ("value_gated", 5)}):
         raise SystemExit(f"{a.run} trained {arch} v{arch_version}, and this code has v{common.arch_version(arch)}: "
                          f"its weights mean something else here; see {common.RUN_IDS}")
     m.setdefault("arch_version", arch_version)

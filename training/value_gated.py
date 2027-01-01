@@ -187,6 +187,7 @@ class ValueGatedLayer(nn.Module):
         super().__init__()
         self.block = _Block(cfg, index)
         self.geglu = cfg.ffn_activation == "gelu"
+        self.training_canon = None
         self.training_geglu = None  # The trainer can install a callable. Exports stay self-contained.
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
         self.taps = nn.Parameter(torch.zeros(4, cfg.hidden_size)) if cfg.canon else None
@@ -237,9 +238,17 @@ class ValueGatedLayer(nn.Module):
     def forward(self, x, phases, mask, cache, depth, first_v, padding=None):
         b = self.block
         batch, length, width = x.shape
-        z = b.attn_norm(x)
-        if self.taps is not None:
-            z = _canon(z, self.taps, padding, cache, depth)
+        # Only the dense, fixed-shape text graph uses the fused operation.
+        if (self.training_canon is not None and self.training and torch.compiler.is_compiling()
+                and torch.is_grad_enabled() and mask is None and padding is None and cache is None
+                and x.is_cuda and x.dtype == b.attn_norm.weight.dtype == self.taps.dtype == torch.float32
+                and x.is_contiguous() and b.attn_norm.weight.is_contiguous() and self.taps.is_contiguous()
+                and 0 < batch * length <= 65535 and not torch.are_deterministic_algorithms_enabled()):
+            z = self.training_canon(x, b.attn_norm.weight, self.taps, b.attn_norm.eps)
+        else:
+            z = b.attn_norm(x)
+            if self.taps is not None:
+                z = _canon(z, self.taps, padding, cache, depth)
         projected = b.qkv(z).view(batch, length, 3 * b.heads, b.dim)
         qk, v = projected.split((2 * b.heads, b.heads), dim=2)
         qk = b.qk_norm(qk).unflatten(2, (2, b.heads))

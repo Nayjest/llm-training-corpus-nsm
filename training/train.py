@@ -203,9 +203,23 @@ def training_geglu(model, version, text_backend, previous):
     return "triton"
 
 
+def training_canon(model, version, text_backend, geglu_backend, previous):
+    """Use the verified dense S/M/L kernels. Preserve the prior run's selection."""
+    if (version != "5.1" or text_backend != "inductor" or geglu_backend != "triton"
+            or model.config.hidden_size not in (320, 448, 576)
+            or (previous is not None and previous.get("canon_backend") != "triton")
+            or torch.are_deterministic_algorithms_enabled()):
+        return "torch"
+    from training.fused_canon import Fused
+    for layer in model.model.layers:
+        if layer.taps is not None:
+            layer.training_canon = Fused.apply
+    return "triton"
+
+
 def text_ce_backend(version, vocab, geglu_backend, previous):
     """Follow the training kernel selection and preserve older runs' loss arithmetic."""
-    if version not in ("4.1", 5) or vocab != 8192 or geglu_backend != "triton":
+    if version not in ("4.1", 5, "5.1") or vocab != 8192 or geglu_backend != "triton":
         return "torch"
     return "triton" if previous is None or previous.get("text_ce_backend") == "triton" else "torch"
 
@@ -651,6 +665,7 @@ def main() -> None:
                         help="retain vg3: its tokenizer, which splits some decisive words, and its id")
     legacy.add_argument("--legacy-vg3.1", dest="legacy_vg31", action="store_true",
                         help="retain the vg3.1 decoder, whole-word tokenizer and run id")
+    legacy.add_argument("--legacy-vg5", action="store_true", help="retain the original vg5 training arithmetic and id")
     legacy.add_argument("--legacy-vg4.1", dest="legacy_vg41", action="store_true",
                         help="retain the vg4.1 network, text loss and id")
     legacy.add_argument("--legacy-vg4", action="store_true", help="retain the original vg4 training arithmetic and id")
@@ -695,7 +710,8 @@ def main() -> None:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
         legacy_vg = dict(legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3,
-                         legacy_vg31=a.legacy_vg31, legacy_vg4=a.legacy_vg4, legacy_vg41=a.legacy_vg41)
+                         legacy_vg31=a.legacy_vg31, legacy_vg4=a.legacy_vg4, legacy_vg41=a.legacy_vg41,
+                         legacy_vg5=a.legacy_vg5)
         code_version = common.arch_version(m["arch"], **legacy_vg)
     except ValueError as e:
         ap.error(str(e))
@@ -1027,6 +1043,7 @@ def main() -> None:
     prior_run = before if state is not None else None
     geglu_backend = training_geglu(model, m["arch_version"], text_backend, prior_run)
     ce_backend = text_ce_backend(m["arch_version"], model.config.vocab_size, geglu_backend, prior_run)
+    canon_backend = training_canon(model, m["arch_version"], text_backend, geglu_backend, prior_run)
     git = common.git()
     if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
@@ -1062,7 +1079,7 @@ def main() -> None:
                                       if sized_by_records else {})}}
                        if stream else {})},
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
-        "geglu_backend": geglu_backend, "text_ce_backend": ce_backend,
+        "geglu_backend": geglu_backend, "text_ce_backend": ce_backend, "canon_backend": canon_backend,
         "steps": total_steps, "text_backend": text_backend, "git": {k: v for k, v in git.items() if k != "diff"},
         **({"periodic": plan} if plan else {}),
         "environment": common.environment(),
@@ -1091,7 +1108,8 @@ def main() -> None:
                 raise SystemExit("book run inputs changed since the checkpoint")
         info = {**before, "resumed": [*before.get("resumed", []), {
             "at": info["started"], "step": state["step"], "git": info["git"], "text_backend": text_backend,
-            "geglu_backend": geglu_backend, "text_ce_backend": ce_backend, "environment": info["environment"]}]}
+            "geglu_backend": geglu_backend, "text_ce_backend": ce_backend, "canon_backend": canon_backend,
+            "environment": info["environment"]}]}
         keep_rows(metrics, state["step"])
     write_json(folder / "run.json", info)
     print(f"{info['parameters']['total']:,} parameters, {len(train_recs):,} records, "
@@ -1444,7 +1462,7 @@ def main() -> None:
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
             "id": run_id, "config": cfg["name"], "arch": m["arch"], "arch_version": m["arch_version"],
-            "geglu_backend": geglu_backend, "text_ce_backend": ce_backend,
+            "geglu_backend": geglu_backend, "text_ce_backend": ce_backend, "canon_backend": canon_backend,
             "seed": a.seed, "dataset": version,
             "tokenizer": tok_name, "parameters": info["parameters"]["total"], "epochs": epochs,
             "tokens": tokens, "seconds": round(seconds), "train": results["train/mean"],
