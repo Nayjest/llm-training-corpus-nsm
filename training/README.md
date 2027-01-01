@@ -1912,28 +1912,36 @@ NSM_TRAIN_SMOKE=1 python -m unittest training.test_skills    # and without it: t
 
 ## Fresh structured records
 
-The `structured` records (tables, CSV, JSON, YAML, HTML and the rest of
-[docs/proposals/formats.md](../docs/proposals/formats.md)) come in the
-release as a fixed sample of 3,000 a language, for whoever reads the
-datasets. Training reads the type anew instead, as the skill stream
-reads the symbolic skills (§8 of the proposal, D9):
+New runs of the standard recipes directly under `training/configs/` draw
+fresh tables, CSV, JSON, YAML, HTML and other `structured` records each
+epoch ([formats §8](../docs/proposals/formats.md)). No setting is needed.
+Each language gets the tokens its fixed training sample would occupy in
+that epoch's actual layouts, including separators. Pool repetitions
+count toward the budget and a smoke run pays only for its subsample.
+Records have to fit whole. The number of packed rows and therefore steps
+can vary slightly. The release sample stays available in the datasets,
+and valid and probe keep their original records.
 
-```toml
-[structured]
-share = 0.07              # of each epoch's tokens, and so about of its rows
-```
+[`structured_stream.py`](structured_stream.py) draws from
+`nsm.core.structured.fresh` in the release's proportions (read, transform,
+convert, repair as 10 : 8 : 8 : 4 before filtering). Epoch `e` starts at
+draw `e × 1,000,000` of each family. Planning excludes repeated texts
+and keeps the selected texts compressed in memory for packing and chat
+replay. A resumed run rebuilds the same sequence from the seed.
+`run.json` records `dataset.structured.mode = "release_budget"` and the
+budget, tokens, count and digest per language and epoch before book
+replacement.
 
-Each epoch then draws its own records from the run's seed
-(`nsm.core.structured.fresh`, through
-[`structured_stream.py`](structured_stream.py)): the four families in
-the release's shares (read, transform, convert, repair as 10 : 8 : 8 :
-4), the languages of the run in equal parts, `share` of the epoch's
-tokens in all. A longer run reads more new records and repeats none:
-epoch `e` draws from draw `e × 1,000,000` on, so its records depend on
-the seed, the epoch and the language alone, and a resumed run reads the
-ones it would have read. The release's `structured` records then stay
-out of train (valid and probe keep them), as `[skills]` leaves out the
-release's `symbolic`. Two rules keep a fresh record out of training:
+Older checkpoints without this mode keep their original schedule.
+Archive and experiment recipes, legacy decoder flags, explicit weights
+or first passes for this type and explicit `[structured]` settings retain
+their previous behavior. For a fixed-sample comparison use
+`[structured] share = 0`. A positive share such as `share = 0.07` keeps
+the original additive stream, sized from the remaining static corpus
+and divided equally among supported languages. Give comparisons their
+own run tags.
+
+Both streams filter their draws.
 
 - a record that shows a hold-out of `schemas.yaml` (§7: a held schema,
   pair, task–format cell, size, or the held-out names) is never drawn.

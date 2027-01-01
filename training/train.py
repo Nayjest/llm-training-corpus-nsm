@@ -77,12 +77,10 @@ it changes a run whose config leaves it out):
                       after chat (training/README.md, External books)
   [books] min_passes  full prose reads over mixed training (default 1,
                       smoke 0). Set 0 for fixed steps or plateau stopping.
-  [structured] share  the share of each epoch's tokens (and so about of its
-                      rows) that are fresh `structured` records, drawn from
-                      the run's seed every epoch and never repeated
-                      (training/structured_stream.py); the release's
-                      records of the type are then left out of train, and a
-                      record that shows a hold-out never enters it
+  [structured] share  override the standard recipes' fresh replacements
+                      within each language's release token budget. A positive
+                      share sizes the stream explicitly as before. Zero
+                      keeps the release sample (training/structured_stream.py)
   [train] micro_batch m: each step's `batch` rows go forward and back m at a
                       time, each part weighted by its share of the step's
                       targets, so the step is the batch's and only memory
@@ -974,6 +972,10 @@ def main() -> None:
     if a.smoke:
         static = static[::50]
 
+    replacements = {}
+    if structured_stream.automatic(cfg, a.config, legacy=a.legacy_qwen3 or any(legacy_vg.values()),
+                                   previous=before if state is not None else None):
+        static, replacements = structured_stream.replace(static, tok, a.seed, m["context"], layouts)
     static_tokens = sum(r.size for r in static)
 
     def epoch_records(e):
@@ -984,6 +986,8 @@ def main() -> None:
             recs = recs + data.mixed(fresh, weights)
         if fresh_structured:
             recs = recs + fresh_structured.epoch(e, static_tokens)
+        if replacements:
+            recs = recs + [r for rotation in replacements.values() for r in rotation.epoch(e)]
         return recs
 
     train_recs = epoch_records(0)
@@ -992,7 +996,8 @@ def main() -> None:
     # every 20th record of train, read as valid is: the gap between them is what was memorized;
     # a fresh pool's train is K times larger, so its stride grows until it holds no more than valid
     for lang in langs:
-        trained = [r for r in safe if r.lang == lang and weights.get(r.type, 1)]
+        trained = [r for r in safe if r.lang == lang and weights.get(r.type, 1)
+                   and not (lang in replacements and r.type == structured_stream.TYPE)]
         sets[(lang, "train")] = trained[::max(20, len(trained) // max(1, len(sets[(lang, "valid")])))]
     if a.smoke:
         first_recs = [p[::50] for p in first_recs]
@@ -1019,7 +1024,7 @@ def main() -> None:
 
             epochs = len(step_counts(rows_before_books, t["batch"], epochs, steps))
         schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts,
-                                     epoch_records=epoch_records if rotations or fresh_structured else None)
+                                     epoch_records=epoch_records if rotations or fresh_structured or replacements else None)
         print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
@@ -1135,7 +1140,11 @@ def main() -> None:
                        if first else {}),
                     "dropped": dropped,
                     **({"structured": {"share": fresh_structured.share, "languages": fresh_structured.langs,
-                                       "records": fresh_structured.drawn}} if fresh_structured else {}),
+                                       "records": {str(e): n for e, n in fresh_structured.drawn.items()}}}
+                       if fresh_structured else {}),
+                    **({"structured": {"mode": structured_stream.MODE,
+                                       "languages": {lang: r.meta for lang, r in replacements.items()}}}
+                       if replacements else {}),
                     "eval_records": {f"{s}/{lang}": len(v) for (lang, s), v in sets.items()},
                     **({"skills": {**cfg["skills"], "generators": stream.gens.name,
                                    "schedule": stream.schedule.name, "languages": stream.langs,
@@ -1173,6 +1182,8 @@ def main() -> None:
                              f"resume with the code it began with (git in its run.json), or train a new run "
                              f"with --tag; see {common.RUN_IDS}")
         if before["dataset"] != info["dataset"] or before["tokenizer"] != info["tokenizer"]:
+            if before["dataset"].get("structured") != info["dataset"].get("structured"):
+                raise SystemExit("structured stream changed since the checkpoint")
             if rotations or "access_rotation" in before["dataset"]:
                 raise SystemExit("access rotation inputs changed since the checkpoint")
             if schedule:
