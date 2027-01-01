@@ -58,3 +58,19 @@ One seed is a screen. It gives no measure of variation across seeds.
   tokens for 32 prompts of 96 tokens, discarding the first of four rounds.
 - Run `python -m unittest discover -s experiments/vg6lab` with CPU PyTorch
   for candidate, cache and numerical regression tests.
+
+## Training throughput
+
+[Raw results](speed/gpu.json) from one 350 W RTX 3090 give mean changes
+of +4.39% for the fused operation, +4.12% for selective mixing, −9.98%
+for two recurrent layers and +2.48% for parallel inputs. Each ratio uses
+the vg5 median on the same card and size.
+
+[The second test](production.py) exercises the actual trainer dispatch,
+including the CUDA gradient test and nonzero taps at every layer.
+Use [the integrated code](https://github.com/Nayjest/llm-training-corpus-nsm/commit/0a12c1c01919480efe5564a615e5f355003b77bc)
+with this script in `experiments/vg6lab` and the [production job](production.yml).
+It uses a separate RTX 3090, 24 warmup steps per path and six alternating
+24-step windows each. See the [production medians and windows](release/vg51.json).
+Run `python -m experiments.vg6lab.analyze --timing` on this branch to
+check both measurements. Neither estimates time to a target chat score.
