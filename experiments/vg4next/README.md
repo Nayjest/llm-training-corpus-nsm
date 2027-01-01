@@ -112,3 +112,25 @@ each of four synthetic sequences with different amounts of left padding.
 All 60 top tokens agreed with full recomputation. The largest relative L2
 logit discrepancy in FP32 was below 0.0000022. See each run's
 `cache_test.json` for the weights digest and per-step errors.
+
+## Final training comparison
+
+Use [the release code](https://github.com/Nayjest/llm-training-corpus-nsm/commit/9493816fc85dba8a9b4264b87ac3afa64076df17)
+with this directory and run `python -m experiments.vg4next.final`. The
+[final test](final.py) rotates all six possible orders of the three training
+paths on one RTX 3090 at 300 W. Use the same synthetic batch, 24 warmup
+steps per path, six windows of 24 steps, compiled BF16 decoder, clipping,
+AdamW at zero LR and timing rules as above. The vg4 decoder runs with both
+the old and the new loss. The vg5 decoder runs with the new loss. The
+[record](vg5/training.json) includes raw timing windows, loss checks and
+the medians. Each window processes 392,448 targets.
+
+| Size | vg4 targets/s | vg4.1 targets/s | vg5 targets/s | vg5 vs vg4 | vg5 vs vg4.1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 381,030 | 427,072 | 396,196 | +4.0% | −7.2% |
+| M | 240,376 | 258,013 | 242,791 | +1.0% | −5.9% |
+| L | 137,010 | 142,473 | 136,044 | −0.7% | −4.5% |
+
+The unweighted means of relative changes are +1.43% vs vg4 and −5.88% vs
+vg4.1. The vg4.1 gain over vg4 on this card is 7.80%. Always compare timings
+from the same host. The full learning runs above used different hosts.
