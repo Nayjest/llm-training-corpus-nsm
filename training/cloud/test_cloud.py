@@ -63,12 +63,12 @@ class Runs(unittest.TestCase):
                                     {"config": "training/configs/s-plain.toml", "seeds": [0, 1]},
                                     {"config": "training/configs/2xs.toml", "seeds": [0], "smoke": True}])
         self.assertEqual([r["key"] for r in runs],
-                         ["m-families-mixed-full1-q0.5-inplace0.5-vg5_s0",
-                          "s-plain-families-mixed-full1-q0.5-inplace0.5-vg5_s0",
-                          "s-plain-families-mixed-full1-q0.5-inplace0.5-vg5_s1",
-                          "2xs-families-mixed-q0.5-inplace0.5-vg5_s0_smoke"])
+                         ["m-families-mixed-full1-q0.5-inplace0.5-vg5.1_s0",
+                          "s-plain-families-mixed-full1-q0.5-inplace0.5-vg5.1_s0",
+                          "s-plain-families-mixed-full1-q0.5-inplace0.5-vg5.1_s1",
+                          "2xs-families-mixed-q0.5-inplace0.5-vg5.1_s0_smoke"])
         queues = cloud_config.share(runs, 2)
-        self.assertEqual(queues[0][0]["key"], "m-families-mixed-full1-q0.5-inplace0.5-vg5_s0")      # the longest goes first, alone
+        self.assertEqual(queues[0][0]["key"], "m-families-mixed-full1-q0.5-inplace0.5-vg5.1_s0")      # the longest goes first, alone
         self.assertEqual(sorted(r["key"] for q in queues for r in q), sorted(r["key"] for r in runs))
         self.assertEqual(len(cloud_config.share(runs[:1], 5)), 1)     # no idle machine is rented
 
@@ -117,7 +117,7 @@ class CommandRuns(unittest.TestCase):
         runs = cloud_config.expand([{"config": "training/configs/s.toml", "seeds": [0]}, BOUNDARY,
                                     {"command": "python -c 'print(1)'", "name": "plain", "weight": 3,
                                      "languages": "en"}])
-        self.assertEqual([r["key"] for r in runs], ["s-families-mixed-full1-q0.5-inplace0.5-vg5_s0", "boundary-s0", "plain"])
+        self.assertEqual([r["key"] for r in runs], ["s-families-mixed-full1-q0.5-inplace0.5-vg5.1_s0", "boundary-s0", "plain"])
         boundary, plain = runs[1], runs[2]
         self.assertEqual(boundary["command"], BOUNDARY["command"])
         self.assertEqual(boundary["results"], "experiments/skill_unlock/results/boundary")
@@ -152,7 +152,7 @@ class CommandRuns(unittest.TestCase):
         self.assertEqual(languages(runs), {"en", "uk"})
 
     def test_package_makes_the_tokenizer_of_each_run_s_decoder(self):
-        """A vg5 run reads the whole-word tokenizer; a legacy row keeps the one of its version."""
+        """A vg5.1 run reads the whole-word tokenizer; a legacy row keeps the one of its version."""
         from unittest import mock
         from training import common, tokenizer
 
@@ -486,7 +486,7 @@ class RunIds(unittest.TestCase):
     def test_a_tag_reaches_the_trainer(self):
         from training.cloud import agent
         run, = cloud_config.expand([{"config": "training/configs/4xs.toml", "tag": "vg"}])
-        self.assertTrue(run["key"].endswith("-vg5-vg_s0") and run["name"].endswith("-vg5-vg"))
+        self.assertTrue(run["key"].endswith("-vg5.1-vg_s0") and run["name"].endswith("-vg5.1-vg"))
         argv, _ = agent.command_of(run, {"save_minutes": 10})
         self.assertEqual(argv[argv.index("--tag") + 1], "vg")
         with self.assertRaisesRegex(ValueError, "tag 'v_g'"):          # as another bad row

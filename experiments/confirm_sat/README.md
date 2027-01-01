@@ -3,7 +3,37 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg5`](#canon-a-with-deltanet-2) at all sizes.
+mixed results by language. New runs use [`vg5.1`](#vg51-text-training) at all sizes.
+
+## vg5.1 text training
+
+**Adopt fused RMSNorm and Canon-A for supported text steps.** The
+[vg5.1 trainer](../../training/README.md#vg51) processed **4.43% more
+targets per second** on average over S, M and L. The decoder, tokenizer,
+number of parameters and generation path stayed the same.
+
+| Size | vg5 targets/s | vg5.1 targets/s | Throughput change |
+| --- | ---: | ---: | ---: |
+| S | 415,416 | 435,811 | +4.91% |
+| M | 251,688 | 262,130 | +4.15% |
+| L | 140,946 | 146,918 | +4.24% |
+
+**Measurement.** We compared both paths on the same RTX 3090 (350 W),
+PyTorch 2.13.0 with CUDA 13.0, using the compiled BF16 decoder and
+nonzero Canon-A taps. Each step used a fixed synthetic batch of 32 × 512
+tokens, 16,352 targets, fused cross-entropy, backward, clipping and AdamW
+with zero LR. After 24 warmup steps per path we alternated which path ran
+first over six pairs of 24-step windows. The table gives median rates.
+The headline averages the three unrounded relative changes.
+[Runner and raw windows](https://github.com/Nayjest/llm-training-corpus-nsm/tree/95e826348f8249443a6e7f8fccda9ae64e412d84/experiments/vg6lab#training-throughput).
+
+**Checks and scope.** An earlier comparison on a different RTX 3090
+found +4.39% across the three sizes. The maximum relative L2 error for
+the filter output and gradients was below 1.8 × 10⁻⁷ in those fixtures.
+The integrated CUDA gradient test also passed. Rounding can affect the
+weights learned over many updates. We measured warmed text steps only.
+There is no full-run timing, inference speedup or chat gain attributed
+to this change. Use `--legacy-vg5` to reproduce the older arithmetic.
 
 ## Canon-A with DeltaNet-2
 

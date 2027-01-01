@@ -89,7 +89,7 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
         if network(version) in (4, 5):
             _install_delta(model)
-        if version == 5:
+        if network(version) == 5:
             _install_canon(model)
     return prepare(model, cfg["model"])
 

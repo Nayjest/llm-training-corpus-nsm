@@ -196,8 +196,8 @@ def run_names(run: str, config: str | Path) -> list[str]:
 # so 2.10 stays distinct from 2.1. Minor revisions may change training arithmetic, or, as
 # vg3.1, what the decoder reads: vg3.1 is vg3's network on a tokenizer that keeps the decisive
 # words whole (`whole_words`, training/README.md#vg31-decisive-words-kept-whole).
-DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", 5)}     # arch: (mark, version)
-NETWORKS = {"3.1": 3, "4.1": 4}           # a version that builds the network of another, as it is
+DECODERS = {"qwen3": ("qwen3v", 1), "value_gated": ("vg", "5.1")}     # arch: (mark, version)
+NETWORKS = {"3.1": 3, "4.1": 4, "5.1": 5}           # a version that builds the network of another, as it is
 WHOLE_SINCE = {"value_gated": "3.1"}     # the version from which a decoder's tokenizer keeps them whole
 
 
@@ -230,11 +230,11 @@ def whole_words(cfg: dict) -> bool:
 
 def arch_version(arch: str, *, legacy_vg2: bool = False, legacy_vg21: bool = False,
                  legacy_vg3: bool = False, legacy_vg31: bool = False, legacy_vg4: bool = False,
-                 legacy_vg41: bool = False) -> int | str:
+                 legacy_vg41: bool = False, legacy_vg5: bool = False) -> int | str:
     """The version of a decoder that this code trains and loads."""
     if arch not in DECODERS:
         raise ValueError(f"unknown model.arch {arch!r}, expected one of {sorted(DECODERS)}")
-    flags = (("4.1", legacy_vg41), (4, legacy_vg4), ("3.1", legacy_vg31),
+    flags = ((5, legacy_vg5), ("4.1", legacy_vg41), (4, legacy_vg4), ("3.1", legacy_vg31),
              (3, legacy_vg3), ("2.1", legacy_vg21), (2, legacy_vg2))
     selected = [version for version, enabled in flags if enabled]
     if selected:
@@ -246,7 +246,8 @@ def arch_version(arch: str, *, legacy_vg2: bool = False, legacy_vg21: bool = Fal
 
 def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
              legacy_vg21: bool = False, legacy_vg3: bool = False, legacy_vg31: bool = False,
-             legacy_vg4: bool = False, legacy_vg41: bool = False, versioned: bool = True) -> str:
+             legacy_vg4: bool = False, legacy_vg41: bool = False, legacy_vg5: bool = False,
+             versioned: bool = True) -> str:
     """The trainer and the cloud agent must agree on the output folder. The name ends with
     the decoder and its version (`DECODERS`), then the tag. `versioned` False gives the name a
     run had before decoder versions, which `--resume` still finds."""
@@ -276,7 +277,8 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
     if versioned:
         arch = "qwen3" if legacy_qwen3 else model.get("arch", "qwen3")
         version = arch_version(arch, legacy_vg2=legacy_vg2, legacy_vg21=legacy_vg21, legacy_vg3=legacy_vg3,
-                               legacy_vg31=legacy_vg31, legacy_vg4=legacy_vg4, legacy_vg41=legacy_vg41)
+                               legacy_vg31=legacy_vg31, legacy_vg4=legacy_vg4, legacy_vg41=legacy_vg41,
+                               legacy_vg5=legacy_vg5)
         mark = DECODERS[arch][0]
         name += f"-{mark}{version}"
     else:

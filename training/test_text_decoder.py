@@ -50,7 +50,7 @@ class TextDecoder(unittest.TestCase):
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "torch")
             deterministic.return_value = False
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "triton")
-            for version in (3, "3.1", 4, "4.1", 5):
+            for version in (3, "3.1", 4, "4.1", 5, "5.1"):
                 self.assertEqual(train.training_geglu(net, version, "inductor", None), "triton")
             self.assertTrue(all(b.training_geglu is not None for b in net.model.layers))
             self.assertEqual(tuple(net.state_dict()), keys)
@@ -83,11 +83,53 @@ class TextDecoder(unittest.TestCase):
             b = ref.eval()(ids, use_cache=False).logits
             torch.testing.assert_close(a, b, atol=0, rtol=0)
 
+    def test_canon_backend_and_fallback(self):
+        net = build(recipe("s-c-e10"), 8192, 0, 7)
+        keys = tuple(net.state_dict())
+        with (patch.dict(train.sys.modules, {"training.fused_canon": Mock()}),
+              patch.object(torch, "are_deterministic_algorithms_enabled", return_value=False) as deterministic):
+            for args in [(5, "inductor", "triton", None), ("5.1", "eager", "triton", None),
+                         ("5.1", "inductor", "torch", None), ("5.1", "inductor", "triton", {}),
+                         ("5.1", "inductor", "triton", {"canon_backend": "torch"})]:
+                self.assertEqual(train.training_canon(net, *args), "torch")
+            small = build(recipe(), 97, 0, 7)
+            self.assertEqual(train.training_canon(small, "5.1", "inductor", "triton", None), "torch")
+            deterministic.return_value = True
+            self.assertEqual(train.training_canon(net, "5.1", "inductor", "triton", None), "torch")
+            deterministic.return_value = False
+            for prev in (None, {"canon_backend": "triton"}):
+                self.assertEqual(train.training_canon(net, "5.1", "inductor", "triton", prev), "triton")
+            self.assertEqual(tuple(net.state_dict()), keys)
+            net.train()(IDS, use_cache=False)
+            net.eval()(IDS, use_cache=True)
+            for layer in net.model.layers:
+                layer.training_canon.assert_not_called()
+
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA needed for Triton")
+    def test_cuda_canon_gradients(self):
+        from training.value_gated import _canon
+        if not train.supports_inductor(build(recipe(), 97, 0, 7).cuda()):
+            self.skipTest("requires Linux, native BF16 and Triton")
+        from training.fused_canon import Fused
+        for width, length in [(320, 512), (448, 511), (576, 17)]:
+            x = torch.randn(2, length, width, device="cuda", requires_grad=True)
+            norm = torch.nn.RMSNorm(width, eps=1e-6, device="cuda")
+            taps = torch.empty(4, width, device="cuda").normal_(std=.15).requires_grad_()
+            dy = torch.randn_like(x)
+            want = _canon(norm(x), taps)
+            got = Fused.apply(x, norm.weight, taps, norm.eps)
+            params = x, norm.weight, taps
+            torch.testing.assert_close(got, want, atol=2e-5, rtol=2e-5)
+            actual = torch.autograd.grad(got, params, dy)
+            expected = torch.autograd.grad(want, params, dy)
+            torch.testing.assert_close(actual, expected, atol=2e-4, rtol=2e-5)
+
     def test_text_ce_backend_and_fallback(self):
         for version in (1, 2, "2.1", 3, "3.1", 4):
             self.assertEqual(train.text_ce_backend(version, 8192, "triton", None), "torch")
         self.assertEqual(train.text_ce_backend("4.1", 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend(5, 8192, "triton", None), "triton")
+        self.assertEqual(train.text_ce_backend("5.1", 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend("4.1", 4096, "triton", None), "torch")
         self.assertEqual(train.text_ce_backend("4.1", 8192, "torch", None), "torch")
         for prior in ({}, {"text_ce_backend": "torch"}, {"text_ce_backend": "triton"}):
