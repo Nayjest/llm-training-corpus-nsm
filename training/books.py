@@ -163,9 +163,11 @@ def sections(text: str, row: dict):
         raise ValueError(f"{row['document_id']}: incomplete section coverage")
 
 
-def document(row, raw, tok, known, context, minimum, cache: Path):
+def document(row, raw, tok, known, context, minimum, cache: Path, parts: bool = False):
     """Keep compact ids and counts, never pickled objects. A shared document
-    still takes its book and language from the current manifest."""
+    still takes its book and language from the current manifest. Each
+    passage knows its section (`Chunk.part`); with `parts`, a cache from
+    before sections were kept is rebuilt."""
     lang, doc, book = row["language"], row["document_id"], str(row["book_id"])
     if "section_ends" in row:
         # Identical text with different excerpt boundaries has different token spans.
@@ -175,15 +177,18 @@ def document(row, raw, tok, known, context, minimum, cache: Path):
         with np.load(cache) as z:
             ids = z["ids"]
             stats, spans = json.loads(str(z["index"]))
-        return stats, [data.Chunk(lang, book, f"{doc}:{i}", array("I", ids[a:b].tobytes()), unseen, digest)
-                       for i, a, b, unseen, digest in spans]
+            part_of = z["parts"].tolist() if "parts" in z.files else None
+        if part_of is not None or not parts:
+            part_of = part_of or [0] * len(spans)
+            return stats, [data.Chunk(lang, book, f"{doc}:{i}", array("I", ids[a:b].tobytes()), unseen, digest,
+                                      part=p) for (i, a, b, unseen, digest), p in zip(spans, part_of, strict=True)]
     text = raw.decode("utf-8-sig")
     if any(s in text for s in common.SPECIALS):
         raise ValueError(f"{doc}: a template token in book text")
     stats = dict(tokens=0, words=0, chunks=0)
-    packed, spans, found = array("I"), [], []
-    passages = (chunk for part in sections(text, row) for chunk in chunks(tok, part, context - 2))
-    for i, (span, ids) in enumerate(passages):
+    packed, spans, found, part_of = array("I"), [], [], []
+    passages = ((p, chunk) for p, part in enumerate(sections(text, row)) for chunk in chunks(tok, part, context - 2))
+    for i, (p, (span, ids)) in enumerate(passages):
         forms = words(span)
         stats["chunks"] += 1
         stats["tokens"] += len(ids)
@@ -192,18 +197,68 @@ def document(row, raw, tok, known, context, minimum, cache: Path):
             continue
         unseen = sum(w not in known for w in forms) / len(forms)
         digest = hashlib.sha256(" ".join(span.split()).encode("utf-8")).hexdigest()
-        found.append(data.Chunk(lang, book, f"{doc}:{i}", array("I", ids), unseen, digest))
+        found.append(data.Chunk(lang, book, f"{doc}:{i}", array("I", ids), unseen, digest, part=p))
         spans.append((i, len(packed), len(packed) + len(ids), unseen, digest))
+        part_of.append(p)
         packed.extend(ids)
     cache.parent.mkdir(parents=True, exist_ok=True)
     tmp = cache.with_suffix(f".{os.getpid()}.npz")
-    np.savez(tmp, ids=np.asarray(packed), index=json.dumps((stats, spans)))
+    np.savez(tmp, ids=np.asarray(packed), index=json.dumps((stats, spans)), parts=np.asarray(part_of, dtype=np.int32))
     tmp.replace(cache)
     return stats, found
 
 
+def joined(chunks: list[data.Chunk], capacity: int, most: int) -> list[data.Chunk]:
+    """Consecutive passages of one section of a document read as one, of at most
+    `capacity` tokens (`[books] context`). The passages stay the ones cut at the
+    model's context, deduplicated against held-out text there, so held-out text and
+    its questions do not change: only the rows training reads them in grow. A
+    passage left out (too short, or shared with held-out text) ends a run, and a
+    run joins at most `most` passages: a passage asked in questions takes a row
+    of the context for each (`BookSchedule.ask`)."""
+    out, run, size = [], [], 0
+
+    def close() -> None:
+        if not run:
+            return
+        first, ids = run[0], array("I")
+        for c in run:
+            ids.extend(c.ids)
+        if len(run) == 1:
+            out.append(first)
+            return
+        unseen = sum(c.unseen * len(c.ids) for c in run) / len(ids)
+        digest = hashlib.sha256("".join(c.digest for c in run).encode()).hexdigest()
+        out.append(data.Chunk(first.lang, first.book, f"{first.key}+{len(run) - 1}", ids, unseen, digest,
+                              first.sampling_group, first.part, tuple(len(c.ids) for c in run)))
+
+    for c in chunks:
+        doc, _, i = c.key.rpartition(":")
+        if run:
+            last_doc, _, last = run[-1].key.rpartition(":")
+            if (doc != last_doc or int(i) != int(last) + 1 or c.part != run[-1].part
+                    or size + len(c.ids) > capacity or len(run) == most):
+                close()
+                run, size = [], 0
+        run.append(c)
+        size += len(c.ids)
+    close()
+    return out
+
+
+def book_context(cfg: dict, context: int) -> int:
+    """The row of a book passage: `[books] context`, a whole multiple of the model's."""
+    long = cfg.get("context", context)
+    if type(long) is not int or long < context or long % context:
+        raise ValueError(f"books.context {long!r} must be a whole multiple of the model's context {context}")
+    return long
+
+
 def load(cfg: dict, tok, context: int, nsm: dict[str, set[str]]) -> Books:
-    """Keep entire works across languages and editions on one side of the split."""
+    """Keep entire works across languages and editions on one side of the split.
+    With `[books] context` above `context`, training reads consecutive passages
+    together in rows of that length (`joined`); held-out passages stay as they are."""
+    long = book_context(cfg, context)
     root = Path(os.environ.get("NSM_BOOKS_ROOT", common.REPO / "civilization_books")).resolve()
     manifests = [inside(root, name) for name in common.training_manifests(root, cfg)]
     test = inside(root, cfg.get("held_manifest", "quality/held.jsonl"))
@@ -245,7 +300,7 @@ def load(cfg: dict, tok, context: int, nsm: dict[str, set[str]]) -> Books:
         if hashlib.sha256(raw).hexdigest() != row["clean_sha256"]:
             raise ValueError(f"{doc}: clean_sha256 mismatch")
         cache = common.CHECKPOINTS / "_books" / keys[lang] / (row["clean_sha256"] + ".npz")
-        counts, doc_chunks = document(row, raw, tok, nsm[lang], context, minimum, cache)
+        counts, doc_chunks = document(row, raw, tok, nsm[lang], context, minimum, cache, parts=long > context)
         stats = meta["languages"].setdefault(lang, dict(documents=0, tokens=0, words=0, chunks=0, usable=0, held=0))
         stats["documents"] += 1
         for key, n in counts.items():
@@ -272,6 +327,11 @@ def load(cfg: dict, tok, context: int, nsm: dict[str, set[str]]) -> Books:
         unique.append(c)
     meta["removed_duplicates"] = len(train) - len(unique)
     train = unique
+    if long > context:
+        meta["context"] = long
+        meta["passages_joined"] = len(train)
+        train = joined(train, long - 2, long // context)
+        meta["passages"] = len(train)
     if any({c.lang for c in part} != set(nsm) for part in (train, held)):
         raise ValueError("need held-out text and training chunks in every configured language")
     for lang, stats in meta["languages"].items():

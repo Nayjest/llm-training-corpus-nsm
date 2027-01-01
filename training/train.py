@@ -77,6 +77,11 @@ it changes a run whose config leaves it out):
                       after chat (training/README.md, External books)
   [books] min_passes  full prose reads over mixed training (default 1,
                       smoke 0). Set 0 for fixed steps or plateau stopping.
+  [books] context     the row of a book passage, a whole multiple of the
+                      model's context (default the model's): 2048 reads
+                      consecutive passages together in rows of 2048 while
+                      the corpus keeps its rows (training/README.md, Long
+                      book rows); the run's name gains `-long2048`
   [structured] share  the share of each epoch's tokens (and so about of its
                       rows) that are fresh `structured` records, drawn from
                       the run's seed every epoch and never repeated
@@ -273,11 +278,18 @@ def check_micro_batch(t: dict) -> None:
         raise ValueError(f"train.micro_batch {micro!r} must be a whole divisor of train.batch {t['batch']}")
 
 
-def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_backend="torch"):
+def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_backend="torch",
+              long_rows=None, span: int = 1):
     """A step's gradients and its loss: the whole batch at once, or with `[train] micro_batch`
     that many rows at a time, each part's loss weighted by its share of the batch's targets.
     The gradient is then the whole batch's (only the rounding of its sums differs), so the
-    recipe is the same: this saves memory, it changes nothing that is learnt."""
+    recipe is the same: this saves memory, it changes nothing that is learnt.
+
+    `long_rows` marks the rows of book passages read in rows of `span` rows
+    (`[books] context`): each `span` of them, in order, is one long row. They go
+    through the model apart from the other rows, which keep their own rows."""
+    if long_rows is not None and bool(long_rows.any()):
+        return long_step(model, decoder, batch, t, eos, instruction_mask, long_rows, span, ce_backend)
     micro = micro_rows(t)
     if micro >= len(batch):
         loss, n = text_loss(model, decoder, batch, t["batch"], eos, instruction_mask,
@@ -292,6 +304,35 @@ def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_
         if not (text_labels(part, mask)[:, 1:] != -100).any():
             continue                                    # nothing to learn in these rows
         loss, n = text_loss(model, decoder, part, micro, eos, mask, ce_backend=ce_backend)
+        (loss * (n / total)).backward()
+        summed += loss.detach().to(torch.float64) * n
+    return (summed / total).float(), total
+
+
+def long_step(model, decoder, batch, t: dict, eos, instruction_mask, long_rows, span: int, ce_backend):
+    """`text_step` of a batch with long rows: the short rows in parts of `[train] micro_batch`
+    rows (all of them without it), then the long rows, as many a pass as hold that many
+    tokens; each part weighted by its share of the batch's targets."""
+    if int(long_rows.sum()) % span:
+        raise ValueError(f"a batch holds {int(long_rows.sum())} rows of long rows of {span}")
+    mask = None
+    if instruction_mask is not None:
+        mask = torch.ones(batch.shape, dtype=torch.bool, device=batch.device)
+        mask[:len(instruction_mask)] = instruction_mask
+    short, long = batch[~long_rows], batch[long_rows].reshape(-1, span * batch.shape[1])
+    short_mask = mask[~long_rows] if mask is not None else None
+    micro = micro_rows(t)
+    parts = [(short[i:i + micro], short_mask[i:i + micro] if short_mask is not None else None)
+             for i in range(0, len(short), micro)]
+    wide = max(1, micro // span)
+    parts += [(long[i:i + wide], None) for i in range(0, len(long), wide)]
+    counts = [(text_labels(part, m)[:, 1:] != -100).sum() for part, m in parts]
+    total = sum(counts)
+    summed = torch.zeros((), device=batch.device, dtype=torch.float64)
+    for (part, m), n_part in zip(parts, counts):
+        if not bool(n_part):
+            continue                                    # nothing to learn in these rows
+        loss, n = text_loss(model, decoder, part, len(part), eos, m, ce_backend=ce_backend)
         (loss * (n / total)).backward()
         summed += loss.detach().to(torch.float64) * n
     return (summed / total).float(), total
@@ -799,6 +840,16 @@ def main() -> None:
     use_books = book_cfg["enabled"]
     if a.book_schedule and not use_books:
         ap.error("--book-schedule requires books.enabled")
+    book_span = 1                             # rows a book passage's row spans: [books] context
+    if use_books:
+        try:
+            book_span = books.book_context(book_cfg, m["context"]) // m["context"]
+        except ValueError as e:
+            ap.error(str(e))
+    if book_span > 1 and t["batch"] % book_span:
+        ap.error(f"books.context needs train.batch to be a whole number of its rows ({book_span})")
+    if book_span > 1 and cfg.get("skills"):
+        ap.error("books.context above the model's context does not take the skill stream yet")
     steps = None if (a.smoke or a.epochs) else (t["plateau"]["max_steps"] if t.get("plateau") else t.get("steps"))
     if use_books and steps and (not book_cfg["fixed_rows"] or book_cfg["schedule"] not in ("mixed", "none")):
         ap.error("a step budget needs the fixed-row mixed or none book schedule")
@@ -969,6 +1020,8 @@ def main() -> None:
     # a held prompt that the rotation removed from the bounded pass.
     safe = [r for r in fit if r.type != "access" or r.lang not in rotations or r.text in rotations[r.lang].safe]
     first_recs = data.first_passes(safe, first)
+    if book_span > 1 and first:
+        ap.error("books.context above the model's context does not take data.first yet")
     static = data.mixed([r for r in safe if r.type != "access" or r.lang not in rotations], weights)
     if a.smoke:
         static = static[::50]
@@ -1018,7 +1071,8 @@ def main() -> None:
 
             epochs = len(step_counts(rows_before_books, t["batch"], epochs, steps))
         schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts,
-                                     epoch_records=epoch_records if rotations or fresh_structured else None)
+                                     epoch_records=epoch_records if rotations or fresh_structured else None,
+                                     span=book_span)
         print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
@@ -1110,6 +1164,12 @@ def main() -> None:
     decoder = (model.model if state is not None and before.get("text_backend") != "inductor"
                else text_decoder(model, remaining))
     text_backend = "eager" if decoder is model.model else "inductor"
+    if book_span > 1 and text_backend == "inductor":
+        # a batch with long rows reads its short and long rows apart: a few more fixed shapes
+        import torch._dynamo as dynamo               # not `import torch...`: main() reads torch itself
+        for name in ("recompile_limit", "cache_size_limit"):
+            if hasattr(dynamo.config, name):
+                setattr(dynamo.config, name, max(getattr(dynamo.config, name), 32))
     prior_run = before if state is not None else None
     geglu_backend = training_geglu(model, m["arch_version"], text_backend, prior_run)
     ce_backend = text_ce_backend(m["arch_version"], model.config.vocab_size, geglu_backend, prior_run)
@@ -1317,6 +1377,11 @@ def main() -> None:
                     skill_shares[epoch - 1] *= original / max(1, original + added)
                 fill += added / seqs_cpu.numel()
         seqs = seqs_cpu.long().to(device)
+        long_at = None
+        if book_span > 1 and schedule:
+            long_at = torch.zeros(len(seqs_cpu), dtype=torch.bool)
+            long_at[schedule.long_rows(epoch - 1)] = True
+            long_at = long_at.to(device)
         del seqs_cpu
         epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0
         for b in range(next_batch if epoch == done_epochs + 1 else 0, end, t["batch"]):
@@ -1331,7 +1396,9 @@ def main() -> None:
             rate = text_lr_at(step, total_steps, t, counts, plan.get("boost"))
             for group in opt.param_groups:
                 group["lr"] = rate
-            loss, n = text_step(model, decoder, batch, t, eos, keep_rows_mask, ce_backend=ce_backend)
+            loss, n = text_step(model, decoder, batch, t, eos, keep_rows_mask, ce_backend=ce_backend,
+                                long_rows=long_at[b:b + len(batch)] if long_at is not None else None,
+                                span=book_span)
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()
             opt.zero_grad(set_to_none=True)

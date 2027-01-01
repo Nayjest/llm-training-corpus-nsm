@@ -102,6 +102,8 @@ class Chunk:
     unseen: float
     digest: str
     sampling_group: str = ""
+    part: int = 0             # the section of its document (`books.sections`)
+    pieces: tuple = ()        # the sizes of the passages it joins (`books.joined`), or of its short rows
 
     @property
     def size(self) -> int:
@@ -632,10 +634,19 @@ class BookSchedule:
     Raise the bound through the first pass, then through the selected
     passages. All subsequent NSM passes are shuffled replay. Reserve the
     last tenth of NSM rows for consolidation before the usual chat phase.
+
+    With `span` k > 1 a passage has a row k times the context (`[books]
+    context`). The plan then counts in units of k rows: k consecutive NSM
+    rows, or one passage in the k rows, read as one row by the trainer
+    (`book_rows`). NSM rows keep their packed order and their own rows; an
+    epoch's last unit is filled up with empty rows.
     """
 
     def __init__(self, recs: list[Record], chunks: list[Chunk], cfg: dict, epochs: int,
-                 context: int, seed: int, tok, layouts, *, epoch_records=None):
+                 context: int, seed: int, tok, layouts, *, epoch_records=None, span: int = 1):
+        if type(span) is not int or span < 1:
+            raise ValueError(f"a book row spans a whole number of rows, not {span!r}")
+        self.span = span
         mode = cfg.get("schedule", "ordered")
         share = float(cfg.get("share", 0.3))
         if mode not in BOOK_SCHEDULES or not 0 <= share <= 0.5:
@@ -654,14 +665,16 @@ class BookSchedule:
                 raise ValueError("books require fitting NSM records for replay")
             targets += int(sizes[order].sum())
             indices, count = _assign_rows(sizes, order, context)
-            self.rows.append(count)
+            units = -(-count // span)
+            self.rows.append(units)
             if self.fixed:
-                row_targets.append(np.bincount(indices, weights=sizes[order]).astype(np.int64))
+                row_targets.append(np.bincount(indices // span, weights=sizes[order],
+                                               minlength=units).astype(np.int64))
                 if epoch_records:
-                    keep = np.ones(count, dtype=bool)
+                    keep = np.ones(units, dtype=bool)
                     for j, i in enumerate(order):
                         if current[i].split == "access":
-                            keep[indices[j]] = False
+                            keep[indices[j] // span] = False
                     replaceable.append(keep)
 
         budget = 0 if mode in ("none", "levels") else int(targets * share / (1 if self.fixed else 1 - share))
@@ -749,7 +762,7 @@ class BookSchedule:
 
     def insert_prose(self, extra: list[Chunk]) -> None:
         """Insert complete passages evenly across the existing stream, preserving every base row."""
-        sizes = [self.count(e) for e in range(len(self.rows))]
+        sizes = [self.units(e) for e in range(len(self.rows))]
         total = sum(sizes)
         before = [(2 * i + 1) * total // (2 * len(extra)) for i in range(len(extra))]
         original = self.places
@@ -771,7 +784,10 @@ class BookSchedule:
         """Read a share of the placed passages as an excerpt and questions
         that it answers (`book_questions`), in the chat or the corpus
         layout by the config's shares of the two. The row keeps its place,
-        so a control and this run still read the same NSM rows."""
+        so a control and this run still read the same NSM rows. A long
+        passage (`span` > 1) is asked in rows of the context, one for each
+        passage it joins, as the passages of a run without long rows are:
+        only prose is read in long rows."""
         if tok is None:
             raise ValueError("book questions need the tokenizer")
         weights = {k: (layouts or {}).get(k, 0.0) for k in ("chat", "corpus")}
@@ -798,6 +814,19 @@ class BookSchedule:
                         layout = name
                         break
                 other = rng.choice(by_lang[c.lang])
+                if self.span > 1:
+                    made = self._asked_rows(tok, c, other, rng, context, layout, n)
+                    if made is None:
+                        continue
+                    ids, asked, pieces, questions = made
+                    epoch[j] = dataclasses.replace(c, ids=ids, key=f"{c.key}?", pieces=pieces)
+                    converted[c.key] += 1
+                    rows += questions
+                    targets += len(ids) + len(pieces)
+                    read[layout] = read.get(layout, 0) + 1
+                    for form, _, _ in asked:
+                        forms[form] = forms.get(form, 0) + 1
+                    continue
                 made = question_row(tok, tok.decode(list(c.ids)), tok.decode(list(other.ids)),
                                     c.lang, rng, context, layout, n)
                 if made is None:
@@ -813,12 +842,50 @@ class BookSchedule:
         return {"question_rows": rows, "question_targets": targets,
                 "question_forms": dict(sorted(forms.items())), "question_layouts": dict(sorted(read.items()))}
 
-    def count(self, epoch: int) -> int:
+    def _asked_rows(self, tok, c: Chunk, other: Chunk, rng: random.Random, context: int, layout: str, n: int):
+        """A long passage in rows of the context: each passage it joins an excerpt and
+        its questions, or that passage itself where it gives none. Returns the rows' ids
+        one after another, the questions, the rows' sizes and how many ask; None when
+        none does."""
+        ids, asked, pieces, questions, start = array("I"), [], [], 0, 0
+        source = tok.decode(list(other.ids))
+        for size in c.pieces or (len(c.ids),):
+            part = c.ids[start:start + size]
+            start += size
+            made = question_row(tok, tok.decode(list(part)), source, c.lang, rng, context, layout, n)
+            row = made[0] if made else part
+            if made:
+                asked += made[1]
+                questions += 1
+            ids.extend(row)
+            pieces.append(len(row))
+        return (ids, asked, tuple(pieces), questions) if questions else None
+
+    def units(self, epoch: int) -> int:
+        """The plan's places in epoch `epoch`: rows, or units of `span` rows."""
         return self.rows[epoch] - len(self.replaced[epoch]) + len(self.chunks[epoch])
+
+    def count(self, epoch: int) -> int:
+        """The rows of epoch `epoch`."""
+        return self.units(epoch) * self.span
+
+    def book_rows(self, epoch: int) -> list[int]:
+        """The rows of epoch `epoch` that hold passages, each passage's `span` rows in order."""
+        return [p * self.span + k for p in self.places[epoch] for k in range(self.span)]
+
+    def long_rows(self, epoch: int) -> list[int]:
+        """The rows of epoch `epoch` that the trainer reads `span` at a time: the prose
+        passages'. A passage asked in questions keeps rows of the context."""
+        if self.span == 1:
+            return []
+        return [p * self.span + k for p, c in zip(self.places[epoch], self.chunks[epoch], strict=True)
+                if not c.key.endswith("?") for k in range(self.span)]
 
     def packed(self, recs, context, eos, seed, epoch, tok, layouts):
         seqs, fill = packed(recs, context, eos, seed, epoch, tok, layouts,
                             level_prefix=self.prefix if epoch == 0 else 0)
+        if self.span > 1:
+            return self._spanned(seqs, context, eos, epoch)
         if not self.chunks[epoch]:
             return seqs, fill
         out = np.full((self.count(epoch), context), -1, dtype=np.int32)
@@ -833,6 +900,42 @@ class BookSchedule:
         for i, c in zip(self.places[epoch], self.chunks[epoch], strict=True):
             out[i, 0] = out[i, c.size] = eos
             out[i, 1:c.size] = c.ids
+        return torch.from_numpy(out), float((out >= 0).mean())
+
+    def _spanned(self, seqs: torch.Tensor, context: int, eos: int, epoch: int):
+        """`packed` in units of `span` rows: each unit one row of span x context, then the
+        rows again. A passage's unit is its long row; an NSM unit is its rows side by side."""
+        k, units = self.span, self.rows[epoch]
+        nsm = seqs.numpy()
+        if len(nsm) < units * k:                # the last unit's empty rows
+            empty = np.full((units * k - len(nsm), context), -1, dtype=np.int32)
+            empty[:, 0] = eos
+            nsm = np.concatenate([nsm, empty])
+        wide = nsm.reshape(units, k * context)
+        out = np.full((self.units(epoch), k * context), -1, dtype=np.int32)
+        nsm_at = np.ones(len(out), dtype=bool)
+        nsm_at[self.places[epoch]] = False
+        if self.fixed:
+            keep = np.ones(units, dtype=bool)
+            keep[self.replaced[epoch]] = False
+            out[nsm_at] = wide[keep]
+        else:
+            out[nsm_at] = wide
+        for i, c in zip(self.places[epoch], self.chunks[epoch], strict=True):
+            if c.key.endswith("?"):                 # asked: a row of the context for each of its rows
+                at = 0
+                for j in range(k):
+                    row = out[i, j * context:(j + 1) * context]
+                    row[0] = eos
+                    if j < len(c.pieces):
+                        size = c.pieces[j]
+                        row[1:size + 1] = c.ids[at:at + size]
+                        row[size + 1] = eos
+                        at += size
+                continue
+            out[i, 0] = out[i, c.size] = eos
+            out[i, 1:c.size] = c.ids
+        out = out.reshape(-1, context)
         return torch.from_numpy(out), float((out >= 0).mean())
 
 

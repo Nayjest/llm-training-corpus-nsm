@@ -1635,6 +1635,56 @@ tokenizer and context length.
 | 1 | 369,051,723 | 26,646 | 67,814 | 28,765 |
 | 2 | 368,951,487 | 26,643 | 67,824 | 28,762 |
 
+### Long book rows
+
+`[books] context = 2048` reads the book passages in rows of 2,048 tokens
+while the corpus's records keep their rows of the model's context, 512.
+The corpus's records are short, about 90 tokens, so a longer row would
+only put more unrelated records before each of them, at the price of
+attention over the whole row. A book passage is the text that gains from
+a longer row: the model then reads four times as much of a book at once.
+
+- **The passages.** The books are cut at the model's context as before,
+  deduplicated against the held-out books there, and then up to four
+  consecutive passages of one section of a document are read as one, of
+  at most 2,046 tokens (`books.joined`). Held-out passages, the reading
+  questions and the question tests keep the model's context, so their
+  scores stay comparable with every other run.
+- **Questions.** A passage turned into questions (`question_share`) is
+  asked as before, in rows of the context: each passage it joins gets
+  its own excerpt and questions, or stays prose where it gives none, in
+  its own row of the four. So a run asks as many questions of the books
+  as one without long rows; only prose is read in long rows.
+- **The rows.** A passage's row spans four rows of the epoch
+  (`BookSchedule(span=4)`): the schedule counts in units of four rows,
+  an NSM unit being four consecutive NSM rows in their packed order. A
+  step still reads 16,384 tokens, and the NSM rows keep their order; an
+  epoch's last unit is filled up with at most three empty rows.
+- **The step.** A batch with prose passages reads its short rows and its long
+  rows in separate passes, each weighted by its share of the batch's
+  targets, so the gradient is the batch's (`long_step`, tested against
+  reading the two apart in `training.test_long_rows`). With
+  `[train] micro_batch` the short rows go that many a pass and the long
+  rows as many as hold that many tokens. The compiled decoder takes the
+  few shapes this gives.
+- **The time.** Only the prose rows pay for the longer attention, about
+  half the book rows and 5–6% of the tokens. By the time model of
+  `training.plan` that is under 1% more time at 2XL, where reading
+  everything in rows of 2,048 would cost about 14%; a batch with a long
+  row also takes two passes, a few percent more. Not yet measured on a GPU.
+- **How full the rows are.** On the collection of datasets 0.36.0 the
+  97,816 passages become 24,945; 24,179 of them join four passages, and
+  the long rows are 97% full (the rows of 512 were 99%).
+- **The model.** Its config says 2,048 positions
+  (`max_position_embeddings`), and `training.chat` keeps that much of a
+  conversation. Only book prose was read at the longer positions.
+
+The value must be a whole multiple of the model's context, and
+`train.batch` a whole number of its rows. A run with it has `-long2048`
+in its name. It does not yet take the skill stream or `data.first`.
+Records of the corpus longer than 512 tokens are still left out: of the
+450 of datasets 0.36.0 only 113, 62,667 tokens, would fit 2,048.
+
 ### Questions about the passages
 
 A model that reads the books learns to continue their prose, not to

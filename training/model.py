@@ -8,7 +8,7 @@ from pathlib import Path
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM, Qwen3Config, Qwen3ForCausalLM
 
-from training.common import DECODERS, backend, network
+from training.common import DECODERS, backend, longest_row, network
 from training.value_gated import ValueGatedConfig, ValueGatedForCausalLM, from_qwen3
 
 # Install the local implementation for both local and Hub inference. Include
@@ -36,7 +36,7 @@ def config_of(cfg: dict, vocab: int, eos: int) -> Qwen3Config:
     return Qwen3Config(
         vocab_size=vocab, hidden_size=m["hidden_size"], num_hidden_layers=m["layers"],
         num_attention_heads=m["heads"], num_key_value_heads=m["kv_heads"], head_dim=m["head_dim"],
-        intermediate_size=m["ffn"], max_position_embeddings=m["context"],
+        intermediate_size=m["ffn"], max_position_embeddings=longest_row(cfg),
         rope_parameters={"rope_type": "default", "rope_theta": m["rope_theta"]},
         tie_word_embeddings=m["tie_embeddings"], rms_norm_eps=1e-6, initializer_range=0.02,
         attention_dropout=m.get("dropout", 0.0), bos_token_id=eos, eos_token_id=eos,
@@ -82,7 +82,7 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     widths = None
     if network(version) in (3, 4, 5):              # vg3.1 builds vg3's network (common.NETWORKS)
         m, widths = vg3_shape(m, vocab)
-    model = Qwen3ForCausalLM(config_of({"model": m}, vocab, eos))
+    model = Qwen3ForCausalLM(config_of({"model": m, "books": cfg.get("books")}, vocab, eos))
     if gated:
         if network(version) not in (1, 2, "2.1", 3, 4, 5):
             raise ValueError(f"Unknown Value + Gated version {version}")
