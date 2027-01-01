@@ -41,6 +41,7 @@ class ValueGatedConfig(PreTrainedConfig):
     ffn_widths: list[int] | None = None
     # vg4 uses a Gated Delta Rule-2 update in the middle attention layer.
     delta_rank: int = 0
+    trial: str = "vg61"
     dual_delta: bool = False
     canon: bool = False
     tie_word_embeddings: bool = True
@@ -53,6 +54,8 @@ class ValueGatedConfig(PreTrainedConfig):
     def delta_slots(self):
         """Keep layer zero for the shared values, even in a two-block decoder."""
         n = self.num_hidden_layers
+        if self.trial == "triple" and n >= 4:
+            return (n // 4, n // 2, 3 * n // 4)
         if self.dual_delta and n >= 3:
             return (n // 3, 2 * n // 3)
         return (n // 2,)
@@ -63,6 +66,8 @@ class ValueGatedConfig(PreTrainedConfig):
         if self.delta_rank:
             for i in self.delta_slots:
                 types[i] = "linear_attention"
+        if self.trial == "ffn" and self.canon:
+            types += ["hybrid"] * self.num_hidden_layers
         return types
 
     @property
@@ -197,6 +202,9 @@ class ValueGatedLayer(nn.Module):
         super().__init__()
         self.block = _Block(cfg, index)
         self.geglu = cfg.ffn_activation == "gelu"
+        self.unrotated = cfg.trial == "unrotated"
+        self.ffn_slot = cfg.num_hidden_layers + index
+        self.ffn_taps = nn.Parameter(torch.zeros(4, cfg.hidden_size)) if cfg.trial == "ffn" and cfg.canon else None
         self.training_delta = None
         self.training_canon = None
         self.training_geglu = None  # The trainer can install a callable. Exports stay self-contained.
@@ -256,11 +264,12 @@ class ValueGatedLayer(nn.Module):
         b = self.block
         batch, length, width = x.shape
         # Only the dense, fixed-shape text graph uses the fused operation.
-        if (self.training_canon is not None and self.training and torch.compiler.is_compiling()
+        fuse_canon = (self.training_canon is not None and self.training and torch.compiler.is_compiling()
                 and torch.is_grad_enabled() and mask is None and padding is None and cache is None
                 and x.is_cuda and x.dtype == b.attn_norm.weight.dtype == self.taps.dtype == torch.float32
                 and x.is_contiguous() and b.attn_norm.weight.is_contiguous() and self.taps.is_contiguous()
-                and 0 < batch * length <= 65535 and not torch.are_deterministic_algorithms_enabled()):
+                and 0 < batch * length <= 65535 and not torch.are_deterministic_algorithms_enabled())
+        if fuse_canon:
             z = self.training_canon(x, b.attn_norm.weight, self.taps, b.attn_norm.eps)
         else:
             z = b.attn_norm(x)
@@ -270,9 +279,10 @@ class ValueGatedLayer(nn.Module):
         qk, v = projected.split((2 * b.heads, b.heads), dim=2)
         qk = b.qk_norm(qk).unflatten(2, (2, b.heads))
         qk = (qk * b.qk_gain.view(2, 1, b.dim)).flatten(2, 3)
-        cos, sin = phases
-        left, right = qk.chunk(2, dim=-1)
-        qk = torch.cat((left * cos - right * sin, right * cos + left * sin), dim=-1)
+        if self.edit is None or not self.unrotated:
+            cos, sin = phases
+            left, right = qk.chunk(2, dim=-1)
+            qk = torch.cat((left * cos - right * sin, right * cos + left * sin), dim=-1)
         # Each cache slot already holds this layer's mixed values for past tokens.
         if first_v is None:
             first_v = v
@@ -292,7 +302,13 @@ class ValueGatedLayer(nn.Module):
         gate = 2 * F.linear(z, self.gate).sigmoid()
         y = y * gate.transpose(1, 2).unsqueeze(-1)
         x = x + b.out(y.transpose(1, 2).reshape(batch, length, width))
-        packed = b.gate_up(b.ffn_norm(x))
+        if self.ffn_taps is not None and fuse_canon and x.is_contiguous():
+            h = self.training_canon(x, b.ffn_norm.weight, self.ffn_taps, b.ffn_norm.eps)
+        else:
+            h = b.ffn_norm(x)
+            if self.ffn_taps is not None:
+                h = _canon(h, self.ffn_taps, padding, cache, self.ffn_slot)
+        packed = b.gate_up(h)
         # One Triton grid row per token. Keep inference and nonstandard layouts on PyTorch.
         if (self.training_geglu is not None and self.training and torch.is_grad_enabled()
                 and packed.is_cuda and packed.dtype == torch.bfloat16 and packed.is_contiguous()

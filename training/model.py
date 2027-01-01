@@ -87,6 +87,7 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
         if network(version) not in (1, 2, "2.1", 3, 4, 5, 6):
             raise ValueError(f"Unknown Value + Gated version {version}")
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
+        model.config.trial = cfg["model"].get("trial", "vg61")
         if network(version) in (4, 5, 6):
             _install_delta(model, dual=network(version) == 6)
         if network(version) in (5, 6):
@@ -110,6 +111,7 @@ def _install_delta(model: ValueGatedForCausalLM, *, dual: bool = False) -> None:
     for i in cfg.delta_slots:
         layer = model.model.layers[i]
         _narrow(layer, cfg, i, removed)
+        layer.unrotated = cfg.trial == "unrotated"
         layer.edit = layer.edit_projection(cfg).to(layer.block.out.weight)
 
 
@@ -117,12 +119,15 @@ def _install_delta(model: ValueGatedForCausalLM, *, dual: bool = False) -> None:
 def _install_canon(model: ValueGatedForCausalLM) -> None:
     """Trade eight channels in the widest GEGLU for every six four-tap filters."""
     cfg, layers = model.config, model.model.layers
-    for _ in range((len(layers) + 5) // 6):
+    filters = 2 if cfg.trial == "ffn" else 1
+    for _ in range(filters * ((len(layers) + 5) // 6)):
         i = max(range(len(layers)), key=cfg.ffn_widths.__getitem__)
         _narrow(layers[i], cfg, i, 8)
     cfg.canon = True
     for layer in layers:
         layer.taps = torch.nn.Parameter(layer.gate.new_zeros(4, cfg.hidden_size))
+        if cfg.trial == "ffn":
+            layer.ffn_taps = torch.nn.Parameter(layer.gate.new_zeros(4, cfg.hidden_size))
 
 
 def _narrow(layer, cfg, index, removed):
