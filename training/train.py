@@ -83,6 +83,13 @@ it changes a run whose config leaves it out):
                       (training/structured_stream.py); the release's
                       records of the type are then left out of train, and a
                       record that shows a hold-out never enters it
+  [train] micro_batch m: each step's `batch` rows go forward and back m at a
+                      time, each part weighted by its share of the step's
+                      targets, so the step is the batch's and only memory
+                      changes. For a 24 GB GPU (RTX 3090) and a size whose
+                      whole batch fills it (3XL at batch 32); a GPU
+                      with more memory trains the config without the key,
+                      a few percent faster (training/README.md#micro-batches)
   [train] periodic    true: every ten epochs of the release are planned as the
                       ten-epoch run plans them, so runs of any length share
                       their first epochs and keep their densities: the early
@@ -224,13 +231,19 @@ def text_ce_backend(version, vocab, geglu_backend, previous):
     return "triton" if previous is None or previous.get("text_ce_backend") == "triton" else "torch"
 
 
-def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None, *, ce_backend="torch"):
-    """The variable-length head and loss stay outside the fixed decoder graph."""
+def text_labels(batch, instruction_mask=None):
+    """The labels of a batch: padding and the rows' masked instruction tokens are -100."""
     labels = batch.masked_fill(batch < 0, -100)
     # The instruction window can end inside this batch. Keep the remaining
     # rows intact and include prompt tokens in the decoder's context.
     if instruction_mask is not None:
         labels[:len(instruction_mask)].masked_fill_(~instruction_mask, -100)
+    return labels
+
+
+def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None, *, ce_backend="torch"):
+    """The variable-length head and loss stay outside the fixed decoder graph."""
+    labels = text_labels(batch, instruction_mask)
     ids = batch.masked_fill(batch < 0, eos)
     with autocast(batch.device):
         forward = decoder if len(batch) == batch_size else model.model
@@ -245,6 +258,43 @@ def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None, *, 
             from training.fused_text_ce import CompactCE
             return CompactCE.apply(logits, labels), keep.sum()
         return F.cross_entropy(logits.float(), labels), keep.sum()
+
+
+def micro_rows(t: dict) -> int:
+    """The rows one forward and backward pass holds: `[train] micro_batch`, else the batch."""
+    return int(t.get("micro_batch") or t["batch"])
+
+
+def check_micro_batch(t: dict) -> None:
+    micro = t.get("micro_batch")
+    if micro is None:
+        return
+    if isinstance(micro, bool) or not isinstance(micro, int) or micro < 1 or t["batch"] % micro:
+        raise ValueError(f"train.micro_batch {micro!r} must be a whole divisor of train.batch {t['batch']}")
+
+
+def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_backend="torch"):
+    """A step's gradients and its loss: the whole batch at once, or with `[train] micro_batch`
+    that many rows at a time, each part's loss weighted by its share of the batch's targets.
+    The gradient is then the whole batch's (only the rounding of its sums differs), so the
+    recipe is the same: this saves memory, it changes nothing that is learnt."""
+    micro = micro_rows(t)
+    if micro >= len(batch):
+        loss, n = text_loss(model, decoder, batch, t["batch"], eos, instruction_mask,
+                            ce_backend=ce_backend)
+        loss.backward()
+        return loss, n
+    total = (text_labels(batch, instruction_mask)[:, 1:] != -100).sum()
+    summed = torch.zeros((), device=batch.device, dtype=torch.float64)
+    for i in range(0, len(batch), micro):
+        part = batch[i:i + micro]
+        mask = instruction_mask[i:i + micro] if instruction_mask is not None and i < len(instruction_mask) else None
+        if not (text_labels(part, mask)[:, 1:] != -100).any():
+            continue                                    # nothing to learn in these rows
+        loss, n = text_loss(model, decoder, part, micro, eos, mask, ce_backend=ce_backend)
+        (loss * (n / total)).backward()
+        summed += loss.detach().to(torch.float64) * n
+    return (summed / total).float(), total
 
 
 def deterministic() -> None:
@@ -413,6 +463,27 @@ def hf_tokenizer(tok, chat: bool):
     return hf
 
 
+def chat_step(model, ids, targets, t: dict):
+    """A chat step's gradients, its loss and the targets it learnt from: the loss on the
+    assistant turns, `[train] micro_batch` rows at a time when it is set, weighted as in
+    `text_step`, so the gradient is the whole batch's."""
+    keep = targets != -100
+    total = keep.sum()
+    micro = micro_rows(t)
+    summed = torch.zeros((), device=ids.device, dtype=torch.float64)
+    for i in range(0, len(ids), micro):
+        part = keep[i:i + micro]
+        if not part.any():
+            continue
+        with autocast(ids.device):
+            hidden = model.model(input_ids=ids[i:i + micro], use_cache=False).last_hidden_state
+            logits = model.lm_head(hidden[:, :-1][part]).float()
+            loss = F.cross_entropy(logits, targets[i:i + micro][part])
+        (loss * (part.sum() / total) if micro < len(ids) else loss).backward()
+        summed += loss.detach().to(torch.float64) * part.sum()
+    return (summed / total).float(), keep
+
+
 def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target: int, t: dict,
                lr_at, metrics: Path, step0: int, epoch: float, tokens: int,
                stream=None, share: float = 0.0, found: dict | None = None,
@@ -451,12 +522,7 @@ def chat_phase(model, opt, recs, tok, eos: int, context: int, seed: int, target:
         targets = targets.to(device, non_blocking=True)
         for group in opt.param_groups:
             group["lr"] = lr_at(steps)
-        with autocast(device):
-            hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state
-            keep = targets != -100
-            logits = model.lm_head(hidden[:, :-1][keep]).float()
-            loss = F.cross_entropy(logits, targets[keep])
-        loss.backward()
+        loss, keep = chat_step(model, ids, targets, t)
         torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
         opt.step()
         opt.zero_grad(set_to_none=True)
@@ -1034,6 +1100,10 @@ def main() -> None:
         total_steps = plateau.stop_at
     if periodic and (steps or plateau):
         ap.error("train.periodic plans by epochs: it takes no train.steps or train.plateau")
+    try:
+        check_micro_batch(t)
+    except ValueError as e:
+        ap.error(str(e))
     plan = periodic_plan(epochs, k_pool, counts) if periodic else {}
     remaining = total_steps - (state or {}).get("step", 0)
     # Resuming a pre-compilation run preserves its original arithmetic.
@@ -1261,9 +1331,7 @@ def main() -> None:
             rate = text_lr_at(step, total_steps, t, counts, plan.get("boost"))
             for group in opt.param_groups:
                 group["lr"] = rate
-            loss, n = text_loss(model, decoder, batch, t["batch"], eos, keep_rows_mask,
-                                ce_backend=ce_backend)
-            loss.backward()
+            loss, n = text_step(model, decoder, batch, t, eos, keep_rows_mask, ce_backend=ce_backend)
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()
             opt.zero_grad(set_to_none=True)

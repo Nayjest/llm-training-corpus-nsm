@@ -1274,6 +1274,44 @@ python -m training.timing <configs> --batches 32,64,128 # steps a second of each
   the ten-epoch recipes with it, for [cloud-scaling.yml](cloud-scaling.yml).
 - **`--bench`** asks the chat bench before a run is done, for the cloud.
 
+## Micro-batches
+
+A step reads `[train] batch` rows (32 of 512 tokens). The GPU holds every
+row's activations until the backward pass, so the batch, not the weights,
+fills a 24 GB GPU first. On an RTX 3090, 2XL (about 100M parameters)
+trains at batch 32 with room to spare. 3XL (about 210M) trains at batch
+32 too, but only just: PyTorch's allocator reached the 24 GB nine times
+in the run, with 17 to 480 MB free, and got through each time by
+releasing its cache. A larger dataset, whose epoch the trainer keeps on
+the GPU, or a larger model would not fit.
+
+`[train] micro_batch = m` takes each step's rows m at a time: forward and
+backward on m rows, then the next m, and one optimizer step for the
+whole batch. Each part's loss is weighted by its share of the step's
+targets, so the gradient is the whole batch's. Only the rounding of its
+sums differs (`training.test_micro_batch`). The steps, the learning rate
+and the data stay the same. So the key changes memory, not the recipe,
+and `training.law` counts a run with it as the same recipe. The chat
+phase takes its steps the same way.
+
+Use it only where the batch does not fit, or fits only just:
+
+- **A 24 GB GPU** (RTX 3090 or 4090) needs it from 3XL up.
+  `3xl-c-e10.toml` sets `micro_batch = 16`, which leaves room for the
+  data to grow.
+- **A GPU with more memory** (48 GB and up) trains the same config
+  without it. Remove the key there: the same step costs a few percent
+  less time without it.
+
+Smaller passes use the GPU a little less well. 3XL trained twice on
+0.36.0, at batch 32 and with `micro_batch = 16`, from the same seed
+([F62](../experiments/README.md)). Two passes cost 5% of the text
+phase's throughput: 30.0k against 31.5k tokens a second. The two runs
+learned the same: their text loss agrees to the third decimal in every
+stretch of 10,000 steps, and their valid answers end at 83.73 and
+83.78. Activation checkpointing would save memory too, but at about
+30% more time.
+
 ## The mix of the data
 
 A config may also change which records an epoch reads, for experiments

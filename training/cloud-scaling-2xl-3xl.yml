@@ -1,0 +1,45 @@
+# The scaling law above XL (docs/proposals/scaling.md §5): 2XL and 3XL at 10 epochs on the
+# latest decoder (vg3.1) and datasets 0.36.0, one seed each, with an S run of the same recipe
+# that gives the law its level for vg3.1. The S run comes home first; the predictions for 2XL
+# and 3XL are written from it before they do. Launched with --detach while another launch is
+# watched (one watcher at a time), then watched.
+# python -m training.cloud up training/cloud-scaling-2xl-3xl.yml --detach
+runs:
+  - config: training/configs/s-c-e10.toml
+    seeds: [0]
+    bench: true
+  - config: training/configs/experiments/scaling/2xl-c-e10.toml
+    seeds: [0]
+    bench: true
+  - config: training/configs/experiments/scaling/3xl-c-e10.toml
+    seeds: [0]
+    bench: true
+
+machines: 3
+gpus: {RTX 3090: 1.0, RTX 3090 Ti: 1.05, RTX 4090: 1.45}
+interruptible: false
+max_price: 0.30
+budget: 4.0
+max_hours: 9
+
+offer:
+  reliability: 0.97
+  inet_down: 350
+  cpu_cores: 8
+  cuda: 13.0
+  verified: true
+  disk: 30
+exclude_countries: ["CN", "RU", "BY", "OM", "EE", "US", "JP", "KR", "CA", "TW", "AU", "SG", "CL", "TH", "VN", "BR", "AR", "NZ", "MX", "IN", "ZA"]
+boot_minutes: 8
+price_slack: 0.02
+
+image: pytorch/pytorch:2.13.0-cuda13.0-cudnn9-runtime
+pip: [transformers==5.14.1, tokenizers==0.22.2, safetensors==0.8.0, numpy==2.5.0, PyYAML==6.0.3]
+
+save_minutes: 10
+pull_minutes: 5
+outbid_minutes: 15
+linger_minutes: 60
+
+ssh_key: ~/.ssh/id_ed25519
+dashboard_port: 8962

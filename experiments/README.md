@@ -911,6 +911,41 @@ are optimiser steps at batch 256.
   more epochs or another learning rate to show its size on the bench is
   open.
 
+- **F62. The law holds to 205M; at 506M tokens 2XL is the knee, and
+  3XL needs more data.** 2XL (98.6M without the embedding) and 3XL
+  (205.0M) were trained at 10 epochs on 0.36.0 and `vg3.1`, one seed
+  each, with the bench. The predictions were written before the runs,
+  from S of the same recipe (§5 of the
+  [proposal](../docs/proposals/scaling.md)):
+
+  | | valid answers | probe answers | chat bench v7.0.0 | hours on a 3090 |
+  |---|---|---|---|---|
+  | XL (F58, `vg3`) | 79.50 | 63.33 | 42.46% | 1.7 |
+  | 2XL | 82.57 (predicted 82.1) | 64.76 (64.4) | 45.32% | 3.0 |
+  | 3XL | 83.76 (predicted 84.9) | 66.22 (67.1) | 45.03% | 5.0 |
+
+  - **The law.** Both valid predictions hold within the rule of 1.5:
+    +0.4 and −1.2.
+  - **The bench.** It grows again at 2XL, 2.9 points above XL, and
+    stops at 3XL.
+  - **The knee.** 3XL reads 2.5 tokens a parameter, fewer than any
+    model before it. Doubling the model from 2XL adds 1.2 valid points
+    where the law expected 2.4, and costs 1.65 times the time. At 3XL
+    the law gives more for a doubling of the tokens (+2.6) than for a
+    doubling of the size, so a model above 2XL pays only with more
+    data.
+  - **Micro-batches.** The batch-32 3XL fit on its RTX 3090 only just:
+    PyTorch's allocator reached the 24 GB nine times in the run and got
+    through each time by releasing its cache. 3XL trained a second
+    time, from the same seed, with `micro_batch = 16`: two passes of 16
+    rows a step. Its text loss agrees with the batch-32 run to the third
+    decimal in every stretch of 10,000 steps. Its valid answers end at
+    83.73 against 83.78, and its bench at 1,280 checks against 1,269.
+    The two passes cost 5% of the throughput, 30.0k against 31.5k
+    tokens a second.
+
+  The four runs (S for the level, 2XL and two 3XLs) cost $1.54.
+
 - **F59. A recurrent middle layer improved chat at a throughput cost.**
   In the [0.36.0 comparison](confirm_sat/README.md#four-decoder-candidates-on-0360),
   Gated DeltaNet-2 gained 26, 14 and 16 correct replies out of 2,818 on

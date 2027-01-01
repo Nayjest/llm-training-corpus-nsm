@@ -1,0 +1,45 @@
+# The scaling law above L (docs/proposals/scaling.md §5): `l-c-e10` at 3XL, twice 2XL: about
+# 206M parameters without the embedding (hidden 1024, 16 layers, ffn 2.75x), the recipe
+# otherwise the same. Trained on the latest decoder (vg3.1) and datasets 0.36.0 with
+# training/cloud-scaling-2xl-3xl.yml, beside an S run of the same recipe that gives the
+# law its level. Its whole batch of 32 rows fills the 24 GB of an RTX 3090 with under 0.5 GB to
+# spare, so `micro_batch` below takes 16 rows at a time, which leaves room for the data to grow;
+# the step is the same.
+name = "3xl-c-e10"
+
+[model]
+arch = "value_gated"
+hidden_size = 1024
+layers = 16
+heads = 16
+kv_heads = 16             # full multi-head attention
+head_dim = 64
+ffn = 2816                # SwiGLU
+context = 512             # tokens; longer records are dropped
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, drawn per epoch
+
+[train]
+epochs = 10
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+micro_batch = 16          # for a 24 GB GPU (RTX 3090) only: 16 rows a pass, two passes a step.
+                          # On a GPU with more memory (48 GB and up) remove it: the same step, faster
+lr = 1e-3
+early_lr_boost = 0.2
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2             # epochs between evaluations; the last two epochs always evaluate
+
+[chat]
+enabled = true            # then a chat phase: chat layout only, loss on assistant turns
+share = 0.05              # of the main phase's steps
