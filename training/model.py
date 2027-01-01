@@ -80,15 +80,17 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     gated = m["arch"] == "value_gated"
     version = m.get("arch_version", DECODERS["value_gated"][1]) if gated else None
     widths = None
-    if network(version) in (3, 4):              # vg3.1 builds vg3's network (common.NETWORKS)
+    if network(version) in (3, 4, 5):              # vg3.1 builds vg3's network (common.NETWORKS)
         m, widths = vg3_shape(m, vocab)
     model = Qwen3ForCausalLM(config_of({"model": m}, vocab, eos))
     if gated:
-        if network(version) not in (1, 2, "2.1", 3, 4):
+        if network(version) not in (1, 2, "2.1", 3, 4, 5):
             raise ValueError(f"Unknown Value + Gated version {version}")
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
-        if version == 4:
+        if network(version) in (4, 5):
             _install_delta(model)
+        if version == 5:
+            _install_canon(model)
     return prepare(model, cfg["model"])
 
 
@@ -106,7 +108,28 @@ def _install_delta(model: ValueGatedForCausalLM) -> None:
     removed = min(64, (b.down.in_features // 16) * 8)
     if not removed:
         raise ValueError("The middle FFN needs at least 16 channels for vg4")
+    _narrow(layer, cfg, index, removed)
+    cfg.delta_rank = 3 * removed // 4
+    layer.edit = layer.edit_projection(cfg).to(b.out.weight)
+
+
+@torch.no_grad()
+def _install_canon(model: ValueGatedForCausalLM) -> None:
+    """Trade eight channels in the widest GEGLU for every six four-tap filters."""
+    cfg, layers = model.config, model.model.layers
+    for _ in range((len(layers) + 5) // 6):
+        i = max(range(len(layers)), key=cfg.ffn_widths.__getitem__)
+        _narrow(layers[i], cfg, i, 8)
+    cfg.canon = True
+    for layer in layers:
+        layer.taps = torch.nn.Parameter(layer.gate.new_zeros(4, cfg.hidden_size))
+
+
+def _narrow(layer, cfg, index, removed):
+    b = layer.block
     f = b.down.in_features - removed
+    if f < 8:
+        raise ValueError("Insufficient FFN width for Canon-A")
     gate, up = b.gate_up.weight.chunk(2)
     b.gate_up.weight = torch.nn.Parameter(torch.cat((gate[:f], up[:f])))
     b.gate_up.out_features = 2 * f
@@ -114,8 +137,6 @@ def _install_delta(model: ValueGatedForCausalLM) -> None:
     b.down.in_features = f
     cfg.ffn_widths[index] = f
     cfg.intermediate_size = max(cfg.ffn_widths)
-    cfg.delta_rank = 3 * removed // 4
-    layer.edit = layer.edit_projection(cfg).to(b.out.weight)
 
 
 def prepare(model: Decoder, m: dict, *, from_export: bool = False) -> Decoder:

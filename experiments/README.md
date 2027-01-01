@@ -944,11 +944,24 @@ are optimiser steps at batch 256.
 
   The four runs (S for the level, 2XL and two 3XLs) cost $1.54.
 
-- **F56. A recurrent middle layer improved chat at a throughput cost.**
+- **F59. A recurrent middle layer improved chat at a throughput cost.**
   In the [0.36.0 comparison](confirm_sat/README.md#four-decoder-candidates-on-0360),
   Gated DeltaNet-2 gained 26, 14 and 16 correct replies out of 2,818 on
   S, M and L at the same parameter counts. Matched text throughput fell
   10.5% on average. One seed, with ranked transfer still near chance.
+
+- **F60. Fusing the text loss recovered some of the training speed.**
+  [vg4.1](confirm_sat/README.md#vg41-text-training) kept the vg4 decoder.
+  On one RTX 3090 the text step gained 3.7%, 8.1% and 4.8% targets/s
+  on S, M and L and used about 1 GiB less peak memory at batch 32 × 512.
+  Chat quality and inference speed were outside this test.
+
+- **F61. Local mixing improved the hybrid's mean chat score.**
+  [vg5](confirm_sat/README.md#canon-a-with-deltanet-2) adds Canon-A in
+  every layer, including the recurrent layer. On the same 0.36.0 inputs,
+  S lost 6 replies, M gained 41 and L gained 4. Mean accuracy rose 0.46
+  percentage points on one seed. Ranked transfer stayed near chance.
+  Mean training throughput rose 1.4% vs vg4 and fell 5.9% vs vg4.1.
 
 ## Rules for every experiment
 
@@ -1095,7 +1108,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    [next comparison](confirm_sat/README.md#decoder-and-chat-training-on-0350)
    selected `vg3` for new runs (F55).
    The [0.36.0 comparison](confirm_sat/README.md#four-decoder-candidates-on-0360)
-   selected `vg4` (F56). Hold the decoder revision fixed for dataset comparisons. Track counting, uncertainty and
+   selected `vg4` (F59). [vg4.1](confirm_sat/README.md#vg41-text-training)
+   speeds up its text loss (F60). [vg5](confirm_sat/README.md#canon-a-with-deltanet-2)
+   keeps this kernel and adds local mixing (F61). Hold the decoder revision fixed for dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
    On books, check both option orders to expose fixed-letter answers.

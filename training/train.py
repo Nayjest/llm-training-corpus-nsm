@@ -201,13 +201,20 @@ def training_geglu(model, version, text_backend, previous):
     if getattr(model.config, "ffn_activation", None) != "gelu":
         return None
     use = text_backend == "inductor" if previous is None else previous.get("geglu_backend") == "triton"
-    if (common.network(version) not in ("2.1", 3, 4) or not use or not supports_inductor(model)
+    if (common.network(version) not in ("2.1", 3, 4, 5) or not use or not supports_inductor(model)
             or torch.are_deterministic_algorithms_enabled()):
         return "torch"
     from training.fused_geglu import Fused
     for layer in model.model.layers:
         layer.training_geglu = Fused.apply
     return "triton"
+
+
+def text_ce_backend(version, vocab, geglu_backend, previous):
+    """Follow the training kernel selection and preserve older runs' loss arithmetic."""
+    if version not in ("4.1", 5) or vocab != 8192 or geglu_backend != "triton":
+        return "torch"
+    return "triton" if previous is None or previous.get("text_ce_backend") == "triton" else "torch"
 
 
 def text_labels(batch, instruction_mask=None):
@@ -220,7 +227,7 @@ def text_labels(batch, instruction_mask=None):
     return labels
 
 
-def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
+def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None, *, ce_backend="torch"):
     """The variable-length head and loss stay outside the fixed decoder graph."""
     labels = text_labels(batch, instruction_mask)
     ids = batch.masked_fill(batch < 0, eos)
@@ -229,8 +236,14 @@ def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None):
         hidden = forward(input_ids=ids, use_cache=False).last_hidden_state
         targets = labels[:, 1:]
         keep = targets != -100
-        logits = model.lm_head(hidden[:, :-1][keep]).float()
-        return F.cross_entropy(logits, targets[keep]), keep.sum()
+        logits = model.lm_head(hidden[:, :-1][keep])
+        labels = targets[keep]
+        if (ce_backend == "triton" and logits.is_cuda and logits.dtype == torch.bfloat16
+                and logits.is_contiguous() and labels.is_contiguous() and labels.dtype == torch.int64
+                and logits.shape[1] == 8192 and 0 < logits.shape[0] <= 262144):
+            from training.fused_text_ce import CompactCE
+            return CompactCE.apply(logits, labels), keep.sum()
+        return F.cross_entropy(logits.float(), labels), keep.sum()
 
 
 def micro_rows(t: dict) -> int:
@@ -246,14 +259,15 @@ def check_micro_batch(t: dict) -> None:
         raise ValueError(f"train.micro_batch {micro!r} must be a whole divisor of train.batch {t['batch']}")
 
 
-def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None):
+def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_backend="torch"):
     """A step's gradients and its loss: the whole batch at once, or with `[train] micro_batch`
     that many rows at a time, each part's loss weighted by its share of the batch's targets.
     The gradient is then the whole batch's (only the rounding of its sums differs), so the
     recipe is the same: this saves memory, it changes nothing that is learnt."""
     micro = micro_rows(t)
     if micro >= len(batch):
-        loss, n = text_loss(model, decoder, batch, t["batch"], eos, instruction_mask)
+        loss, n = text_loss(model, decoder, batch, t["batch"], eos, instruction_mask,
+                            ce_backend=ce_backend)
         loss.backward()
         return loss, n
     total = (text_labels(batch, instruction_mask)[:, 1:] != -100).sum()
@@ -263,7 +277,7 @@ def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None):
         mask = instruction_mask[i:i + micro] if instruction_mask is not None and i < len(instruction_mask) else None
         if not (text_labels(part, mask)[:, 1:] != -100).any():
             continue                                    # nothing to learn in these rows
-        loss, n = text_loss(model, decoder, part, micro, eos, mask)
+        loss, n = text_loss(model, decoder, part, micro, eos, mask, ce_backend=ce_backend)
         (loss * (n / total)).backward()
         summed += loss.detach().to(torch.float64) * n
     return (summed / total).float(), total
@@ -703,6 +717,9 @@ def main() -> None:
                         help="retain vg3: its tokenizer, which splits some decisive words, and its id")
     legacy.add_argument("--legacy-vg3.1", dest="legacy_vg31", action="store_true",
                         help="retain the vg3.1 decoder, whole-word tokenizer and run id")
+    legacy.add_argument("--legacy-vg4.1", dest="legacy_vg41", action="store_true",
+                        help="retain the vg4.1 network, text loss and id")
+    legacy.add_argument("--legacy-vg4", action="store_true", help="retain the original vg4 training arithmetic and id")
     ap.add_argument("--backend", choices=common.BACKENDS, help="layout override for historical Qwen3 runs")
     ap.add_argument("--instruction-rate", type=float, help="share of eligible rows to fill in place (default 0.5, 0 disables)")
     ap.add_argument("--no-contrast", action="store_true", help="replay without the contrast family stream")
@@ -743,8 +760,9 @@ def main() -> None:
     if a.legacy_qwen3:
         m["arch"] = "qwen3"
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
-        code_version = common.arch_version(m["arch"], legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21,
-                                           legacy_vg3=a.legacy_vg3, legacy_vg31=a.legacy_vg31)
+        legacy_vg = dict(legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3,
+                         legacy_vg31=a.legacy_vg31, legacy_vg4=a.legacy_vg4, legacy_vg41=a.legacy_vg41)
+        code_version = common.arch_version(m["arch"], **legacy_vg)
     except ValueError as e:
         ap.error(str(e))
     if m.setdefault("arch_version", code_version) != code_version:
@@ -794,8 +812,7 @@ def main() -> None:
     try:
         config = cfg["name"]
         unversioned = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, versioned=False)
-        cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, legacy_vg2=a.legacy_vg2,
-                                      legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3, legacy_vg31=a.legacy_vg31)
+        cfg["name"] = common.run_name(cfg, legacy_qwen3=a.legacy_qwen3, **legacy_vg)
     except ValueError as e:
         ap.error(str(e))
     langs = d["languages"]
@@ -829,10 +846,9 @@ def main() -> None:
             arch, saved_version = common.decoder(before)
             if a.legacy_qwen3 and arch != "qwen3":
                 raise SystemExit("--legacy-qwen3 conflicts with the checkpoint architecture")
-            if (a.legacy_vg2 or a.legacy_vg21 or a.legacy_vg3 or a.legacy_vg31) and arch != "value_gated":
+            if any(legacy_vg.values()) and arch != "value_gated":
                 raise SystemExit("legacy Value + Gated flag conflicts with the checkpoint architecture")
-            expected = common.arch_version(arch, legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21,
-                                           legacy_vg3=a.legacy_vg3, legacy_vg31=a.legacy_vg31)
+            expected = common.arch_version(arch, **legacy_vg)
             if saved_version != expected:
                 raise SystemExit(f"{run_id} trains {arch} v{saved_version}, and this code has "
                                  f"v{expected}: the version differs. "
@@ -1078,7 +1094,9 @@ def main() -> None:
     decoder = (model.model if state is not None and before.get("text_backend") != "inductor"
                else text_decoder(model, remaining))
     text_backend = "eager" if decoder is model.model else "inductor"
-    geglu_backend = training_geglu(model, m["arch_version"], text_backend, before if state is not None else None)
+    prior_run = before if state is not None else None
+    geglu_backend = training_geglu(model, m["arch_version"], text_backend, prior_run)
+    ce_backend = text_ce_backend(m["arch_version"], model.config.vocab_size, geglu_backend, prior_run)
     git = common.git()
     if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
@@ -1114,13 +1132,13 @@ def main() -> None:
                                       if sized_by_records else {})}}
                        if stream else {})},
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
-        "geglu_backend": geglu_backend,
+        "geglu_backend": geglu_backend, "text_ce_backend": ce_backend,
         "steps": total_steps, "text_backend": text_backend, "git": {k: v for k, v in git.items() if k != "diff"},
         **({"periodic": plan} if plan else {}),
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
-    if common.network(m["arch_version"]) in (3, 4):
+    if common.network(m["arch_version"]) in (3, 4, 5):
         c = model.config
         info["decoder_shape"] = dict(hidden_size=c.hidden_size, layers=c.num_hidden_layers,
                                      heads=c.num_attention_heads, head_dim=c.head_dim, ffn_widths=c.ffn_widths)
@@ -1143,7 +1161,7 @@ def main() -> None:
                 raise SystemExit("book run inputs changed since the checkpoint")
         info = {**before, "resumed": [*before.get("resumed", []), {
             "at": info["started"], "step": state["step"], "git": info["git"], "text_backend": text_backend,
-            "geglu_backend": geglu_backend, "environment": info["environment"]}]}
+            "geglu_backend": geglu_backend, "text_ce_backend": ce_backend, "environment": info["environment"]}]}
         keep_rows(metrics, state["step"])
     write_json(folder / "run.json", info)
     print(f"{info['parameters']['total']:,} parameters, {len(train_recs):,} records, "
@@ -1295,7 +1313,7 @@ def main() -> None:
             rate = text_lr_at(step, total_steps, t, counts, plan.get("boost"))
             for group in opt.param_groups:
                 group["lr"] = rate
-            loss, n = text_step(model, decoder, batch, t, eos, keep_rows_mask)
+            loss, n = text_step(model, decoder, batch, t, eos, keep_rows_mask, ce_backend=ce_backend)
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()
             opt.zero_grad(set_to_none=True)
@@ -1388,7 +1406,7 @@ def main() -> None:
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
                                         contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
-                                        ema=common.network(m["arch_version"]) in (3, 4))
+                                        ema=common.network(m["arch_version"]) in (3, 4, 5))
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
@@ -1494,7 +1512,7 @@ def main() -> None:
     if not a.smoke:
         append_jsonl(RUNS / "index.jsonl", {
             "id": run_id, "config": cfg["name"], "arch": m["arch"], "arch_version": m["arch_version"],
-            "geglu_backend": geglu_backend,
+            "geglu_backend": geglu_backend, "text_ce_backend": ce_backend,
             "seed": a.seed, "dataset": version,
             "tokenizer": tok_name, "parameters": info["parameters"]["total"], "epochs": epochs,
             "tokens": tokens, "seconds": round(seconds), "train": results["train/mean"],

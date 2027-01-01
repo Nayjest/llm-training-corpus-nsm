@@ -50,7 +50,7 @@ class TextDecoder(unittest.TestCase):
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "torch")
             deterministic.return_value = False
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "triton")
-            for version in (3, "3.1", 4):
+            for version in (3, "3.1", 4, "4.1", 5):
                 self.assertEqual(train.training_geglu(net, version, "inductor", None), "triton")
             self.assertTrue(all(b.training_geglu is not None for b in net.model.layers))
             self.assertEqual(tuple(net.state_dict()), keys)
@@ -82,6 +82,53 @@ class TextDecoder(unittest.TestCase):
             a = model.eval()(ids, use_cache=False).logits
             b = ref.eval()(ids, use_cache=False).logits
             torch.testing.assert_close(a, b, atol=0, rtol=0)
+
+    def test_text_ce_backend_and_fallback(self):
+        for version in (1, 2, "2.1", 3, "3.1", 4):
+            self.assertEqual(train.text_ce_backend(version, 8192, "triton", None), "torch")
+        self.assertEqual(train.text_ce_backend("4.1", 8192, "triton", None), "triton")
+        self.assertEqual(train.text_ce_backend(5, 8192, "triton", None), "triton")
+        self.assertEqual(train.text_ce_backend("4.1", 4096, "triton", None), "torch")
+        self.assertEqual(train.text_ce_backend("4.1", 8192, "torch", None), "torch")
+        for prior in ({}, {"text_ce_backend": "torch"}, {"text_ce_backend": "triton"}):
+            self.assertEqual(train.text_ce_backend("4.1", 8192, "triton", prior),
+                             prior.get("text_ce_backend", "torch"))
+        net = build(recipe(), 97, 0, 4)
+        torch.testing.assert_close(train.text_loss(net, net.model, IDS, len(IDS), 0, ce_backend="triton"),
+                                   train.text_loss(net, net.model, IDS, len(IDS), 0))
+
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA needed for Triton")
+    def test_compact_ce_gradient(self):
+        net = build(recipe(), 8192, 0, 4).cuda().train()
+        if not train.supports_inductor(net):
+            self.skipTest("requires Linux, native BF16 and Triton")
+        from training.fused_text_ce import CompactCE
+        for n, std, scale in ((1, 25., .3), (19, 3., 1.), (1013, 5., .21)):
+            logits = torch.empty((n, 8192), device="cuda", dtype=torch.bfloat16).normal_(std=std).requires_grad_()
+            targets = logits.detach().argmax(-1)
+            targets[::2] = torch.randint(0, 8192, targets[::2].shape, device="cuda")
+            ref = torch.nn.functional.cross_entropy(logits.float(), targets)
+            actual = CompactCE.apply(logits, targets)
+            torch.testing.assert_close(actual, ref, rtol=2e-6, atol=1e-6)
+            a, = torch.autograd.grad(actual * scale, (logits,))
+            b, = torch.autograd.grad(ref * scale, (logits,))
+            torch.testing.assert_close(a, b, rtol=.008, atol=2e-7)
+            self.assertLess(float((a.float()-b.float()).norm()), float(b.float().norm()) * 1e-4 + 2e-7)
+        batch = torch.tensor([[3, 2, 1, -1, -1], [4, 3, 6, 8, 2]], device="cuda")
+        mask = torch.tensor([[False, False, True, False, False]], device="cuda")
+        outputs = []
+        hook = net.lm_head.register_forward_hook(lambda m, args, y: outputs.append(y))
+        try:
+            for backend in ("torch", "triton"):
+                loss, count = train.text_loss(net, net.model, batch, 3, 0, mask, ce_backend=backend)
+                self.assertEqual(int(count), 5)
+                grad, = torch.autograd.grad(loss, (outputs[-1],))
+                if backend == "torch":
+                    expected = grad
+                else:
+                    torch.testing.assert_close(grad, expected, rtol=.008, atol=2e-7)
+        finally:
+            hook.remove()
 
     def test_compiled_pass_and_short_final_batch(self):
         cfg = recipe()

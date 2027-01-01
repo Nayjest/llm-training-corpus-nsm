@@ -77,7 +77,7 @@ read from `training/.env` (`HF_TOKEN=…`), which git ignores.
 
 ## Value + Gated Attention
 
-New runs from 4XS through L use **[Value + Gated Attention v4](#vg4)**, locally and
+New runs from 4XS through L use **[Value + Gated Attention v5](#vg5)**, locally and
 in the cloud. Existing `qwen3-*.toml` file names and run names identify
 recipes. The effective architecture and layout are in the run's
 `config.model.arch` and `config.model.backend` in `run.json`.
@@ -180,7 +180,7 @@ new one splits none:
   `whole = true` gives an older decoder the whole words.
 - **Old runs keep theirs.** A run reads the tokenizer its `run.json` names, in
   `training.bench`, `training.chat_phase` and `training.extend`. `--legacy-vg3 --resume`
-  goes on with an unfinished vg3 run. Plain `--resume` starts a vg4 run beside it, under
+  goes on with an unfinished vg3 run. Plain `--resume` starts a vg5 run beside it, under
   its own id. A tokenizer pinned by `[books] tokenizer_version` stays the one it names,
   whole only with `whole = true`.
 - **A changed list** makes another tokenizer under the same name: give it a name of its
@@ -219,6 +219,43 @@ Use `--legacy-vg3.1` for the previous network. A previously exported model
 loads according to its own config. For vg4, load with the updated reader or
 the code included in the export.
 
+### vg4.1
+
+**vg4.1 trains the [vg4](#vg4) network with a faster text loss.** Parameter
+shapes, initialization, tokenizer, chat, validation, generation and export
+stay the same. Training can diverge through rounding. Keep the revision and
+the backends fixed when comparing datasets.
+
+After selecting supervised positions, the [Triton kernel](fused_text_ce.py)
+computes the mean cross-entropy in FP32. It saves the row maxima and log
+sums alongside the BF16 logits. Backward recomputes probabilities from these
+values. This avoids keeping an FP32 vocabulary-sized tensor per target.
+
+The trainer selects this path for the 8,192-token vocabulary when it uses
+[fused GEGLU](#fused-geglu-in-vg21). It requires contiguous CUDA BF16 logits
+with 1 to 262,144 rows and contiguous int64 labels. Other inputs use
+PyTorch. Check `text_ce_backend` in `run.json`, including resume entries.
+A run that used PyTorch keeps it on resume. A missing field also selects
+PyTorch. See the [training measurements](../experiments/confirm_sat/README.md#vg41-text-training).
+
+### vg5
+
+**vg5 adds a four-tap [Canon-A](https://arxiv.org/abs/2512.17351) filter to
+every [vg4](#vg4) layer, including the recurrent one.** It retains the
+[vg4.1 training loss](#vg41). Each channel learns a weighted sum of its
+current normalized input and up to three predecessors. Add that sum to
+the input before the QKV, head gate and recurrent edit projections.
+The four coefficients start at zero. Left padding contributes nothing.
+Cached generation keeps three past inputs in each layer alongside either
+the KV cache or the recurrent state.
+
+To stay within the vg4 budget, remove eight channels from the widest GEGLU
+for each group of up to six layers. Break ties in layer order. S, M and L
+have 8,910,533, 17,288,326 and 36,302,984 parameters, respectively. All sizes
+use this architecture. The [paired chat test](../experiments/confirm_sat/README.md#canon-a-with-deltanet-2)
+used the original vg4 loss in both arms to isolate the architecture change.
+The exported configuration records `canon`. An absent field disables the filters.
+
 ### Feed-forward activation
 
 Since `vg2`, the feed-forward block computes `down(gelu(gate) * up)`
@@ -240,7 +277,7 @@ of epoch six. The original final decay and the 0.0001 chat rate stay in place.
 Epoch boundaries follow the actual packed batch counts.
 
 The [paired study](../experiments/confirm_sat/README.md#early-learning-rate-on-0280)
-used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1`, `vg3`, `vg3.1` and `vg4`.
+used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1`, `vg3`, `vg3.1`, `vg4`, `vg4.1` and `vg5`.
 Existing runs without the boost keep their schedule on resume, as do
 legacy Qwen3, shorter or longer schedules and step-limited runs.
 
@@ -266,7 +303,7 @@ With its cold start included, a 600-step run took 29.3% longer.
 
 ### Fused GEGLU in vg2.1
 
-`vg2.1` introduced the fused kernel retained in `vg3`, `vg3.1` and `vg4`. On the Linux CUDA path
+`vg2.1` introduced the fused kernel retained in `vg3`, `vg3.1`, `vg4`, `vg4.1` and `vg5`. On the Linux CUDA path
 described above, new runs that compile the decoder use a Triton kernel for
 the packed GELU and product in both text and chat training. The kernel
 recomputes the normal CDF in backward. BF16 rounding changes gradients.
@@ -289,6 +326,10 @@ compare `--legacy-vg2.1` with `--legacy-vg2` on the same data and tokenizer.
 
 ### Compatibility
 
+- `--legacy-vg4.1` keeps the vg4 network with the faster text loss and
+  the `-vg4.1` name. Pass it with `--resume` for unfinished vg4.1 runs.
+- `--legacy-vg4` selects PyTorch cross-entropy and the `-vg4` name.
+  Pass it with `--resume` for unfinished vg4 runs.
 - `--legacy-vg3.1` keeps the vg3 network with the whole-word tokenizer and its
   `-vg3.1` name. Pass it with `--resume` for unfinished vg3.1 runs.
 - `--legacy-vg3` keeps vg3's tokenizer, which splits some decisive words, and its `-vg3`
@@ -366,7 +407,7 @@ that another session trains that day, in its own worktree, is seen by `up`.
 
 Until 2026-12-31 every config's name began with `qwen3-`, so the runs of
 before have ids such as the ones above; the same recipe now runs as
-`<date>_l-c-e10-families-mixed-full1-q0.5-inplace0.5-vg4_d<version>_s0`. A run id is never
+`<date>_l-c-e10-families-mixed-full1-q0.5-inplace0.5-vg5_d<version>_s0`. A run id is never
 renamed. An old config name or path still works everywhere a config is
 named, and `--resume` goes on with a run begun under the old name, which
 keeps it ([configs/README.md](configs/README.md#old-names)).
@@ -392,6 +433,8 @@ packed or native) is apart from it, because both hold the same weights.
 | `value_gated` v3 | `vg` | `-vg3` | [Wider decoder and late averaging](#wider-decoder-and-late-averaging-in-vg3) |
 | `value_gated` v3.1 | `vg` | `-vg3.1` | [Decisive words kept whole](#vg31-decisive-words-kept-whole) |
 | `value_gated` v4 | `vg` | `-vg4` | [vg4](#vg4) |
+| `value_gated` v4.1 | `vg` | `-vg4.1` | [Faster text loss](#vg41) |
+| `value_gated` v5 | `vg` | `-vg5` | [Canon-A in the hybrid decoder](#vg5) |
 
 - A new run's name ends with the mark and the version, before any tag.
   run.json keeps the version as `config.model.arch_version`, and
@@ -400,8 +443,8 @@ packed or native) is apart from it, because both hold the same weights.
 - Runs from before decoder versions keep their ids. A run.json without a
   version has version 1 of its decoder, the one of that name. `--resume`
   finds an unfinished run under its old name too, and keeps that name.
-- A run resumes only on the version it began with. The default `-vg4`
-  and compatibility `-vg3.1`, `-vg3`, `-vg2.1` and `-vg2` ids stay separate even on the same day.
+- A run resumes only on the version it began with. The default `-vg5`
+  and compatibility `-vg4.1`, `-vg4`, `-vg3.1`, `-vg3`, `-vg2.1` and `-vg2` ids stay separate even on the same day.
   `training.chat_phase` keeps the source GEGLU version. A vg1 checkpoint
   still requires the original training code to resume.
 - `python -m unittest training.test_run_ids` keeps the versions honest.
