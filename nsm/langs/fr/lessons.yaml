@@ -1,39 +1,13 @@
-# Local ledger policies. Both forms of each line express the same relation.
-- page: ["Le registre est ouvert à la page {p}.", "Ces données figurent à la page {p}."]
-  labels:
-    exam: "Résultats des tests"
-    parcel: "Poids des colis"
-    museum: "Fréquentation du musée"
-    tank: "Température de l’eau"
-    race: "Temps de course"
-    river: "Profondeur de la rivière"
-  fact:
-    exam: ["La note obtenue au dernier test est de {v} points.", "Une élève a obtenu {v} points au test."]
-    parcel: ["Le nouveau colis pèse {v} kg.", "La balance indique {v} kg pour ce colis."]
-    museum: ["Le musée a accueilli {v} visiteurs aujourd’hui.", "On a compté {v} entrées au musée dans la journée."]
-    tank: ["L’eau du réservoir est à {v} °C.", "Le thermomètre plongé dans l’eau du réservoir indique {v} °C."]
-    race: ["Le coureur a parcouru la distance en {v} secondes.", "À l’arrivée de la course, le chronomètre indique {v} secondes."]
-    river: ["La rivière a {v} cm de profondeur à cet endroit.", "La profondeur mesurée ici dans la rivière est de {v} cm."]
-  rule:
-    add: ["Dans la rubrique « {s} », le logiciel ajoute {k} à chaque nombre.", "Chaque valeur de la rubrique « {s} » est augmentée de {k}."]
-    subtract: ["Dans la rubrique « {s} », le logiciel soustrait {k} à chaque nombre.", "Chaque valeur de la rubrique « {s} » est diminuée de {k}."]
-    change: ["Dans la rubrique « {s} », le logiciel ajoute toujours le même nombre ou le soustrait toujours. Il a remplacé {e} par {r}.", "Dans la rubrique « {s} », toutes les valeurs sont décalées du même nombre dans le même sens. Le logiciel a enregistré {r} au lieu de {e}."]
-    above: ["Dans la rubrique « {s} », le logiciel coche tous les nombres supérieurs à {k} et seulement ceux-là.", "Dans la rubrique « {s} », toutes les valeurs au-dessus de {k} sont cochées. Les autres ne le sont pas."]
-    below: ["Dans la rubrique « {s} », le logiciel coche tous les nombres inférieurs à {k} et seulement ceux-là.", "Dans la rubrique « {s} », toutes les valeurs au-dessous de {k} sont cochées. Les autres ne le sont pas."]
-    hit: ["Dans la rubrique « {s} », le logiciel coche soit tous les nombres supérieurs à {k}, soit tous les nombres inférieurs à ce seuil. Il a coché {e}.", "Dans la rubrique « {s} », toutes les valeurs situées d’un côté du seuil de {k} sont cochées. Celles de l’autre côté ne le sont pas. Il y a une coche à côté de {e}."]
-    miss: ["Dans la rubrique « {s} », le logiciel coche soit tous les nombres supérieurs à {k}, soit tous les nombres inférieurs à ce seuil. Il n’a pas coché {e}.", "Dans la rubrique « {s} », toutes les valeurs situées d’un côté du seuil de {k} sont cochées. Celles de l’autre côté ne le sont pas. Il n’y a pas de coche à côté de {e}."]
-  link:
-    same: ["La même règle s’applique à la rubrique « {t} ».", "Le logiciel applique aussi cette règle dans la rubrique « {t} »."]
-    shift: ["Dans la rubrique « {t} », le logiciel applique la même correction en sens inverse.", "Dans la rubrique « {t} », le nombre reste le même, mais l’addition et la soustraction échangent leurs rôles."]
-    mark: ["Dans la rubrique « {t} », on coche les valeurs de l’autre côté du même seuil.", "Pour la rubrique « {t} », on conserve le seuil et on change de côté pour les coches."]
-  step:
-    shift: ["Quelle correction faut-il appliquer à la nouvelle valeur ?", "Comment le logiciel doit-il modifier le nouveau nombre ?"]
-    mark: ["Quelles valeurs sont cochées dans cette rubrique ?", "Quels nombres le logiciel doit-il cocher ici ?"]
-  ask:
-    shift: ["Quel nombre le logiciel va-t-il enregistrer ?", "Quel nombre figurera dans le registre ?"]
-    mark: ["Le logiciel va-t-il cocher cette entrée ?", "La nouvelle valeur sera-t-elle cochée ?"]
-  answer:
-    add: "Ajouter {k}."
-    subtract: "Soustraire {k}."
-    above: "Les valeurs supérieures à {k}."
-    below: "Les valeurs inférieures à {k}."
+# Each setting has its own situation, intermediate question and decision.
+- tour: ["La visite du matin est limitée à {max} personnes. La même limite s’applique à celle du soir. Pour le soir, {used} personnes ont déjà réservé.","Combien de places reste-t-il pour le soir ?","Reste-t-il assez de places pour un groupe de {want} personnes le soir ?"]
+  library: ["La bibliothèque autorise chaque lecteur à emprunter jusqu’à {max} livres à la fois. Hélène a déjà {used} livres de la bibliothèque chez elle.","Combien de livres peut-elle encore emprunter ?","Hélène peut-elle emprunter {want} livres de plus sans en rendre aucun ?"]
+  cups: ["Chaque carton peut contenir {max} tasses. On a déjà rangé {used} tasses dans le premier carton.","Combien de tasses peut-on encore y mettre ?","Peut-on y ajouter {want} tasses ?"]
+  parcel: ["La poste accepte les colis pesant jusqu’à {max} kg inclus. Le colis pèse déjà {used} kg, emballage compris.","Combien de kilogrammes peut-on encore ajouter ?","La poste acceptera-t-elle le colis si on y ajoute {want} kg ?"]
+  workshop: ["L’atelier dispose de {max} postes de travail. Le premier groupe en a réservé {used}. Il faut un poste par élève.","Combien de postes reste-t-il pour le deuxième groupe ?","Peut-on accueillir {want} élèves de plus en même temps que le premier groupe ?"]
+  ferry: ["Le ferry peut transporter jusqu’à {max} voitures. Il y a déjà {used} voitures à bord.","Combien de places reste-t-il pour les voitures ?","Y a-t-il encore de la place pour {want} voitures ?"]
+  bus: ["Les départs de deux bus ont été décalés en gardant le même intervalle. Le premier part désormais à {new} au lieu de {old}. Le second partait à {next}.","De combien de minutes le premier départ a-t-il été décalé ?","À quelle heure le second bus part-il maintenant ?"]
+  school: ["L’école a décalé le début de la journée sans changer la durée des cours ni celle des récréations. Le premier cours commence désormais à {new} au lieu de {old}. Le cours de musique commençait à {next}.","De combien de minutes le premier cours a-t-il été décalé ?","À quelle heure commence désormais le cours de musique ?"]
+  clinic: ["Le médecin a décalé tous ses rendez-vous en gardant les mêmes intervalles. Il attend son premier patient à {new} au lieu de {old}. Hélène avait rendez-vous à {next}.","De combien de minutes le premier rendez-vous a-t-il été décalé ?","À quelle heure Hélène a-t-elle rendez-vous maintenant ?"]
+  museum: ["Le musée ouvre désormais à {new} au lieu de {old}. La visite guidée débutait à {next}. Le délai entre l’ouverture et le début de la visite reste le même.","De combien de minutes l’ouverture a-t-elle été décalée ?","À quelle heure la visite guidée commence-t-elle désormais ?"]
+  cinema: ["Le cinéma a décalé toutes les séances en gardant les mêmes intervalles. La première commence désormais à {new} au lieu de {old}. Le dessin animé commençait à {next}.","De combien de minutes la première séance a-t-elle été décalée ?","À quelle heure le dessin animé commence-t-il maintenant ?"]
+  weather: ["Le journal commence désormais à {new} au lieu de {old}. La météo commençait à {next}. L’intervalle entre le début du journal et celui de la météo reste le même.","De combien de minutes le journal a-t-il été décalé ?","À quelle heure la météo commence-t-elle maintenant ?"]

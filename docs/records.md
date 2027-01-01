@@ -67,16 +67,15 @@ This round, Anna puts down a card after Laura.
 ### Roles
 
 The [role adapter](../nsm/role_release.py) pairs a question whose answer
-changes with one whose answer stays fixed. Here the giver can change
-without changing who finished first. There are 26 interventions across
-transfers, beliefs, rules, causal chains, games and paired statements.
+changes with one whose answer stays fixed. Here the time each person
+stays can change without affecting who entered first. The 20 interventions
+cover transfers, beliefs, rules, causal chains, games and shift rosters.
 Some affect inflection or wording. All keep both questions identical.
 
 ```text
-1. Grace crosses the finish line before Anna.
-2. Grace gets a book from Anna.
-> Who gives the book?
-< Anna.
+Richard came into the room at 15:36 and Natalie at 15:46. Richard stayed for 28 minutes and Natalie for 77.
+> Who came in first?
+< Richard.
 ```
 
 ### Guided
@@ -128,22 +127,19 @@ split for an unordered object pair.
 
 ### Lesson
 
-[Lessons](../nsm/lesson_release.py) state a local rule or demonstrate
-it with an example. A second section can reuse the rule or reverse it.
-Groups vary the direction, the input, the irrelevant page number and
-whether the learner answers an intermediate question. Within this type,
-training covers scores, parcels, museum visits and tank temperatures.
-Race times are reserved for validation and river depths for probes.
-The principle, rule parameter and input together also stay in one split.
+[Lessons](../nsm/lesson_release.py) ask whether a group or a load will
+fit, or when an event will start after a schedule change. Each story
+uses a single setting. A pair changes one quantity and keeps the final
+question fixed. Each question appears alone and after an intermediate
+step. Within this type, validation reserves the workshop and cinema,
+and probes reserve the ferry and weather forecast. The two principles
+recur in different settings across the dataset.
 
 ```text
-The log is open at page 42.
-In “Parcel weights” the program marks every value below 49 and leaves the rest unmarked.
-The same rule applies in “Test scores”.
-A student scored 30 on the test.
-> Which values get a mark in this section?
-< Values below 49.
-> Does the new value get a mark?
+The morning tour takes up to 15 people. The evening tour has the same limit. So far, 7 people have booked the evening tour.
+> How many places are still available in the evening?
+< 8.
+> Is there room for a group of 8 on the evening tour?
 < Yes.
 ```
 

@@ -71,8 +71,13 @@ class RoleRelease(unittest.TestCase):
             self.assertTrue(families.isdisjoint(roles._prior(code, 0)))
             # A large subset also defeats a bag of words. Inflected names
             # and changed verbs need not have identical surface forms.
-            self.assertGreaterEqual(len(same_words), 15)
-            self.assertGreater(sum(same_words.values()), 28 * len(roles.MECHANISMS) / 2)
+            # Only compare the native interventions. The six former
+            # composite templates used two unrelated assertions.
+            required = {"opening-stock", "entry", "stay", "start-square", "wiring",
+                        "operator", "premise-owner", "prior-winner", "current-player",
+                        "first-return", "shift-order"}
+            self.assertLessEqual(required, same_words.keys())
+            self.assertGreaterEqual(sum(same_words.values()), 274)
 
     def test_native_ownership_and_no_reuse_of_binding_pairs(self):
         native = {(a, b): part for part in contrast.SPLITS for a, b in binding.pairs(part)}
@@ -80,14 +85,14 @@ class RoleRelease(unittest.TestCase):
         prior = roles._prior("en", 0)
         for part, key, _ in self.english:
             _, name, identity = key.split(":")
-            if name in roles.BINDINGS:
+            if name == "shift-order":
                 pair = by_id[identity]
                 self.assertEqual(native[pair], part)
                 for task in binding.TASKS:
                     self.assertNotIn(Family((task, *pair), {}, ()).id, prior)
         rng = random.Random(13)
         for name in roles.MECHANISMS:
-            if name not in roles.BINDINGS:
+            if name != "shift-order":
                 pair = None
                 while pair is None:
                     pair = roles._worlds(rng, name)
@@ -128,17 +133,17 @@ class RoleRelease(unittest.TestCase):
                 roles.validate_group("en", raw[:-1])
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 roles.validate_group("en", [*raw, raw[0]])
-        items = self.samples["book-giver"]
+        items = self.samples["shift-order"]
         rows = table(items)
         a, b = rows
         changed, = [q for q in rows[a] if rows[a][q] != rows[b][q]]
         wrong = f"{b}\n> {changed}\n< {rows[a][changed]}"
         with self.assertRaisesRegex(ValueError, "incorrect role answer"):
             roles.validate("en", replace(items[0], text=wrong))
-        with self.assertRaisesRegex(ValueError, "ambiguous"):
-            roles.validate("en", replace(items[0], text="1. " + a[3:].split("\n2. ")[0]
-                                         + "\n2. " + a[3:].split("\n2. ")[0]
-                                         + f"\n> {changed}\n< {rows[a][changed]}"))
+
+    def test_controls_share_the_same_situation(self):
+        for _, _, items in self.english:
+            self.assertTrue(all(not i.text.startswith("1. ") for i in items))
 
     def test_repeatable(self):
         self.assertEqual(next(roles.groups("en", 0)), self.english[0])
