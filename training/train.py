@@ -226,7 +226,7 @@ def text_loss(model, decoder, batch, batch_size, eos, instruction_mask=None, *, 
         logits = model.lm_head(hidden[:, :-1][keep])
         labels = targets[keep]
         if (ce_backend == "triton" and logits.is_cuda and logits.dtype == torch.bfloat16
-                and logits.is_contiguous() and labels.is_contiguous()
+                and logits.is_contiguous() and labels.is_contiguous() and labels.dtype == torch.int64
                 and logits.shape[1] == 8192 and 0 < logits.shape[0] <= 262144):
             from training.fused_text_ce import CompactCE
             return CompactCE.apply(logits, labels), keep.sum()
@@ -1023,9 +1023,9 @@ def main() -> None:
     decoder = (model.model if state is not None and before.get("text_backend") != "inductor"
                else text_decoder(model, remaining))
     text_backend = "eager" if decoder is model.model else "inductor"
-    previous = before if state is not None else None
-    geglu_backend = training_geglu(model, m["arch_version"], text_backend, previous)
-    ce_backend = text_ce_backend(m["arch_version"], model.config.vocab_size, geglu_backend, previous)
+    prior_run = before if state is not None else None
+    geglu_backend = training_geglu(model, m["arch_version"], text_backend, prior_run)
+    ce_backend = text_ce_backend(m["arch_version"], model.config.vocab_size, geglu_backend, prior_run)
     git = common.git()
     if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")

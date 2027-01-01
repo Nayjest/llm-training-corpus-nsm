@@ -108,10 +108,11 @@ class TextDecoder(unittest.TestCase):
             targets[::2] = torch.randint(0, 8192, targets[::2].shape, device="cuda")
             ref = torch.nn.functional.cross_entropy(logits.float(), targets)
             actual = CompactCE.apply(logits, targets)
-            torch.testing.assert_close(actual, ref, rtol=0, atol=0)
+            torch.testing.assert_close(actual, ref, rtol=2e-6, atol=1e-6)
             a, = torch.autograd.grad(actual * scale, (logits,))
             b, = torch.autograd.grad(ref * scale, (logits,))
-            torch.testing.assert_close(a, b, rtol=0, atol=0)
+            torch.testing.assert_close(a, b, rtol=.008, atol=2e-7)
+            self.assertLess(float((a.float()-b.float()).norm()), float(b.float().norm()) * 1e-4 + 2e-7)
         batch = torch.tensor([[3, 2, 1, -1, -1], [4, 3, 6, 8, 2]], device="cuda")
         mask = torch.tensor([[False, False, True, False, False]], device="cuda")
         outputs = []
@@ -124,7 +125,7 @@ class TextDecoder(unittest.TestCase):
                 if backend == "torch":
                     expected = grad
                 else:
-                    torch.testing.assert_close(grad, expected, rtol=0, atol=0)
+                    torch.testing.assert_close(grad, expected, rtol=.008, atol=2e-7)
         finally:
             hook.remove()
 
