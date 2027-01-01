@@ -125,6 +125,40 @@ split for an unordered object pair.
 < Сергій.
 ```
 
+#### Waiting lists
+
+The [booking planner](../nsm/booking.py) builds a second set of
+`composed` records. A group can request places, ask for fewer or
+withdraw. Organizers can open up extra places. After each event,
+confirmed groups keep their bookings and the queue runs again. Under
+one policy a group that cannot fit blocks everyone behind it. Under
+the other, smaller groups can pass it.
+
+Each pair varies one policy, the order of two requests, one decision
+or one party size. The planner retains a pair only if one applicant's
+status changes and an independent question has the same answer.
+The [reader](../nsm/booking_text.py) reconstructs the list from the
+displayed text and checks both answers. Each question is published
+separately. The following two requests would trade places in the
+partner story, putting Elizabeth on the waiting list.
+
+```text
+There are six spots left on the observatory tour.
+Bookings cover whole groups. Staff check the waiting list in order after every change. If the first group in line cannot fit, everyone behind it waits.
+The first request came from Elizabeth for five spots, the second from Kate for three spots.
+Kate reduced the request to two spots.
+A request for two spots came in from Henry.
+> Is Elizabeth's group waiting for confirmation now?
+< No.
+```
+
+The generator keeps 320 pairs, 80 per intervention, and rejects repeated
+event sequences with the same actor roles. For the split, it removes
+actor identities, counts and policy, and treats reducing a request and
+withdrawing it as the same kind of change. This keeps whole patterns of
+events together, including across languages and seeds. The six settings
+share a single waiting-list model.
+
 ### Lesson
 
 [Lessons](../nsm/lesson_release.py) ask whether a group or a load will
