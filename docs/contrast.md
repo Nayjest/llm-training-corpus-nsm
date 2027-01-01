@@ -60,6 +60,12 @@ split and emits no training or benchmark records. The release separately
 uses the simulator to publish `branch` records. It assigns object pairs
 to splits across languages and keeps all eight questions of a set together.
 
+The [guided](records.md#guided) and [composed](records.md#composed)
+records reuse this assignment. The release also pairs sensitive and
+stable questions in [roles](records.md#roles) and changes a local rule
+or an irrelevant detail in [lessons](records.md#lesson). These four
+types go through the ordinary fixed training pool.
+
 ## Generate and inspect
 
 The CLI and standard training use eight ordinary domains, journal,

@@ -23,4 +23,4 @@ RECORDS = ("arithmetic", *ONE_PASS, "words", "talk", "meaning")
 
 # These have their own grammars, replay checks and family splitters.
 # The release takes complete groups, never independent one-pass records.
-GROUPED = ("dialogue", "branch", "contrast")
+GROUPED = ("dialogue", "branch", "contrast", "roles", "guided", "composed", "lesson")

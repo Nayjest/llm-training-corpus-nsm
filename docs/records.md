@@ -10,7 +10,7 @@ does not say, kept outside it for training.
 
 ## Grouped release records
 
-The six languages share three additional types. The adapters replay
+The six languages share seven additional types. The adapters replay
 answers from the visible text and preserve the original family split.
 Look up `group:` in a record's tags to collect all the related questions.
 
@@ -62,6 +62,89 @@ In this game, either the first move always wins or the last one always wins. Las
 This round, Anna puts down a card after Laura.
 > Which player wins this time?
 < Anna.
+```
+
+### Roles
+
+The [role adapter](../nsm/role_release.py) pairs a question whose answer
+changes with one whose answer stays fixed. Here the giver can change
+without changing who finished first. There are 26 interventions across
+transfers, beliefs, rules, causal chains, games and paired statements.
+Some affect inflection or wording. All keep both questions identical.
+
+```text
+1. Grace crosses the finish line before Anna.
+2. Grace gets a book from Anna.
+> Who gives the book?
+< Anna.
+```
+
+### Guided
+
+The [guided questions](../nsm/guided_release.py) use the same two object
+assignments as [branch](#branch). Each turn is also a standalone record.
+The yes/no question comes from the original branch set. The hypothetical
+comes last so earlier questions always refer to the displayed events.
+
+```text
+Henry had a cup and a flower.
+1. Henry left the cup at home.
+2. Henry left the flower there.
+3. Henry went out.
+4. Alice took the cup.
+5. Charles took the flower.
+> Who has the cup now?
+< Alice.
+> What does Alice have now?
+< The cup.
+> So Alice has the cup?
+< Yes.
+> If the two people who took the items traded them, who would have the cup?
+< Charles.
+```
+
+### Composed
+
+The [continuation planner](../nsm/composed_release.py) starts from two
+pickups. It uses action preconditions to find legal orders of requests
+and gifts. Each initial assignment has four outcomes. Questions ask who
+first took an object or who has it now. An independent reader applies
+only transfers that appear in the text. All three adapters use the same
+split for an unordered object pair.
+
+```text
+Михайло мав чашку й квітку.
+1. Михайло залишив чашку вдома.
+2. Михайло залишив квітку там.
+3. Михайло кудись пішов.
+4. Людмила взяла чашку.
+5. Сергій узяв квітку.
+6. Сергій сказав Людмилі: «Дай мені, будь ласка, чашку».
+7. Людмила сказала Сергієві: «Дай мені, будь ласка, квітку».
+8. Людмила дала Сергієві чашку.
+> Хто тепер має чашку?
+< Сергій.
+```
+
+### Lesson
+
+[Lessons](../nsm/lesson_release.py) state a local rule or demonstrate
+it with an example. A second section can reuse the rule or reverse it.
+Groups vary the direction, the input, the irrelevant page number and
+whether the learner answers an intermediate question. Within this type,
+training covers scores, parcels, museum visits and tank temperatures.
+Race times are reserved for validation and river depths for probes.
+The principle, rule parameter and input together also stay in one split.
+
+```text
+The log is open at page 42.
+In “Parcel weights” the program marks every value below 49 and leaves the rest unmarked.
+The same rule applies in “Test scores”.
+A student scored 30 on the test.
+> Which values get a mark in this section?
+< Values below 49.
+> Does the new value get a mark?
+< Yes.
 ```
 
 ## Dictionary records (Ukrainian)
