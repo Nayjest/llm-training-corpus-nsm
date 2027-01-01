@@ -206,7 +206,7 @@ def training_geglu(model, version, text_backend, previous):
     if getattr(model.config, "ffn_activation", None) != "gelu":
         return None
     use = text_backend == "inductor" if previous is None else previous.get("geglu_backend") == "triton"
-    if (common.network(version) not in ("2.1", 3, 4, 5) or not use or not supports_inductor(model)
+    if (common.network(version) not in ("2.1", 3, 4, 5, 6) or not use or not supports_inductor(model)
             or torch.are_deterministic_algorithms_enabled()):
         return "torch"
     from training.fused_geglu import Fused
@@ -217,7 +217,7 @@ def training_geglu(model, version, text_backend, previous):
 
 def training_canon(model, version, text_backend, geglu_backend, previous):
     """Use the verified dense S/M/L kernels. Preserve the prior run's selection."""
-    if (version != "5.1" or text_backend != "inductor" or geglu_backend != "triton"
+    if (version not in ("5.1", 6, "6.1") or text_backend != "inductor" or geglu_backend != "triton"
             or model.config.hidden_size not in (320, 448, 576)
             or (previous is not None and previous.get("canon_backend") != "triton")
             or torch.are_deterministic_algorithms_enabled()):
@@ -229,9 +229,24 @@ def training_canon(model, version, text_backend, geglu_backend, previous):
     return "triton"
 
 
+def training_delta(model, version, text_backend, geglu_backend, previous):
+    """Enable only for a compiled fixed-length training pass, honoring the original run on resume."""
+    if (version != "6.1" or text_backend != "inductor" or geglu_backend != "triton"
+            or torch.version.hip is not None or model.config.head_dim != 64
+            or model.config.max_position_embeddings != 512
+            or (previous is not None and previous.get("delta_backend") != "triton")
+            or torch.are_deterministic_algorithms_enabled()):
+        return "torch"
+    from training.fused_delta import Fused
+    for layer in model.model.layers:
+        if layer.edit is not None:
+            layer.training_delta = Fused.apply
+    return "triton"
+
+
 def text_ce_backend(version, vocab, geglu_backend, previous):
     """Follow the training kernel selection and preserve older runs' loss arithmetic."""
-    if version not in ("4.1", 5, "5.1") or vocab != 8192 or geglu_backend != "triton":
+    if version not in ("4.1", 5, "5.1", 6, "6.1") or vocab != 8192 or geglu_backend != "triton":
         return "torch"
     return "triton" if previous is None or previous.get("text_ce_backend") == "triton" else "torch"
 
@@ -787,6 +802,9 @@ def main() -> None:
                         help="retain vg3: its tokenizer, which splits some decisive words, and its id")
     legacy.add_argument("--legacy-vg3.1", dest="legacy_vg31", action="store_true",
                         help="retain the vg3.1 decoder, whole-word tokenizer and run id")
+    legacy.add_argument("--legacy-vg6", action="store_true", help="retain the original vg6 training arithmetic and id")
+    legacy.add_argument("--legacy-vg5.1", dest="legacy_vg51", action="store_true",
+                        help="retain the vg5.1 network, training arithmetic and id")
     legacy.add_argument("--legacy-vg5", action="store_true", help="retain the original vg5 training arithmetic and id")
     legacy.add_argument("--legacy-vg4.1", dest="legacy_vg41", action="store_true",
                         help="retain the vg4.1 network, text loss and id")
@@ -833,7 +851,7 @@ def main() -> None:
     try:                                 # the code's decoder version, named by the run (common.DECODERS)
         legacy_vg = dict(legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3,
                          legacy_vg31=a.legacy_vg31, legacy_vg4=a.legacy_vg4, legacy_vg41=a.legacy_vg41,
-                         legacy_vg5=a.legacy_vg5)
+                         legacy_vg5=a.legacy_vg5, legacy_vg51=a.legacy_vg51, legacy_vg6=a.legacy_vg6)
         code_version = common.arch_version(m["arch"], **legacy_vg)
     except ValueError as e:
         ap.error(str(e))
@@ -1209,6 +1227,7 @@ def main() -> None:
     geglu_backend = training_geglu(model, m["arch_version"], text_backend, prior_run)
     ce_backend = text_ce_backend(m["arch_version"], model.config.vocab_size, geglu_backend, prior_run)
     canon_backend = training_canon(model, m["arch_version"], text_backend, geglu_backend, prior_run)
+    delta_backend = training_delta(model, m["arch_version"], text_backend, geglu_backend, prior_run)
     git = common.git()
     if git["dirty"] and state is None:
         (folder / "code.diff").write_text(git["diff"], encoding="utf-8", newline="\n")
@@ -1249,17 +1268,22 @@ def main() -> None:
                        if stream else {})},
         "tokenizer": common.read_json(common.TOKENIZERS / tok_name / "meta.json"),
         "geglu_backend": geglu_backend, "text_ce_backend": ce_backend, "canon_backend": canon_backend,
+        "delta_backend": delta_backend,
         "steps": total_steps, "text_backend": text_backend, "git": {k: v for k, v in git.items() if k != "diff"},
         **({"periodic": plan} if plan else {}),
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
-    if common.network(m["arch_version"]) in (3, 4, 5):
+    if common.network(m["arch_version"]) in (3, 4, 5, 6):
         c = model.config
         info["decoder_shape"] = dict(hidden_size=c.hidden_size, layers=c.num_hidden_layers,
                                      heads=c.num_attention_heads, head_dim=c.head_dim, ffn_widths=c.ffn_widths)
         if c.delta_rank:
-            info["decoder_shape"].update(delta_layer=c.num_hidden_layers // 2, delta_rank=c.delta_rank)
+            info["decoder_shape"]["delta_rank"] = c.delta_rank
+            if c.dual_delta:
+                info["decoder_shape"]["delta_layers"] = list(c.delta_slots)
+            else:
+                info["decoder_shape"]["delta_layer"] = c.delta_slots[0]
     metrics = folder / "metrics.jsonl"
     if state is not None:
         # the run keeps what it began with; each resumption notes where and on what
@@ -1280,6 +1304,7 @@ def main() -> None:
         info = {**before, "resumed": [*before.get("resumed", []), {
             "at": info["started"], "step": state["step"], "git": info["git"], "text_backend": text_backend,
             "geglu_backend": geglu_backend, "text_ce_backend": ce_backend, "canon_backend": canon_backend,
+            "delta_backend": delta_backend,
             "environment": info["environment"]}]}
         keep_rows(metrics, state["step"])
     write_json(folder / "run.json", info)
@@ -1535,7 +1560,7 @@ def main() -> None:
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
                                         contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
-                                        ema=common.network(m["arch_version"]) in (3, 4, 5), usage=usage)
+                                        ema=common.network(m["arch_version"]) in (3, 4, 5, 6), usage=usage)
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
@@ -1645,6 +1670,7 @@ def main() -> None:
         append_jsonl(RUNS / "index.jsonl", {
             "id": run_id, "config": cfg["name"], "arch": m["arch"], "arch_version": m["arch_version"],
             "geglu_backend": geglu_backend, "text_ce_backend": ce_backend, "canon_backend": canon_backend,
+            "delta_backend": delta_backend,
             "seed": a.seed, "dataset": version,
             "tokenizer": tok_name, "parameters": info["parameters"]["total"], "epochs": epochs,
             "tokens": tokens, "seconds": round(seconds), "train": results["train/mean"],

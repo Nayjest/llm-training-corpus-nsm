@@ -186,7 +186,7 @@ def main() -> None:
     chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], src["seed"] + 7919,
                                     steps, t, lr_schedule(a.lr, steps), metrics, 0, 0, 0,
                                     instruction_rate=rate, languages=langs, instruction_stats=stats,
-                                    ema=common.network(arch_version) in (3, 4, 5))
+                                    ema=common.network(arch_version) in (3, 4, 5, 6))
     if stats:
         info["dataset"]["chat_instructions"] = stats
     seconds = time.perf_counter() - start

@@ -116,6 +116,12 @@ def expand(runs: list[dict]) -> list[dict]:
         vg31 = row.get("legacy_vg31", False)
         if not isinstance(vg31, bool):
             raise ValueError("legacy_vg31 must be a boolean")
+        vg6 = row.get("legacy_vg6", False)
+        if not isinstance(vg6, bool):
+            raise ValueError("legacy_vg6 must be a boolean")
+        vg51 = row.get("legacy_vg51", False)
+        if not isinstance(vg51, bool):
+            raise ValueError("legacy_vg51 must be a boolean")
         vg5 = row.get("legacy_vg5", False)
         if not isinstance(vg5, bool):
             raise ValueError("legacy_vg5 must be a boolean")
@@ -126,7 +132,8 @@ def expand(runs: list[dict]) -> list[dict]:
         if not isinstance(vg4, bool):
             raise ValueError("legacy_vg4 must be a boolean")
         name = run_name(toml, legacy_qwen3=legacy, legacy_vg2=vg2, legacy_vg21=vg21,
-                        legacy_vg3=vg3, legacy_vg31=vg31, legacy_vg4=vg4, legacy_vg41=vg41, legacy_vg5=vg5)
+                        legacy_vg3=vg3, legacy_vg31=vg31, legacy_vg4=vg4, legacy_vg41=vg41,
+                        legacy_vg5=vg5, legacy_vg51=vg51, legacy_vg6=vg6)
         for seed in row.get("seeds", [0]):
             key = f"{name}_s{seed}" + ("_smoke" if row.get("smoke") else "")
             out.append({"key": key, "config": shown(config), "name": name,
@@ -142,6 +149,8 @@ def expand(runs: list[dict]) -> list[dict]:
                         **({"bench": True} if bench else {}),
                         **({"legacy_vg3": True} if vg3 else {}),
                         **({"legacy_vg31": True} if vg31 else {}),
+                        **({"legacy_vg6": True} if vg6 else {}),
+                        **({"legacy_vg51": True} if vg51 else {}),
                         **({"legacy_vg5": True} if vg5 else {}),
                         **({"legacy_vg41": True} if vg41 else {}),
                         **({"legacy_vg4": True} if vg4 else {}),

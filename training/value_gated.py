@@ -41,6 +41,7 @@ class ValueGatedConfig(PreTrainedConfig):
     ffn_widths: list[int] | None = None
     # vg4 uses a Gated Delta Rule-2 update in the middle attention layer.
     delta_rank: int = 0
+    dual_delta: bool = False
     canon: bool = False
     tie_word_embeddings: bool = True
     use_cache: bool = True
@@ -49,10 +50,19 @@ class ValueGatedConfig(PreTrainedConfig):
     pad_token_id: int = 0
 
     @property
+    def delta_slots(self):
+        """Keep layer zero for the shared values, even in a two-block decoder."""
+        n = self.num_hidden_layers
+        if self.dual_delta and n >= 3:
+            return (n // 3, 2 * n // 3)
+        return (n // 2,)
+
+    @property
     def layer_types(self):
         types = ["hybrid" if self.canon else "full_attention"] * self.num_hidden_layers
         if self.delta_rank:
-            types[self.num_hidden_layers // 2] = "linear_attention"
+            for i in self.delta_slots:
+                types[i] = "linear_attention"
         return types
 
     @property
@@ -187,11 +197,12 @@ class ValueGatedLayer(nn.Module):
         super().__init__()
         self.block = _Block(cfg, index)
         self.geglu = cfg.ffn_activation == "gelu"
+        self.training_delta = None
         self.training_canon = None
         self.training_geglu = None  # The trainer can install a callable. Exports stay self-contained.
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
         self.taps = nn.Parameter(torch.zeros(4, cfg.hidden_size)) if cfg.canon else None
-        self.edit = self.edit_projection(cfg) if cfg.delta_rank and index == cfg.num_hidden_layers // 2 else None
+        self.edit = self.edit_projection(cfg) if cfg.delta_rank and index in cfg.delta_slots else None
 
     @staticmethod
     def edit_projection(cfg):
@@ -209,6 +220,12 @@ class ValueGatedLayer(nn.Module):
             erase, write, forget = gates.float().chunk(3, dim=1)
             # Bound inverse decay by exp(8) per 64-token chunk.
             decay = -F.softplus(forget - 4.0).clamp_max(0.125)
+            if (self.training_delta is not None and self.training and torch.compiler.is_compiling()
+                    and torch.is_grad_enabled() and mask is None and cache is None and q.is_cuda
+                    and b.dim == 64 and length == 512 and batch * b.heads <= 1024
+                    and not torch.are_deterministic_algorithms_enabled()):
+                return self.training_delta(q.contiguous(), k.contiguous(), (erase.sigmoid() * k).contiguous(),
+                                           (write.sigmoid() * v.float()).contiguous(), decay.contiguous()).to(v.dtype)
             if mask is not None:
                 # Padding must leave memory intact. A 2D padding mask contains
                 # only real input positions, even with a preallocated KV cache.

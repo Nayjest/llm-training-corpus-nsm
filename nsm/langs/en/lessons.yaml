@@ -1,0 +1,39 @@
+# Local ledger policies. Both forms of each line express the same relation.
+- page: ["The log is open at page {p}.", "These entries are on page {p}."]
+  labels:
+    exam: "Test scores"
+    parcel: "Parcel weights"
+    museum: "Museum attendance"
+    tank: "Water temperature"
+    race: "Race times"
+    river: "River depth"
+  fact:
+    exam: ["The latest test score is {v} points.", "A student scored {v} on the test."]
+    parcel: ["The new parcel weighs {v} kg.", "The scale reads {v} kg for this parcel."]
+    museum: ["Today the museum welcomed {v} visitors.", "The museum counted {v} visitors today."]
+    tank: ["The water in the tank is at {v} °C.", "The tank thermometer reads {v} °C."]
+    race: ["The runner finished in {v} seconds.", "The stopwatch shows {v} seconds for this race."]
+    river: ["The river is {v} cm deep here.", "The gauge shows a depth of {v} cm in the river."]
+  rule:
+    add: ["In “{s}” the program adds {k} to every value.", "Each number in “{s}” is increased by {k}."]
+    subtract: ["In “{s}” the program subtracts {k} from every value.", "Each number in “{s}” is reduced by {k}."]
+    change: ["In “{s}” the program always adds or always subtracts the same amount. It changed {e} to {r}.", "In “{s}” the program shifts every number by the same amount in the same direction. It saved {r} instead of {e}."]
+    above: ["In “{s}” the program marks every value above {k} and leaves the rest unmarked.", "In “{s}” every number greater than {k} gets a mark. The rest do not."]
+    below: ["In “{s}” the program marks every value below {k} and leaves the rest unmarked.", "In “{s}” every number less than {k} gets a mark. The rest do not."]
+    hit: ["In “{s}” the program marks either all numbers above {k} or all numbers below it. It marked {e}.", "In “{s}” every value on one side of {k} gets a mark. Values on the other side do not. The entry for {e} has a mark."]
+    miss: ["In “{s}” the program marks either all numbers above {k} or all numbers below it. It left {e} unmarked.", "In “{s}” every value on one side of {k} gets a mark. Values on the other side do not. The entry for {e} has no mark."]
+  link:
+    same: ["The same rule applies in “{t}”.", "The program uses this rule for “{t}” as well."]
+    shift: ["In “{t}” the program makes the opposite adjustment by the same amount.", "In “{t}” the amount stays the same, but addition and subtraction switch places."]
+    mark: ["In “{t}” the program marks the other side of the same threshold.", "In “{t}” the cutoff stays the same, but the marked side switches."]
+  step:
+    shift: ["What adjustment applies to the new value?", "How should the program change the new number?"]
+    mark: ["Which values get a mark in this section?", "Which numbers should the program mark here?"]
+  ask:
+    shift: ["What number will the program save?", "What number goes in the log?"]
+    mark: ["Will the program mark this entry?", "Does the new value get a mark?"]
+  answer:
+    add: "Add {k}."
+    subtract: "Subtract {k}."
+    above: "Values above {k}."
+    below: "Values below {k}."

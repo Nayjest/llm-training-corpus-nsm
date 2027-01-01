@@ -80,37 +80,37 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     gated = m["arch"] == "value_gated"
     version = m.get("arch_version", DECODERS["value_gated"][1]) if gated else None
     widths = None
-    if network(version) in (3, 4, 5):              # vg3.1 builds vg3's network (common.NETWORKS)
+    if network(version) in (3, 4, 5, 6):              # vg3.1 builds vg3's network (common.NETWORKS)
         m, widths = vg3_shape(m, vocab)
     model = Qwen3ForCausalLM(config_of({"model": m, "books": cfg.get("books")}, vocab, eos))
     if gated:
-        if network(version) not in (1, 2, "2.1", 3, 4, 5):
+        if network(version) not in (1, 2, "2.1", 3, 4, 5, 6):
             raise ValueError(f"Unknown Value + Gated version {version}")
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
-        if network(version) in (4, 5):
-            _install_delta(model)
-        if network(version) == 5:
+        if network(version) in (4, 5, 6):
+            _install_delta(model, dual=network(version) == 6)
+        if network(version) in (5, 6):
             _install_canon(model)
     return prepare(model, cfg["model"])
 
 
 @torch.no_grad()
-def _install_delta(model: ValueGatedForCausalLM) -> None:
-    """Trade GEGLU channels for the middle layer's erase, write and decay projections.
+def _install_delta(model: ValueGatedForCausalLM, *, dual: bool = False) -> None:
+    """Trade GEGLU channels for each recurrent layer's erase, write and decay projections.
 
     Build the complete vg3.1 first to retain the measured seeded initialization.
     Removing r GEGLU channels frees 3 × r × d weights for d → 3r/4 → 3d.
     """
     cfg = model.config
-    index = cfg.num_hidden_layers // 2
-    layer = model.model.layers[index]
-    b = layer.block
-    removed = min(64, (b.down.in_features // 16) * 8)
+    cfg.dual_delta = dual
+    removed = min(64, *(cfg.ffn_widths[i] // 16 * 8 for i in cfg.delta_slots))
     if not removed:
-        raise ValueError("The middle FFN needs at least 16 channels for vg4")
-    _narrow(layer, cfg, index, removed)
+        raise ValueError("Each recurrent layer needs at least 16 FFN channels")
     cfg.delta_rank = 3 * removed // 4
-    layer.edit = layer.edit_projection(cfg).to(b.out.weight)
+    for i in cfg.delta_slots:
+        layer = model.model.layers[i]
+        _narrow(layer, cfg, i, removed)
+        layer.edit = layer.edit_projection(cfg).to(layer.block.out.weight)
 
 
 @torch.no_grad()
