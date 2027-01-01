@@ -965,7 +965,7 @@ are optimiser steps at batch 256.
   percentage points on one seed. Ranked transfer stayed near chance.
   Mean training throughput rose 1.4% vs vg4 and fell 5.9% vs vg4.1.
 
-- **F62. Fuse RMSNorm and local mixing in text training.**
+- **F63. Fuse RMSNorm and local mixing in text training.**
   [vg5.1](confirm_sat/README.md#vg51-text-training) keeps the vg5 network.
   On one RTX 3090, warmed training throughput rose 4.91%, 4.15% and
   4.24% on S, M and L. Generation is unchanged. The kernel comparison
@@ -1120,7 +1120,7 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    speeds up its text loss (F60). [vg5](confirm_sat/README.md#canon-a-with-deltanet-2)
    keeps this kernel and adds local mixing (F61).
    [vg5.1](confirm_sat/README.md#vg51-text-training) fuses its RMSNorm and
-   local mixing in training (F62). Hold the decoder revision fixed for
+   local mixing in training (F63). Hold the decoder revision fixed for
    dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
