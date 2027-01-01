@@ -46,11 +46,16 @@ if __name__ == "__main__":
     meta = json.loads((run.DEST / "meta.json").read_text())
     check(meta)
     run.cases()
+    print("Combined model with corrected recurrent cache", size, flush=True)
     evaluate = run.evaluate
 
     def checked(net, tok, eos, out, info):
         assert delta.local_mix is causal.local_mix
+        assert all(hasattr(b, 'taps') for b in net.model.layers)
+        # Keep the actual trained weights so the benchmark can be repeated.
+        torch.save(net.state_dict(), out / "combo.pt")
         run.dump(out / 'cache_fix.json', dict(recurrent_history=True, before_generation=True))
+        print("Saved final weights and checked the recurrent history before generation", flush=True)
         evaluate(net, tok, eos, out, info)
 
     with patch.object(run, "candidate", candidate), patch.object(run, "evaluate", checked):

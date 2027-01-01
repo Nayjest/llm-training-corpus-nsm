@@ -78,12 +78,16 @@ length of this layer's empty KV slot. [The fix](causal.py) reads the first
 attention layer's length instead. The regression test compares every logit
 at three cached positions with uncached prefixes including left padding.
 
-The three cloud jobs were already training. They use `use_cache=False` for
-all parameter updates. Before the first answer was generated, the jobs
-loaded [this setup](evaluation_setup.txt) when the benchmark runner was
-imported for evaluation (`DESTPATH` is the run's output directory). It
-selects the corrected function for the recurrent layer and records the
-selection in `cache_fix.json`. The inputs, prompts and grading
-rules are unchanged by this setup. For fresh runs `combo.py` selects the same
-function directly. The analysis regrades the raw text with the original
-benchmark code from this branch.
+We found the problem after training started. The runner was already cached
+in the process, so the first attempted change at evaluation time never ran.
+We discarded S's entire first run (1,036/2,818) and stopped M and L before
+evaluation. We restarted the same seed from scratch for each size. The M and
+L machines reused the packed inputs and the S machine prepared them again.
+The control models have no Canon-A filters and are unaffected.
+
+For all three replacement runs [combo.py](combo.py) installs the corrected
+function before training, checks it again before generation and writes
+`cache_fix.json`. The analysis requires this record and regrades the raw text
+with the original benchmark code. We kept the three final state dicts in
+local storage for offline checks. The versioned archive contains the answers,
+inputs' hashes and grades. Only the corrected runs enter the decision.
