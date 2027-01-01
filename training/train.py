@@ -87,7 +87,7 @@ it changes a run whose config leaves it out):
                       time, each part weighted by its share of the step's
                       targets, so the step is the batch's and only memory
                       changes. For a 24 GB GPU (RTX 3090) and a size whose
-                      whole batch does not fit it (3XL at batch 32); a GPU
+                      whole batch fills it (3XL at batch 32); a GPU
                       with more memory trains the config without the key,
                       a few percent faster (training/README.md#micro-batches)
   [train] periodic    true: every ten epochs of the release are planned as the

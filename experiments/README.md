@@ -934,9 +934,11 @@ are optimiser steps at batch 256.
     the law gives more for a doubling of the tokens (+2.6) than for a
     doubling of the size, so a model above 2XL pays only with more
     data.
-  - **Micro-batches.** 3XL trained a second time, from the same seed,
-    with `micro_batch = 16`: two passes of 16 rows a step, for a 24 GB
-    GPU. Its text loss agrees with the batch-32 run to the third
+  - **Micro-batches.** The batch-32 3XL fit on its RTX 3090 only just:
+    PyTorch's allocator reached the 24 GB nine times in the run and got
+    through each time by releasing its cache. 3XL trained a second
+    time, from the same seed, with `micro_batch = 16`: two passes of 16
+    rows a step. Its text loss agrees with the batch-32 run to the third
     decimal in every stretch of 10,000 steps. Its valid answers end at
     83.73 against 83.78, and its bench at 1,280 checks against 1,269.
     The two passes cost 5% of the throughput, 30.0k against 31.5k

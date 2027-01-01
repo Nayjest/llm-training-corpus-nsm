@@ -322,11 +322,12 @@ and be checked against the release.
     and [`3xl-c-e10`](../../training/configs/experiments/scaling/3xl-c-e10.toml).
     S of the same recipe, trained beside them, gives the law its level
     for `vg3.1`.
-  - **Memory.** 3XL ran out of memory at batch 32 on an RTX 3090, so it
-    trains with `micro_batch = 16`: the same step, in two passes
-    ([training/README.md](../../training/README.md#micro-batches)).
-    The launcher's automatic retry of the batch-32 run then got
-    through, on the edge of memory, so 3XL trained both ways.
+  - **Memory.** 3XL at batch 32 fills the 24 GB of an RTX 3090: its
+    run reached the limit nine times and got through each time by
+    releasing the allocator's cache. A second 3XL trains with
+    `micro_batch = 16`, the same step in two passes
+    ([training/README.md](../../training/README.md#micro-batches)), so
+    3XL trained both ways.
   - **The calibration run.** S scored 68.13 valid and 54.26 probe at the
     end of its main phase, 506M tokens. That is 0.7 and 0.85 points
     below `vg3`'s S on 0.36.0.

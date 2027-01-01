@@ -2,8 +2,9 @@
 # 206M parameters without the embedding (hidden 1024, 16 layers, ffn 2.75x), the recipe
 # otherwise the same. Trained on the latest decoder (vg3.1) and datasets 0.36.0 with
 # training/cloud-scaling-2xl-3xl.yml, beside an S run of the same recipe that gives the
-# law its level. Its whole batch of 32 rows needs more than the 24 GB of an RTX 3090 (it ran
-# out on the first step), so `micro_batch` below takes 16 rows at a time; the step is the same.
+# law its level. Its whole batch of 32 rows fills the 24 GB of an RTX 3090 with under 0.5 GB to
+# spare, so `micro_batch` below takes 16 rows at a time, which leaves room for the data to grow;
+# the step is the same.
 name = "3xl-c-e10"
 
 [model]
