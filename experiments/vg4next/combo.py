@@ -7,6 +7,7 @@ from unittest.mock import patch
 import torch
 
 from experiments.vg4lab import canon, delta, run
+from experiments.vg4next import causal
 
 HERE = Path(__file__).parent
 CONTROL = HERE.parent / "vg4lab" / "results"
@@ -15,6 +16,9 @@ TOKENIZER = "3a62ac3920c8a58e1e55c893db23d3600af03122fb40ea0e8528c96917c7bebc"
 
 
 def adapt(net):
+    # The recurrent layer has no K/V history of its own. For cached
+    # decoding, read the length from the first ordinary attention layer.
+    delta.local_mix = causal.local_mix
     delta.adapt(net)
     return canon.adapt(net, hybrid=True)
 
@@ -42,5 +46,12 @@ if __name__ == "__main__":
     meta = json.loads((run.DEST / "meta.json").read_text())
     check(meta)
     run.cases()
-    with patch.object(run, "candidate", candidate):
+    evaluate = run.evaluate
+
+    def checked(net, tok, eos, out, info):
+        assert delta.local_mix is causal.local_mix
+        run.dump(out / 'cache_fix.json', dict(recurrent_history=True, before_generation=True))
+        evaluate(net, tok, eos, out, info)
+
+    with patch.object(run, "candidate", candidate), patch.object(run, "evaluate", checked):
         run.execute(meta, HERE / "results" / size, size, "combo")

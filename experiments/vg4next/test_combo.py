@@ -30,9 +30,17 @@ class ComboTests(unittest.TestCase):
             with torch.no_grad():
                 net.eval()
                 for layer in layers:
-                    layer.taps.normal_(std=.1)
+                    layer.taps.normal_(std=.5)
                 mask = torch.ones_like(ids)
                 mask[1, :6] = 0
+                prefill = net(ids[:, :-3], attention_mask=mask[:, :-3], use_cache=True)
+                cache = prefill.past_key_values
+                for pos in range(ids.size(1)-3, ids.size(1)):
+                    got = net(ids[:, pos:pos+1], attention_mask=mask[:, :pos+1],
+                              past_key_values=cache, use_cache=True).logits[:, -1]
+                    ref = net(ids[:, :pos+1], attention_mask=mask[:, :pos+1],
+                              use_cache=False).logits[:, -1]
+                    torch.testing.assert_close(got, ref, rtol=2e-5, atol=1e-5)
                 args = dict(attention_mask=mask, do_sample=False, max_new_tokens=5)
                 self.assertTrue(torch.equal(net.generate(ids, use_cache=True, **args),
                                             net.generate(ids, use_cache=False, **args)))
@@ -50,4 +58,3 @@ class ComboTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
