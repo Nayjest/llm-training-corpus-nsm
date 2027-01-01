@@ -1643,6 +1643,9 @@ The corpus's records are short, about 90 tokens, so a longer row would
 only put more unrelated records before each of them, at the price of
 attention over the whole row. A book passage is the text that gains from
 a longer row: the model then reads four times as much of a book at once.
+The four release sizes (`s-c-e10`, `m-c-e10`, `l-c-e10`, `2xl-c-e10`) set
+it; the studies that load them as their base (`confirm_sat`, `fast_study`)
+take it out again, so their recipes stay the ones they archived.
 
 - **The passages.** The books are cut at the model's context as before,
   deduplicated against the held-out books there, and then up to four
@@ -1671,7 +1674,8 @@ a longer row: the model then reads four times as much of a book at once.
   half the book rows and 5–6% of the tokens. By the time model of
   `training.plan` that is under 1% more time at 2XL, where reading
   everything in rows of 2,048 would cost about 14%; a batch with a long
-  row also takes two passes, a few percent more. Not yet measured on a GPU.
+  row also takes two passes, a few percent more. Not yet measured on a GPU:
+  the first release launch with it gives the measurement.
 - **How full the rows are.** On the collection of datasets 0.36.0 the
   97,816 passages become 24,945; 24,179 of them join four passages, and
   the long rows are 97% full (the rows of 512 were 99%).
@@ -2208,7 +2212,9 @@ comparison needs it.
 
 A datasets release is followed by its models: the standard sizes S, M, L and
 2XL of the ten-epoch chat recipe (`s-c-e10`, `m-c-e10`, `l-c-e10`,
-`2xl-c-e10`), seed 0, each scored on the chat bench, on one machine each:
+`2xl-c-e10`), seed 0, each scored on the chat bench, on one machine each.
+They read the book prose in rows of 2,048 tokens ([long book
+rows](#long-book-rows)), so their runs have `-long2048` in their names:
 
 ```bash
 python -m training.cloud up training/cloud-release.yml

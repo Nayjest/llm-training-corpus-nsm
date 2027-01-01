@@ -224,9 +224,18 @@ class Identity(unittest.TestCase):
 
     def cfg(self, **books):
         cfg = tomllib.loads((common.HERE / "configs/s-c-e10.toml").read_text(encoding="utf-8"))
-        if books:
-            cfg["books"] = {**cfg.get("books", {}), **books}
+        cfg["books"] = {k: v for k, v in cfg.get("books", {}).items() if k != "context"}
+        cfg["books"].update(books)
         return cfg
+
+    def test_the_release_sizes_read_long_book_rows(self):
+        for size in ("s", "m", "l", "2xl"):
+            cfg = tomllib.loads((common.HERE / f"configs/{size}-c-e10.toml").read_text(encoding="utf-8"))
+            self.assertEqual(common.longest_row(cfg), 2048)
+            self.assertIn("-long2048", common.run_name(cfg))
+            span = books.book_context(common.book_config(cfg), cfg["model"]["context"]) // cfg["model"]["context"]
+            self.assertEqual(cfg["train"]["batch"] % span, 0)
+            self.assertFalse(cfg.get("skills") or cfg["data"].get("first"))
 
     def test_the_run_name(self):
         plain = common.run_name(self.cfg())
