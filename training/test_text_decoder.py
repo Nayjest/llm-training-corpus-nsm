@@ -50,7 +50,7 @@ class TextDecoder(unittest.TestCase):
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "torch")
             deterministic.return_value = False
             self.assertEqual(train.training_geglu(net, "2.1", "inductor", None), "triton")
-            for version in (3, "3.1", 4, "4.1", 5, "5.1", 6):
+            for version in (3, "3.1", 4, "4.1", 5, "5.1", 6, "6.1"):
                 self.assertEqual(train.training_geglu(net, version, "inductor", None), "triton")
             self.assertTrue(all(b.training_geglu is not None for b in net.model.layers))
             self.assertEqual(tuple(net.state_dict()), keys)
@@ -83,6 +83,61 @@ class TextDecoder(unittest.TestCase):
             b = ref.eval()(ids, use_cache=False).logits
             torch.testing.assert_close(a, b, atol=0, rtol=0)
 
+    def test_delta_backend_and_fallback(self):
+        net = build(recipe("s-c-e10"), 8192, 0, 7)
+        keys = tuple(net.state_dict())
+        with (patch.dict(train.sys.modules, {"training.fused_delta": Mock()}),
+              patch.object(torch.version, "hip", None),
+              patch.object(torch, "are_deterministic_algorithms_enabled", return_value=False) as deterministic):
+            for args in [(6, "inductor", "triton", None), ("6.1", "eager", "triton", None),
+                         ("6.1", "inductor", "torch", None), ("6.1", "inductor", "triton", {}),
+                         ("6.1", "inductor", "triton", {"delta_backend": "torch"})]:
+                self.assertEqual(train.training_delta(net, *args), "torch")
+            deterministic.return_value = True
+            self.assertEqual(train.training_delta(net, "6.1", "inductor", "triton", None), "torch")
+            deterministic.return_value = False
+            for obj, name, value in ((net.config, "head_dim", 32), (net.config, "max_position_embeddings", 256),
+                                     (torch.version, "hip", "6.0")):
+                with patch.object(obj, name, value):
+                    self.assertEqual(train.training_delta(net, "6.1", "inductor", "triton", None), "torch")
+            for prev in (None, {"delta_backend": "triton"}):
+                self.assertEqual(train.training_delta(net, "6.1", "inductor", "triton", prev), "triton")
+            self.assertEqual(tuple(net.state_dict()), keys)
+            net.train()(IDS, use_cache=False)
+            net.eval()(IDS, attention_mask=MASK, use_cache=True)
+            for layer in net.model.layers:
+                if layer.edit is None:
+                    self.assertIsNone(layer.training_delta)
+                else:
+                    layer.training_delta.assert_not_called()
+
+    @unittest.skipUnless(torch.cuda.is_available(), "CUDA needed for Triton")
+    def test_cuda_delta_gradients(self):
+        from training.value_gated import _delta_chunks
+        if torch.version.hip is not None or not train.supports_inductor(build(recipe(), 97, 0, 7).cuda()):
+            self.skipTest("requires Linux, CUDA with native BF16 and Triton")
+        from training.fused_delta import Fused
+        self.addCleanup(setattr, torch.backends.cuda.matmul, "allow_tf32", torch.backends.cuda.matmul.allow_tf32)
+        torch.backends.cuda.matmul.allow_tf32 = False
+        with torch.enable_grad():
+            for kind in ("typical", "maximum", "zero", "same_key"):
+                q, k, e, z, log, grad = [torch.randn(2, 5, 512, 64, device="cuda") for _ in range(6)]
+                q, k = (torch.nn.functional.normalize(t, dim=-1) for t in (q, k))
+                if kind == "same_key":
+                    k = k[:, :, :1].expand_as(k).contiguous()
+                e = e.sigmoid() * k
+                log = -torch.nn.functional.softplus(log - 4.).clamp_max(.125)
+                if kind == "maximum":
+                    log.fill_(-.125)
+                if kind == "zero":
+                    log.zero_()
+                args = tuple(x.requires_grad_() for x in (q, k, e, z, log))
+                want = _delta_chunks(*args, q.new_zeros(2, 5, 64, 64))[0]
+                got = Fused.apply(*args)
+                for a, b in zip((got, *torch.autograd.grad(got, args, grad)),
+                                (want, *torch.autograd.grad(want, args, grad)), strict=True):
+                    self.assertLess(float((a-b).detach().norm()/b.detach().norm()), 1e-4, kind)
+
     def test_canon_backend_and_fallback(self):
         net = build(recipe("s-c-e10"), 8192, 0, 7)
         keys = tuple(net.state_dict())
@@ -97,6 +152,7 @@ class TextDecoder(unittest.TestCase):
             deterministic.return_value = True
             self.assertEqual(train.training_canon(net, "5.1", "inductor", "triton", None), "torch")
             deterministic.return_value = False
+            self.assertEqual(train.training_canon(net, "6.1", "inductor", "triton", None), "triton")
             self.assertEqual(train.training_canon(net, 6, "inductor", "triton", None), "triton")
             for prev in (None, {"canon_backend": "triton"}):
                 self.assertEqual(train.training_canon(net, "5.1", "inductor", "triton", prev), "triton")
@@ -130,6 +186,7 @@ class TextDecoder(unittest.TestCase):
             self.assertEqual(train.text_ce_backend(version, 8192, "triton", None), "torch")
         self.assertEqual(train.text_ce_backend("4.1", 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend(5, 8192, "triton", None), "triton")
+        self.assertEqual(train.text_ce_backend("6.1", 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend(6, 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend("5.1", 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend("4.1", 4096, "triton", None), "torch")

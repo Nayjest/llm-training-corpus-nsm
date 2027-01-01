@@ -207,7 +207,7 @@ class Bundled(unittest.TestCase):
 
     def test_cloud_finds_the_run_and_packages_the_tracked_books_only_when_enabled(self):
         runs = cloud_config.expand([{"config": "training/configs/s-books.toml"}])
-        self.assertEqual(runs[0]["name"], "s-books-families-mixed-full1-q0.5-inplace0.5-vg6")
+        self.assertEqual(runs[0]["name"], "s-books-families-mixed-full1-q0.5-inplace0.5-vg6.1")
         runs = cloud_config.expand([{"config": "training/configs/4xs.toml"}])
         # Only mock the outgoing archive. On a cold cache the access pool
         # reads a real tar of the dataset tag during packaging.

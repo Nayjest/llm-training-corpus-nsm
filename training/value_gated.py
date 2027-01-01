@@ -197,6 +197,7 @@ class ValueGatedLayer(nn.Module):
         super().__init__()
         self.block = _Block(cfg, index)
         self.geglu = cfg.ffn_activation == "gelu"
+        self.training_delta = None
         self.training_canon = None
         self.training_geglu = None  # The trainer can install a callable. Exports stay self-contained.
         self.gate = nn.Parameter(torch.zeros(cfg.num_attention_heads, cfg.hidden_size))
@@ -219,6 +220,12 @@ class ValueGatedLayer(nn.Module):
             erase, write, forget = gates.float().chunk(3, dim=1)
             # Bound inverse decay by exp(8) per 64-token chunk.
             decay = -F.softplus(forget - 4.0).clamp_max(0.125)
+            if (self.training_delta is not None and self.training and torch.compiler.is_compiling()
+                    and torch.is_grad_enabled() and mask is None and cache is None and q.is_cuda
+                    and b.dim == 64 and length == 512 and batch * b.heads <= 1024
+                    and not torch.are_deterministic_algorithms_enabled()):
+                return self.training_delta(q.contiguous(), k.contiguous(), (erase.sigmoid() * k).contiguous(),
+                                           (write.sigmoid() * v.float()).contiguous(), decay.contiguous()).to(v.dtype)
             if mask is not None:
                 # Padding must leave memory intact. A 2D padding mask contains
                 # only real input positions, even with a preallocated KV cache.
