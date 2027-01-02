@@ -40,3 +40,27 @@ For the frozen control, put the original `input.json`, `done.json`,
 checks all six languages on four source sites. The full composition
 diagnostic uses 128 sites, both rules and both events. Each question
 uses the original story without any intermediate model answers.
+
+## Speed check and transfer diagnostics
+
+On one RTX 3090 use the frozen vg9 checkpoints at all three sizes.
+The text comparison switches the first Refine gate off and on with the
+same tensors. Measure forward and backward in eager mode on the first
+32 short rows of the pack, with no optimizer updates. Four passes per
+timing, six paired timings with alternating order after one warm-up pair.
+The control follows the vg8.1 computation with vg9 weights. These timings
+measure the cost of the gate outside the compiled training pipeline.
+
+On generation compare vg9 with the same model computing both branches
+at sequence length one and masking the skipped results. This avoids
+dynamic selection of rows and its GPU synchronization. Keep prompts
+sparse. Measure six paired batches of 48 new tokens from 96 input tokens
+at batch sizes 1 and 32. Compare whole replies and stop flags on all
+2,818 prompts with each implementation at batch size 96. Check the
+original archived replies independently. No weights are fitted here.
+
+Run `python -m experiments.binding039.launch pack --speed` with the
+three control folders. `up --speed` rents one machine. Regrade results
+with `python -m experiments.binding039.analyze`. Add `--partial` while
+runs are pending. The [live score table](scores.md) counts only
+completed models.

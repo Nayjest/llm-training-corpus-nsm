@@ -17,7 +17,7 @@ HOME = common.CHECKPOINTS
 ARCHIVE = HOME / "binding039.tar.gz"
 
 
-def package():
+def package(speed=False):
     source = HOME / "_refine039_sample"
     ship.EXTRA = ("experiments/binding039/*.py",)
     with tempfile.TemporaryDirectory() as tmp:
@@ -27,6 +27,11 @@ def package():
                 dst.addfile(info, src.extractfile(info))
             for name in ("epoch1.pt", "chat.pt", "meta.json"):
                 dst.add(source / name, arcname=f"{TARGET}/{name}", recursive=False)
+            if speed:
+                for size in "sml":
+                    for name in ("input.json", "weights.pt", "answers.json.gz"):
+                        path = Path("experiments/binding039/control") / size / name
+                        dst.add(path, arcname=path.as_posix(), recursive=False)
     print("prepared", ARCHIVE.stat().st_size, flush=True)
 
 
@@ -38,9 +43,13 @@ def ship_ready(langs, out, runs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["pack", "offers", "up"])
+    global ARCHIVE
+    parser.add_argument("--speed", action="store_true", help="time the frozen vg9 models on one device")
     args = parser.parse_args()
+    if args.speed:
+        ARCHIVE = HOME / "binding039-speed.tar.gz"
     if args.command == "pack":
-        package()
+        package(args.speed)
         return
     if sys.platform == "win32":
         import truststore
@@ -59,6 +68,11 @@ def main():
     raw.update(machines=6, interruptible=False, max_price=.268,
                budget=.535, max_hours=.55, pull_minutes=8, outbid_minutes=3, boot_minutes=5)
     raw["offer"]["disk"] = 20
+    if args.speed:
+        raw["runs"] = [dict(name="b39-speed", command=base+" && python -u -m experiments.binding039.speed",
+                            results="experiments/binding039/results/speed", languages=[])]
+        raw.update(machines=1, max_price=.245, budget=.085, max_hours=.35, dashboard_port=8942)
+        raw["offer"]["inet_down"] = 700
     choose = config.choose
 
     def match(offers, cfg, skip=frozenset()):
