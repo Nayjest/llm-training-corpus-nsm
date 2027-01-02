@@ -2,6 +2,7 @@
 
     python -m training.plan <run> --minutes 60          # the best size for an hour of one GPU
     python -m training.plan <run> --target 80           # the cheapest size and budget to 80% valid
+    python -m training.plan <run> --optimum             # each size at its own optimum of epochs
     python -m training.plan <run>                       # every size at the run's own epochs
 
 <run> is a finished run (its id, or the start of it) of the recipe to plan: it gives the
@@ -19,6 +20,12 @@ timed sizes, times what the recipe's own runs spent beyond the steps (evaluation
 packing), read from their tokens a second. A size or budget outside the evidence (larger
 than any trained model, or fewer tokens a parameter than any trained run) is marked: the
 law has not been checked there. docs/proposals/scaling.md describes the method.
+
+--optimum gives each size its own budget: the tokens at which the next size of the ladder
+could read FLOOR tokens a parameter in the same time. Below it the larger model cannot yet
+be trained to the floor, so the size is the best use of the time; above it the law prefers
+the larger model, a·ln(N) against b·ln(D). It comes to about 12-20 tokens a parameter. A
+size kept for its compactness may read more; none should read less.
 """
 
 from __future__ import annotations
@@ -36,6 +43,7 @@ from training import common, law
 TIMING = common.HERE / "timing" / "results" / "timing.json"
 STATS = common.REPO / "datasets" / "stats.json"
 VOCAB, CONTEXT, HEAD_DIM = 8192, 512, 64
+FLOOR = 5       # tokens a parameter below which a run undershoots the law (3XL at 2.5: -1.2 points)
 
 # hidden, layers, ffn: the trained ladder, then sizes on its pattern (hidden x1.25-1.5, more
 # layers, ffn about 2.8x hidden), each about twice the last, not trained yet
@@ -130,14 +138,29 @@ def supply(stats: dict) -> dict:
     return out
 
 
+def optimum(timing: dict, n_scale: float = 1.0, floor: float = FLOOR) -> dict[str, float]:
+    """Each size's optimum of tokens: floor * N' * s(N') / s(N), N' the next size and s the
+    seconds a token. The recipe's overhead multiplies both times alike and drops out. The
+    largest size has no next one, so no optimum here."""
+    names = list(LADDER)
+    spt = {k: seconds_per_token(timing, flops(*LADDER[k]), 1.0) for k in names}
+    return {k: floor * non_embedding(*LADDER[up]) * n_scale * spt[up] / spt[k]
+            for k, up in zip(names, names[1:])}
+
+
 def table(rec: dict, laws: dict, timing: dict, over: float, evidence: dict, *, minutes=None, epochs=None,
-          target=None) -> list[dict]:
+          target=None, best=None) -> list[dict]:
+    """best: the tokens of each size (from optimum()); a size not in it is left out."""
     rows = []
     for name, (h, layers, ffn) in LADDER.items():
+        if best is not None and name not in best:
+            continue
         n = non_embedding(h, layers, ffn) * rec.get("n_scale", 1.0)
         spt = seconds_per_token(timing, flops(h, layers, ffn), over)
         if minutes is not None:
             d = minutes * 60 / spt
+        elif best is not None:
+            d = best[name]
         elif target is not None:
             fitted, lv = laws["valid"]
             t = law.FORMS[fitted["form"]][0](target / 100)
@@ -168,6 +191,8 @@ def main() -> None:
     g.add_argument("--minutes", type=float, help="the training time of one GPU")
     g.add_argument("--target", type=float, help="valid answers to reach, in percent")
     g.add_argument("--epochs", type=float, help="every size at these epochs (default: the run's own)")
+    g.add_argument("--optimum", action="store_true", help="each size at its own optimum of tokens")
+    ap.add_argument("--floor", type=float, default=FLOOR, help="tokens a parameter the next size must reach (--optimum)")
     ap.add_argument("--timing", type=Path, default=TIMING, help="a training.timing result of the GPU to plan on")
     a = ap.parse_args()
 
@@ -187,8 +212,9 @@ def main() -> None:
     big = [p for p in pts if p["N"] >= law.CALIBRATE_FROM]
     evidence = {"N": max(p["N"] for p in pts), "tokens_per_parameter": min(p["D"] / p["N"] for p in big)}
     epochs = a.epochs or rec["epochs"]
-    rows = table(rec, laws, timing, over, evidence, minutes=a.minutes, target=a.target,
-                 epochs=None if a.minutes or a.target else epochs)
+    best = optimum(timing, rec.get("n_scale", 1.0), a.floor) if a.optimum else None
+    rows = table(rec, laws, timing, over, evidence, minutes=a.minutes, target=a.target, best=best,
+                 epochs=None if a.minutes or a.target or a.optimum else epochs)
 
     print(f"recipe of {rec['id']} ({len(rec['points'])} runs on {rec['release']}): "
           f"{rec['per_epoch'] / 1e6:.0f}M tokens an epoch")
@@ -199,7 +225,7 @@ def main() -> None:
     print(f"law: valid misses {misses['valid']:.2f} points blind, probe {misses['probe']:.2f}{bench}; "
           f"trained sizes reach {evidence['N'] / 1e6:.0f}M without the embedding, "
           f"{evidence['tokens_per_parameter']:.0f} tokens a parameter at the fewest\n")
-    head = "budget" if a.minutes else "to reach" if a.target else "epochs"
+    head = "budget" if a.minutes else "to reach" if a.target else "optimum" if a.optimum else "epochs"
     cols = [m for m in ("valid", "probe", "bench") if m in laws]
     print(f"{'size':5s} {'N':>7s} {'tokens':>8s} {'epochs':>6s} {'tok/N':>6s} {'minutes':>7s} "
           + " ".join(f"{m:>6s}" for m in cols) + f"  ({head})")

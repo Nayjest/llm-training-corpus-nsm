@@ -1,0 +1,47 @@
+# Size 2XL of the chat recipe at its optimum of epochs: `2xl-c-e10` read for 40 epochs
+# instead of 10, the recipe otherwise the same. The size ladder's rule (training/plan.py,
+# docs/proposals/scaling.md) puts each size's optimum where the next size could reach five
+# tokens a parameter in the same time: about 20 tokens a parameter at 2XL, 39 epochs of
+# 0.36.0-0.38.0. At 10 epochs 2XL reads 5 tokens a parameter, the floor. The law predicts
+# +4 to +5 points of valid answers and +2 to +3 of the chat bench over `2xl-c-e10`, for four
+# times its time: about 13-14 hours on one RTX 3090. Repetition cost nothing up to 40
+# epochs at S-L (scaling round 1); this is its first check at 2XL.
+name = "2xl-c-e40"
+
+[model]
+arch = "value_gated"
+hidden_size = 768
+layers = 14
+heads = 12
+kv_heads = 12             # full multi-head attention
+head_dim = 64
+ffn = 2048                # SwiGLU
+context = 512             # tokens; longer records are dropped
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, drawn per epoch
+
+[train]
+epochs = 40
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+lr = 1e-3
+early_lr_boost = 0.2
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2             # epochs between evaluations; the last two epochs always evaluate
+
+[chat]
+enabled = true            # then a chat phase: chat layout only, loss on assistant turns
+share = 0.05              # of the main phase's steps
+
+[books]
+context = 2048            # book prose in rows of 2,048 tokens, the corpus in rows of 512 (training/README.md#long-book-rows)

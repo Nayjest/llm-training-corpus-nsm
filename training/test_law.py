@@ -153,5 +153,24 @@ class Plan(unittest.TestCase):
         self.assertTrue(all(a["D"] > b["D"] for a, b in zip(rows, rows[1:])))   # a larger model needs fewer tokens
 
 
+    def test_at_its_optimum_a_size_takes_the_time_the_next_needs_for_the_floor(self):
+        timing = {"t0": 1e-6, "peak": 40e12}
+        best = plan.optimum(timing, floor=5)
+        names = list(plan.LADDER)
+        self.assertEqual(list(best), names[:-1])          # the largest has no next size
+        for k, up in zip(names, names[1:]):
+            spt = lambda s: plan.seconds_per_token(timing, plan.flops(*plan.LADDER[s]), 1.0)
+            n_up = plan.non_embedding(*plan.LADDER[up])
+            self.assertAlmostEqual(best[k] * spt(k), 5 * n_up * spt(up), delta=1e-6 * best[k] * spt(k))
+            tpp = best[k] / plan.non_embedding(*plan.LADDER[k])
+            self.assertTrue(8 < tpp < 30, (k, tpp))
+        cs = synthetic("logit", 0.28, 0.30, {"r1": 0.9, "r2": 1.4})
+        laws = {"valid": (law.fit(cs, "logit"), 0.9)}
+        rows = plan.table({"per_epoch": 5e7}, laws, timing, 1.3, {"N": 3.2e7, "tokens_per_parameter": 7},
+                          best=best)
+        self.assertEqual([r["size"] for r in rows], names[:-1])
+        self.assertTrue(all(r["D"] == best[r["size"]] for r in rows))
+
+
 if __name__ == "__main__":
     unittest.main()

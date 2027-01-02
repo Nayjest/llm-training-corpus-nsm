@@ -1,7 +1,9 @@
-# The release models: the standard sizes S, M, L and 2XL of the ten-epoch chat recipe, on the
-# datasets of main and the default decoder, seed 0, each scored on the chat bench. Train them
-# after a datasets release: python -m training.cloud up training/cloud-release.yml
-# 2XL sets the time, about 3 hours on an RTX 3090 (F62); the four machines cost about $2.
+# The release models: the standard sizes S, M, L and 2XL of the chat recipe, on the datasets
+# of main and the default decoder, seed 0, each scored on the chat bench. Train them after a
+# datasets release: python -m training.cloud up training/cloud-release.yml
+# S, M and L read 10 epochs: at or past their optimum (python -m training.plan <run> --optimum).
+# 2XL reads 40, its optimum, and sets the time: about 13-14 hours on an RTX 3090; the four
+# machines cost about $4.
 runs:
   - config: training/configs/s-c-e10.toml
     seeds: [0]
@@ -12,7 +14,7 @@ runs:
   - config: training/configs/l-c-e10.toml
     seeds: [0]
     bench: true
-  - config: training/configs/2xl-c-e10.toml
+  - config: training/configs/2xl-c-e40.toml
     seeds: [0]
     bench: true
 
@@ -20,8 +22,8 @@ machines: 4
 gpus: {RTX 3090: 1.0, RTX 3090 Ti: 1.05, RTX 4090: 1.45}
 interruptible: false
 max_price: 0.30
-budget: 4.0
-max_hours: 5
+budget: 6.0
+max_hours: 16
 
 offer:
   reliability: 0.97
