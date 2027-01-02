@@ -40,7 +40,7 @@ class BackendTests(unittest.TestCase):
                     self.assertEqual(common.run_name(cfg), default["name"])
                 bare, = config.expand([dict(row, no_books=True, instruction_rate=0, no_contrast=True)])
                 bare_cmd, _ = agent.command_of(bare, {"save_minutes": 5})
-                self.assertEqual(bare["name"], cfg["name"] + "-vg6.1")       # the decoder and its version
+                self.assertEqual(bare["name"], cfg["name"] + "-vg7")       # the decoder and its version
                 self.assertEqual(bare_cmd[bare_cmd.index("--instruction-rate") + 1], "0")
                 self.assertIn("--no-contrast", bare_cmd)
                 self.assertNotIn("--no-contrast", agent.command_of(default, {"save_minutes": 5})[0])
@@ -55,62 +55,69 @@ class BackendTests(unittest.TestCase):
                 self.assertEqual(cfg["model"]["arch"], "value_gated")
                 self.assertEqual(common.backend(cfg["model"]), "packed")
                 vg21, = config.expand([dict(row, legacy_vg21=True)])
-                self.assertEqual(vg21["name"], default["name"].replace("-vg6.1", "-vg2.1"))
+                self.assertEqual(vg21["name"], default["name"].replace("-vg7", "-vg2.1"))
                 self.assertIn("--legacy-vg2.1", agent.command_of(vg21, {"save_minutes": 5})[0])
                 for flag in ("legacy_qwen3", "legacy_vg2"):
                     with self.assertRaises(ValueError):
                         config.expand([dict(row, legacy_vg21=True, **{flag: True})])
+                vg61, = config.expand([dict(row, legacy_vg61=True)])
+                self.assertEqual(vg61["name"], default["name"].replace("-vg7", "-vg6.1"))
+                self.assertIn("--legacy-vg6.1", agent.command_of(vg61, {"save_minutes": 5})[0])
+                with self.assertRaises(ValueError):
+                    config.expand([dict(row, legacy_vg61=True, legacy_vg6=True)])
+                with self.assertRaises(ValueError):
+                    config.expand([dict(row, legacy_vg61="false")])
                 vg6, = config.expand([dict(row, legacy_vg6=True)])
-                self.assertEqual(vg6["name"], default["name"].replace("-vg6.1", "-vg6"))
+                self.assertEqual(vg6["name"], default["name"].replace("-vg7", "-vg6"))
                 self.assertIn("--legacy-vg6", agent.command_of(vg6, {"save_minutes": 5})[0])
                 with self.assertRaises(ValueError):
                     config.expand([dict(row, legacy_vg6=True, legacy_vg51=True)])
                 vg51, = config.expand([dict(row, legacy_vg51=True)])
-                self.assertEqual(vg51["name"], default["name"].replace("-vg6.1", "-vg5.1"))
+                self.assertEqual(vg51["name"], default["name"].replace("-vg7", "-vg5.1"))
                 self.assertIn("--legacy-vg5.1", agent.command_of(vg51, {"save_minutes": 5})[0])
                 with self.assertRaises(ValueError):
                     config.expand([dict(row, legacy_vg51=True, legacy_vg5=True)])
                 vg5, = config.expand([dict(row, legacy_vg5=True)])
-                self.assertEqual(vg5["name"], default["name"].replace("-vg6.1", "-vg5"))
+                self.assertEqual(vg5["name"], default["name"].replace("-vg7", "-vg5"))
                 self.assertIn("--legacy-vg5", agent.command_of(vg5, {"save_minutes": 5})[0])
                 with self.assertRaises(ValueError):
                     config.expand([dict(row, legacy_vg5=True, legacy_vg41=True)])
                 vg41, = config.expand([dict(row, legacy_vg41=True)])
-                self.assertEqual(vg41["name"], default["name"].replace("-vg6.1", "-vg4.1"))
+                self.assertEqual(vg41["name"], default["name"].replace("-vg7", "-vg4.1"))
                 self.assertIn("--legacy-vg4.1", agent.command_of(vg41, {"save_minutes": 5})[0])
                 with self.assertRaises(ValueError):
                     config.expand([dict(row, legacy_vg4=True, legacy_vg41=True)])
                 vg4, = config.expand([dict(row, legacy_vg4=True)])
-                self.assertEqual(vg4["name"], default["name"].replace("-vg6.1", "-vg4"))
+                self.assertEqual(vg4["name"], default["name"].replace("-vg7", "-vg4"))
                 self.assertIn("--legacy-vg4", agent.command_of(vg4, {"save_minutes": 5})[0])
                 for flag in ("legacy_qwen3", "legacy_vg2", "legacy_vg21", "legacy_vg3", "legacy_vg31"):
                     with self.assertRaises(ValueError):
                         config.expand([dict(row, legacy_vg4=True, **{flag: True})])
                 vg31, = config.expand([dict(row, legacy_vg31=True)])
-                self.assertEqual(vg31["name"], default["name"].replace("-vg6.1", "-vg3.1"))
+                self.assertEqual(vg31["name"], default["name"].replace("-vg7", "-vg3.1"))
                 self.assertIn("--legacy-vg3.1", agent.command_of(vg31, {"save_minutes": 5})[0])
                 for flag in ("legacy_qwen3", "legacy_vg2", "legacy_vg21", "legacy_vg3"):
                     with self.assertRaises(ValueError):
                         config.expand([dict(row, legacy_vg31=True, **{flag: True})])
                 vg3, = config.expand([dict(row, legacy_vg3=True)])
-                self.assertEqual(vg3["name"], default["name"].replace("-vg6.1", "-vg3"))
+                self.assertEqual(vg3["name"], default["name"].replace("-vg7", "-vg3"))
                 self.assertIn("--legacy-vg3", agent.command_of(vg3, {"save_minutes": 5})[0])
                 for flag in ("legacy_qwen3", "legacy_vg2", "legacy_vg21"):
                     with self.assertRaises(ValueError):
                         config.expand([dict(row, legacy_vg3=True, **{flag: True})])
                 vg2, = config.expand([dict(row, legacy_vg2=True)])
-                self.assertEqual(vg2["name"], default["name"].replace("-vg6.1", "-vg2"))
+                self.assertEqual(vg2["name"], default["name"].replace("-vg7", "-vg2"))
                 self.assertIn("--legacy-vg2", agent.command_of(vg2, {"save_minutes": 5})[0])
                 with self.assertRaises(ValueError):
                     config.expand([dict(row, legacy_qwen3=True, legacy_vg2=True)])
                 legacy, = config.expand([dict(row, legacy_qwen3=True)])
-                self.assertEqual(legacy["name"], default["name"].replace("-vg6.1", "-qwen3v1"))
+                self.assertEqual(legacy["name"], default["name"].replace("-vg7", "-qwen3v1"))
                 self.assertNotIn("--legacy-qwen3", agent.command_of(default, {"save_minutes": 5})[0])
                 self.assertIn("--legacy-qwen3", agent.command_of(legacy, {"save_minutes": 5})[0])
                 self.assertEqual(common.run_name(cfg), default["name"])
                 native, packed = config.expand([dict(row, backend="native"), dict(row, backend="packed")])
                 self.assertEqual(default["name"], native["name"])
-                self.assertEqual(native["name"].replace("-vg6.1", "-packed-vg6.1"), packed["name"])
+                self.assertEqual(native["name"].replace("-vg7", "-packed-vg7"), packed["name"])
                 cfg["model"]["backend"] = "packed"
                 self.assertEqual(common.run_name(cfg), packed["name"])
                 cmd, _ = agent.command_of(packed, {"save_minutes": 5})

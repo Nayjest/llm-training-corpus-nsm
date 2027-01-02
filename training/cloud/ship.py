@@ -60,7 +60,8 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             legacy_vg21=run.get("legacy_vg21", False), legacy_vg3=run.get("legacy_vg3", False),
             legacy_vg31=run.get("legacy_vg31", False), legacy_vg4=run.get("legacy_vg4", False),
             legacy_vg41=run.get("legacy_vg41", False), legacy_vg5=run.get("legacy_vg5", False),
-            legacy_vg51=run.get("legacy_vg51", False), legacy_vg6=run.get("legacy_vg6", False)))
+            legacy_vg51=run.get("legacy_vg51", False), legacy_vg6=run.get("legacy_vg6", False),
+            legacy_vg61=run.get("legacy_vg61", False)))
         tokenizer.for_config(cfg, version)
         if "book_min_passes" in run:
             cfg.setdefault("books", {})["min_passes"] = run["book_min_passes"]

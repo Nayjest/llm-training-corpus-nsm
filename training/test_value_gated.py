@@ -35,6 +35,37 @@ def update(net, opt):
 
 
 class ValueGatedTests(unittest.TestCase):
+    def test_refine_sparse_inference_matches_training_and_threshold(self):
+        net = build(recipe(), 97, 0, 0)
+        refine = net.model.refine
+        block = net.model.layers[net.config.delta_slots[-1]].block
+        with torch.no_grad():
+            refine.score.weight.zero_()
+            refine.score.weight[0, 0] = .05
+        x = torch.zeros(2, 3, net.config.hidden_size)
+        x[..., 1] = 1
+        for first in (torch.tensor([[-2., 0., 1.], [1., -1., 2.]]), torch.ones(2, 3), -torch.ones(2, 3)):
+            x[..., 0] = first
+            z = block.ffn_norm(x)
+            gate, up = block.gate_up(z).chunk(2, dim=-1)
+            update = block.down(F.gelu(gate) * up)
+            expected = x + (first > 0).unsqueeze(-1) * refine.score(z).sigmoid() * update
+            actual = refine.train()(x, block)
+            torch.testing.assert_close(actual, expected)
+            rows = []
+            hook = block.gate_up.register_forward_pre_hook(lambda module, args: rows.append(args[0].shape[0]))
+            try:
+                sparse = refine.eval()(x, block)
+            finally:
+                hook.remove()
+            self.assertEqual(rows, [(first > 0).sum().item()])
+            torch.testing.assert_close(sparse, expected)
+            self.assertTrue(torch.equal(sparse[first <= 0], x[first <= 0]))
+        # All rows skipped. The router can still learn to activate, the FFN gets no update.
+        (actual * update.detach()).sum().backward()
+        self.assertGreater(refine.score.weight.grad.abs().sum().item(), 0.)
+        self.assertEqual(block.down.weight.grad.abs().sum().item(), 0.)
+
     def test_delta_recurrence_and_backward(self):
         torch.manual_seed(110)
         shape = (2, 3, 135, 8)
@@ -187,14 +218,17 @@ class ValueGatedTests(unittest.TestCase):
                 old = build(dict(cfg, model=dict(m, arch_version="2.1")), vocab, 0, 7)
                 old_count = sizes(old)["total"]
                 self.assertTrue(0 <= native - old_count < 24 * d)
-                self.assertTrue(0 <= old_count - sizes(net)["total"] < 48 * net.config.hidden_size)
+                # vg7 pays for the router by trading eight more GEGLU channels.
+                self.assertTrue(0 <= old_count - sizes(net)["total"] < 71 * net.config.hidden_size)
+                self.assertTrue(net.config.refine)
+                self.assertEqual(net.model.refine.score.weight.numel(), net.config.hidden_size)
                 self.assertEqual(net.config.num_attention_heads, m["heads"] + 1)
                 self.assertEqual(net.config.ffn_widths, [b.block.down.in_features for b in net.model.layers])
                 del old
                 self.assertEqual(net(IDS, use_cache=False).logits.shape, (*IDS.shape, vocab))
                 del net
 
-    def test_vg6_matches_vg5_budgets(self):
+    def test_vg7_budget_against_previous_decoders(self):
         for size, width, depth, count in (("s", 320, 6, 8_910_533), ("m", 448, 7, 17_297_286),
                                          ("l", 576, 9, 36_309_896)):
             cfg = recipe(size + "-c-e10")
@@ -215,7 +249,12 @@ class ValueGatedTests(unittest.TestCase):
             self.assertEqual(net.config.delta_rank, 48)
             del prior
             self.assertEqual((net.config.hidden_size, len(net.model.layers), sizes(net)["total"]),
-                             (width, depth, count))
+                             (width, depth, count - 23 * width))
+            vg61 = build(dict(cfg, model=dict(cfg["model"], arch_version="6.1")), 8192, 0, 0)
+            self.assertEqual(sizes(vg61)["total"], count)
+            self.assertIsNone(vg61.model.refine)
+            self.assertEqual(vg61.config.delta_slots, net.config.delta_slots)
+            del vg61
             del net
 
     def test_late_chat_average_uses_live_updates_and_only_changes_final_weights(self):
@@ -248,6 +287,8 @@ class ValueGatedTests(unittest.TestCase):
         opt = optimizer_of(net, cfg["train"])
         update(net, opt)
         decay = {id(p) for g in opt.param_groups if g["weight_decay"] for p in g["params"]}
+        self.assertIn(id(net.model.refine.score.weight), decay)
+        self.assertGreater(net.model.refine.score.weight.grad.abs().sum().item(), 0.)
         for layer in net.model.layers:
             self.assertIn(id(layer.gate), decay)
             self.assertGreater(layer.gate.grad.abs().sum().item(), 0.)
@@ -287,6 +328,21 @@ class ValueGatedTests(unittest.TestCase):
             self.assertEqual(restored.config.ffn_activation, "silu")
             torch.testing.assert_close(restored(IDS, use_cache=False).logits, expected, rtol=0, atol=0)
 
+    @torch.no_grad()
+    def test_vg61_export_without_refine_field(self):
+        cfg = recipe()
+        cfg["model"]["arch_version"] = "6.1"
+        old = build(cfg, 97, 0, 11).eval()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            export(old, path)
+            meta = common.read_json(path / "config.json")
+            meta.pop("refine", None)
+            (path / "config.json").write_text(json.dumps(meta), encoding="utf-8")
+            restored = load_model(path, local_files_only=True).eval()
+            self.assertIsNone(restored.model.refine)
+            torch.testing.assert_close(restored(IDS).logits, old(IDS).logits, rtol=0, atol=0)
+
     def test_cache_and_export(self):
         cfg = recipe()
         net = build(cfg, 97, 0, 11)
@@ -297,6 +353,7 @@ class ValueGatedTests(unittest.TestCase):
             export(net, path)
             meta = common.read_json(path / "config.json")
             self.assertEqual(meta["model_type"], "nsm_value_gated")
+            self.assertTrue(meta["refine"])
             self.assertIn("AutoModelForCausalLM", meta["auto_map"])
             # Loading must use the installed class, even with no source in the export.
             source = path / "value_gated.py"
