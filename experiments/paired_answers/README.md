@@ -232,6 +232,48 @@ only 126 English training pairs. The full training mix, its tokenizer
 and its multilingual decoders have yet to be tested for a learning
 benefit. No training loss or name substitution is proposed for them.
 
+## A single chat pass on the multilingual S checkpoint
+
+[adapt.py](adapt.py) takes the proposed release draw from #632 and the
+local S checkpoint trained on 0.38.0. It uses S's 8k tokenizer, the
+standard record selector, default type weights, a 512-token context,
+the chat layout and an answer-only loss. The input consists of just
+the **1,512 new training records** in six languages, one pass. Each
+of three packing seeds starts from the same pretrained weights. The
+control shuffles the replies within each language before packing. It
+keeps every non-answer token, mask and batch boundary identical within
+seed. No checkpoint is saved or modified.
+
+Four packed rows per update take 77, 77 and 76 updates with AdamW at
+0.0001, betas 0.9 and 0.95, weight decay 0.1 and gradient clipping at
+1. The runs use a local RTX A2000. All numbers count additional updates
+after the shared pretraining run. Validation is checked every 24 steps
+and at the end. Answers must generate the digit, period and chat end
+token. The causal check compares all three next tokens on the gold
+prefix. On seed 0 the code also decodes the release probe from prompts
+with all answer tokens removed.
+
+- Each validation or probe draw has 96 pairs per language. The first
+  17 probe pairs in each language are exactly the release subset. More
+  draws vary the wording while keeping the same held keys. Neither the
+  translations nor the repeated wordings represent independent rules.
+- With correct supervision, each seed first crossed 90% on validation
+  at step 48. The runs solved 576, 576 and 575 of 576 probe pairs and
+  all 102 release pairs each. The single miss was in Ukrainian. The
+  initial checkpoint and every shuffled run solved zero complete pairs.
+- The long probe uses the first 96 distinct pairs per language from
+  held event patterns with different final counts, starting at draw 0.
+  It uses the first available count question in each language. Correct
+  supervision solved just 6, 4 and 3 of 576 pairs. Individual exact
+  counts (167, 235 and 184 of 1,152) were below the shuffled runs (318
+  each). There is no useful evidence of transfer to the long stories.
+
+The [tables](RESULTS.md#one-chat-pass-on-s) show a narrow learning
+effect under concentrated supervision. The three seeds vary the order
+and packing of a single training draw. They share an initialization.
+This screen does not measure the effect of mixing the new records with
+the rest of the corpus or retention on unrelated tasks.
+
 ## Reproduce
 
 From the repository root, for each seed N in 0, 1 and 2, run the following
@@ -256,6 +298,7 @@ python -m experiments.paired_answers.counts 2
 python -m experiments.paired_answers.changes 0 1 2
 python -m experiments.paired_answers.binding_cases 0 1 2
 python -m experiments.paired_answers.candidate 0 1 2
+python -m experiments.paired_answers.adapt S_FINAL 0 1 2
 python -m experiments.paired_answers.analyze --check
 python -m unittest experiments.paired_answers.test_pairs experiments.paired_answers.test_changes
 ```
@@ -264,7 +307,9 @@ For the seed 2 count run, hide the GPU by setting `CUDA_VISIBLE_DEVICES`
 to `-1` before starting that command. The experiment records the device
 in the JSON. Clear the variable again before subsequent CUDA runs.
 
-The candidate command alone requires `nsm/cancellation_release.py` and
+Set `S_FINAL` to the local `final` folder for the S run
+`2027-01-02_s-c-e10-families-mixed-full1-q0.5-inplace0.5-vg6.1_d0.38.0_s0`.
+The candidate and adapt commands require `nsm/cancellation_release.py` and
 `nsm/langs/en/cancellations.yaml` from [the generator commit](https://github.com/Nayjest/llm-training-corpus-nsm/commit/355f5e7a833cb25f7d9607a38f64f7914b0e44fe).
 Use a checkout containing those two files and this experiment. The
 other commands, including the table check, run without the new generator.

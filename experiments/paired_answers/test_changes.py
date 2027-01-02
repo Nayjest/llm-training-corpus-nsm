@@ -1,12 +1,32 @@
 """Read the actual English prompts and check split ownership after renaming."""
 
 import unittest
+from types import SimpleNamespace
 
-from experiments.paired_answers import binding_cases, changes
+import torch
+
+from experiments.paired_answers import adapt, binding_cases, changes
 from nsm import booking_text
 
 
 class Cancellations(unittest.TestCase):
+    def test_exact_chat_requires_both_replies_and_terminators(self):
+        # A tiny causal model predicts the next consecutive token.
+        model = SimpleNamespace(
+            eval=lambda: None,
+            model=lambda input_ids, use_cache: SimpleNamespace(last_hidden_state=input_ids),
+            lm_head=lambda h: torch.nn.functional.one_hot(h + 1, num_classes=16),
+        )
+        x = torch.tensor([[2, 3, 4, 5, 6], [3, 4, 5, 6, 0], [1, 2, 3, 4, 5], [4, 5, 6, 0, 0]])
+        batches = [(x, torch.tensor([1, 0, 1, 0]), ["en", "uk"])]
+        scores = adapt.score(model, batches)
+        self.assertEqual((scores["digit"], scores["exact"], scores["whole"]), (4, 3, 1))
+        self.assertEqual(scores["by_language"], {"en": 1, "uk": 0})
+        self.assertEqual(adapt.decode_probe(model, batches), 1)
+        x[0, 2] = 9
+        self.assertEqual(adapt.decode_probe(model, batches), 0)
+        self.assertEqual(adapt.score(model, batches)["whole"], 0)
+
     def setUp(self):
         self.people = {p["name"] for p in booking_text._people("en").values()}
         self.counts = dict(zip(("two", "three", "four", "five"), range(2, 6)))

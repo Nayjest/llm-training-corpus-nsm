@@ -116,6 +116,37 @@ def cancellations():
     return lines
 
 
+def adaptation():
+    runs = [read("adapt", seed) for seed in SEEDS]
+    assert all(r["seed"] == i and r["inputs"] == runs[0]["inputs"]
+               and r["checkpoint"] == runs[0]["checkpoint"] for i, r in enumerate(runs))
+    lines = ["", "## One chat pass on S", "",
+             "All runs start from the same S checkpoint trained on 0.38.0. The release probe is",
+             "a subset of the short probe. Exact includes the digit, period and turn terminator.",
+             "Steps to 90% use both answers correct on the short validation pairs.", "",
+             "| Seed | Arm | Steps | Best valid /576 | Steps to 90% | Short exact /1152 | Short pairs /576 "
+             "| Release pairs /102 | Long exact /1152 | Long pairs /576 |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for run in runs:
+        for name in ("base", "direct", "shuffled"):
+            trial = run[name]
+            valid = trial.get("valid", [])
+            elapsed = valid[-1]["step"] if valid else 0
+            if valid:
+                assert elapsed == (run["rows"] + 3) // 4
+            best = max((v["whole"] for v in valid), default="–")
+            at = next((v["step"] for v in valid if v["whole"] >= 0.9 * v["n"]), "–")
+            short, subset, long = [trial[task] for task in ("probe", "release", "long")]
+            assert (short["n"], subset["n"], long["n"]) == (576, 102, 576)
+            for task in (short, subset, long, *valid):
+                assert sum(task["by_language"].values()) == task["whole"]
+                assert task["whole"] * 2 <= task["exact"] <= task["digit"] <= task["n"] * 2
+            lines.append(f"| {run['seed']} | {name} | {elapsed} | {best} | {at} | "
+                         f"{short['exact']} | {short['whole']} | {subset['whole']} | "
+                         f"{long['exact']} | {long['whole']} |")
+    return lines
+
+
 def report():
     runs = [read("seed", seed) for seed in SEEDS]
     assert len({r["inputs"]["train"] for r in runs}) == len(runs)
@@ -160,7 +191,7 @@ def report():
     for arm in ("predict", "unrelated"):
         statuses = " | ".join(str(read(arm, s)["probe"]["status_right"]) for s in SEEDS)
         lines.append(f"| {arm} | {statuses} |")
-    return "\n".join(lines + valid + followups() + cancellations()) + "\n"
+    return "\n".join(lines + valid + followups() + cancellations() + adaptation()) + "\n"
 
 
 if __name__ == "__main__":

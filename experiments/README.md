@@ -1044,8 +1044,12 @@ are optimiser steps at batch 256.
   stories. With two groups, replacing names by order of mention at both
   training and evaluation improved complete quartets from zero to 397,
   365 and 361 out of 512 with the vocabulary held fixed. This is a
-  diagnostic with supplied role assignments. The full training recipe
-  stays unchanged.
+  diagnostic with supplied role assignments.
+  [One answer-only chat pass on S](paired_answers/RESULTS.md#one-chat-pass-on-s)
+  over the proposed 1,512 training records solved 576, 576 and 575 of
+  576 multilingual short pairs. Shuffling the answers solved zero.
+  The longer stories still scored 6, 4 and 3 pairs out of 576. The
+  effect in the full training mixture remains open.
 
 ## Rules for every experiment
 

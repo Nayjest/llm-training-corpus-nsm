@@ -101,3 +101,21 @@ A dash means no checkpoint reached the target. Each column lists seeds 0, 1, 2.
 | bind | same_vocab_random | roles | 1024, 1024, 1024 / 2048 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
 | release | direct | one | 1024, 1024, 1024 / 1024 | 512, 512, 512 / 512 | 512, 512, 512 | 192, 384, 384 |
 | release | shuffled | one | 512, 512, 512 / 1024 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+
+## One chat pass on S
+
+All runs start from the same S checkpoint trained on 0.38.0. The release probe is
+a subset of the short probe. Exact includes the digit, period and turn terminator.
+Steps to 90% use both answers correct on the short validation pairs.
+
+| Seed | Arm | Steps | Best valid /576 | Steps to 90% | Short exact /1152 | Short pairs /576 | Release pairs /102 | Long exact /1152 | Long pairs /576 |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | base | 0 | – | – | 0 | 0 | 0 | 0 | 0 |
+| 0 | direct | 77 | 576 | 48 | 1152 | 576 | 102 | 167 | 6 |
+| 0 | shuffled | 77 | 0 | – | 576 | 0 | 0 | 318 | 0 |
+| 1 | base | 0 | – | – | 0 | 0 | 0 | 0 | 0 |
+| 1 | direct | 77 | 576 | 48 | 1152 | 576 | 102 | 235 | 4 |
+| 1 | shuffled | 77 | 0 | – | 576 | 0 | 0 | 318 | 0 |
+| 2 | base | 0 | – | – | 0 | 0 | 0 | 0 | 0 |
+| 2 | direct | 76 | 569 | 48 | 1151 | 575 | 102 | 184 | 3 |
+| 2 | shuffled | 76 | 0 | – | 576 | 0 | 0 | 318 | 0 |
