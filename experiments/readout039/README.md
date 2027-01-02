@@ -11,9 +11,9 @@ parameter budget at the same size. No new learned weights are available.
 | smooth | Replace the hard cutoff and straight-through gradient with sigmoid weighting on every token | Does training with the same smooth gate used at inference help? |
 | twice | Reuse the same Refine scorer after both recurrent layers with each layer's own GEGLU | Is a second opportunity for token-specific work worthwhile? |
 
-See the [current regraded scores](scores.md). Recompute them from the saved
-answers with `python -m experiments.readout039.analyze --partial`.
-For a completed run omit `--partial` to validate all twelve and select the winner.
+[Regraded scores](scores.md) and [raw answers](results) are available.
+Run `python -m experiments.readout039.analyze --partial` to regrade the
+available cells. Omit `--partial` to verify all twelve before selection.
 
 ## Selection rule
 
@@ -46,3 +46,29 @@ and verify the packaged inputs with
 `python -m experiments.readout039.run twice local`. The launcher takes
 `pack`, `offers` and `up` subcommands. The last rents GPUs and requires a
 separate spending allocation. The raw tensors and checkpoints stay out of git.
+
+## Frozen-checkpoint diagnostic
+
+Before looking at the new controls, run the same intervention on the
+previous [Binding + Refine checkpoints](https://github.com/Nayjest/llm-training-corpus-nsm/tree/ab2c7ae8c19cbdabc7297269e47a2b92339b682a/experiments/refine039).
+For both series remove Binding or Refine at evaluation only. Give the
+model the correct preceding tokens and count correct next tokens at the
+assistant targets. Choose 128 evenly spaced, unique packed chat rows from
+the one-epoch source after excluding any input row in the training subset.
+Individual facts and conversations may recur elsewhere. This is a
+sensitivity check on frozen weights, separate from the generation score.
+
+| Series | Size | Full / 13,612 | Change without Binding | Change without Refine | Change without either |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Previous](previous) | S | 10,725 | −6 | −67 | −65 |
+| Previous | M | 10,991 | 0 | −37 | −35 |
+| Previous | L | 11,251 | −1 | −35 | −25 |
+| [Current controls](ablation) | S | 10,730 | 0 | −39 | −46 |
+| Current controls | M | 10,970 | −3 | −32 | −31 |
+| Current controls | L | 11,222 | −3 | −49 | −44 |
+
+Both sets lose more correct tokens without Refine. This suggests the
+trained models depend more on the repeated GEGLU than on the final read.
+It does not tell us how an independently trained model without Binding
+would spend its parameter budget. Use `python -m experiments.readout039.ablate s m l`
+with the local control weights and both saved packs to reproduce.
