@@ -1012,6 +1012,14 @@ are optimiser steps at batch 256.
   kernel for Refine alone did not improve speed. The six runs used
   one seed and a partial epoch including 2,048-token book rows.
 
+- **F70. Skip compilation of one-off short slices in mixed batches.**
+  [vg8.1](confirm_sat/README.md#compiling-mixed-length-vg8-batches-on-0390)
+  avoids three single-use graphs in the 0.39.0 ten-epoch C schedule.
+  The three short passes saved 32–40 seconds per size on an RTX 3090.
+  Variable row counts across all batches lowered steady throughput.
+  Reusing fixed-shape caches on the same host cut startup by 72–74%
+  on the separate one-epoch mixture.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -1169,7 +1177,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    [vg7](confirm_sat/README.md#conditional-ffn-reuse-on-0380) reuses one
    feed-forward block conditionally (F68).
    [vg8](confirm_sat/README.md#binding-and-the-second-geglu-pass-on-0390)
-   adds a final attention head across depths (F69). Check whether the gain holds
+   adds a final attention head across depths (F69). The vg8.1 update
+   skips one-off compilations in partial mixed batches (F70).
+   Check whether the gain from Binding holds
    through full training with long book rows. Hold the decoder revision fixed for
    dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.

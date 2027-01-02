@@ -3,7 +3,72 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg8`](#binding-and-the-second-geglu-pass-on-0390) at all sizes.
+mixed results by language. New runs use [`vg8.1`](#compiling-mixed-length-vg8-batches-on-0390) at all sizes.
+
+## Compiling mixed-length vg8 batches on 0.39.0
+
+**Adopt [vg8.1](../../training/README.md#vg81) at all sizes.** Keep fixed shapes
+for ordinary batches. Skip compilation only for the incomplete short slice
+of a partial mixed batch. The network, weights and inference path stay the
+same. The new version distinguishes training runs because the kernels
+round differently in BF16.
+
+The actual ten-epoch C schedule at seed 0 has 39,942 text updates. Of the
+ten incomplete batches, seven have no book passage and already run eagerly.
+The other three have one book passage each. Their short slices use
+8, 12 and 16 rows of 512, shapes that each occur once. The long pass uses
+1×2,048, a shape that occurs 21,032 times. It stays compiled.
+
+On a separate RTX 3090 we warmed up a 20×512 pass for each size. We then
+took the three short slice sizes from the schedule and filled them with
+real 0.39.0 rows from the frozen screen. We timed each forward, masked loss
+and backward once eagerly and once with a new compilation. The unchanged
+book pass and optimizer were excluded.
+
+| Size | Compile and run once (s) | Run eagerly (s) | Saved (s) | Max absolute loss change | Max relative gradient L2 change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 32.76 | 0.37 | 32.39 | 0.000059 | 1.09% |
+| M | 35.28 | 0.40 | 34.88 | 0.000123 | 1.28% |
+| L | 40.23 | 0.63 | 39.60 | 0.000150 | 1.49% |
+
+Times sum the three short passes per size. The nine pairs agree on
+target counts. Gradients are compared before clipping in this test.
+No full epoch was timed. Actual savings depend on host CPU, existing
+cache entries and how often the data produces these shapes.
+
+[Measurement scripts, batch counts and raw timings](https://github.com/Nayjest/llm-training-corpus-nsm/tree/ea26ee3e75ed1a0541544afc7bd676e04a670856/experiments/compile039)
+include the checks on target counts, losses and gradients.
+
+### Alternatives for the whole decoder
+
+**Reuse local compiler caches for repeats.**
+With vg8 on Linux and PyTorch 2.13.0, a second process on the same RTX 3090
+with the same compiler directories took **72–74% less time** to run the
+first three text updates. This is a startup saving. The test did not
+measure inference or a full training run.
+
+| Size | Fixed, cold (s) | Fixed, cached (s) | Variable, cold (s) | Variable, cached (s) | Warm throughput change, variable vs fixed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 448.6 | 117.2 | 219.0 | 88.2 | −1.01% |
+| M | 354.0 | 97.6 | 169.5 | 67.5 | −0.24% |
+| L | 343.9 | 95.2 | 279.8 | 129.4 | −1.20% |
+
+Each size used a dedicated GPU. All runs used the same 18 batches from
+the one-epoch screen. The first three batches covered every combination
+of 512-token rows and 2,048-token book rows in that screen.
+The screen has 3–5 long rows per batch. The ten-epoch recipe has 0–2. Changing
+only the row count from fixed to symbolic reduced the six decoder graphs
+to two on S and M and four on L. The first step got slower on every size,
+but fewer later compilations saved 230, 185 and 64 seconds overall on
+a cold start. On a cached L restart the candidate took 34 seconds longer.
+
+The warm rates use the median of eight blocks of 18 steps per policy,
+including backward, clipping and AdamW with LR zero. Each policy ran
+once cold and once in a new process with its own local caches. Small
+timing differences can reflect host variation. Target counts matched.
+The largest loss difference was 0.000025. Relative gradient differences
+reached 0.505% with variable rows and 0.478% on a repeat of the control.
+No quality claim follows from these timings.
 
 ## Binding and the second GEGLU pass on 0.39.0
 

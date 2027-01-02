@@ -217,7 +217,7 @@ def training_geglu(model, version, text_backend, previous):
 
 def training_canon(model, version, text_backend, geglu_backend, previous):
     """Use the verified dense S/M/L kernels. Preserve the prior run's selection."""
-    if (version not in ("5.1", 6, "6.1", 7, 8) or text_backend != "inductor" or geglu_backend != "triton"
+    if (version not in ("5.1", 6, "6.1", 7, 8, "8.1") or text_backend != "inductor" or geglu_backend != "triton"
             or model.config.hidden_size not in (320, 448, 576)
             or (previous is not None and previous.get("canon_backend") != "triton")
             or torch.are_deterministic_algorithms_enabled()):
@@ -233,7 +233,7 @@ def training_delta(model, version, text_backend, geglu_backend, previous, contex
     """Enable only for a compiled fixed-length training pass, honoring the original run on resume.
     `context` is the length of the text rows, the model's positions unless long book rows
     ([books] context) make those longer; the long rows keep the PyTorch recurrence."""
-    if (version not in ("6.1", 7, 8) or text_backend != "inductor" or geglu_backend != "triton"
+    if (version not in ("6.1", 7, 8, "8.1") or text_backend != "inductor" or geglu_backend != "triton"
             or torch.version.hip is not None or model.config.head_dim != 64
             or (context or model.config.max_position_embeddings) != 512
             or (previous is not None and previous.get("delta_backend") != "triton")
@@ -248,7 +248,7 @@ def training_delta(model, version, text_backend, geglu_backend, previous, contex
 
 def text_ce_backend(version, vocab, geglu_backend, previous):
     """Follow the training kernel selection and preserve older runs' loss arithmetic."""
-    if version not in ("4.1", 5, "5.1", 6, "6.1", 7, 8) or vocab != 8192 or geglu_backend != "triton":
+    if version not in ("4.1", 5, "5.1", 6, "6.1", 7, 8, "8.1") or vocab != 8192 or geglu_backend != "triton":
         return "torch"
     return "triton" if previous is None or previous.get("text_ce_backend") == "triton" else "torch"
 
@@ -296,7 +296,7 @@ def check_micro_batch(t: dict) -> None:
 
 
 def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_backend="torch",
-              long_rows=None, span: int = 1):
+              long_rows=None, span: int = 1, eager_short_tail: bool = True):
     """A step's gradients and its loss: the whole batch at once, or with `[train] micro_batch`
     that many rows at a time, each part's loss weighted by its share of the batch's targets.
     The gradient is then the whole batch's (only the rounding of its sums differs), so the
@@ -306,7 +306,8 @@ def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_
     (`[books] context`): each `span` of them, in order, is one long row. They go
     through the model apart from the other rows, which keep their own rows."""
     if long_rows is not None and bool(long_rows.any()):
-        return long_step(model, decoder, batch, t, eos, instruction_mask, long_rows, span, ce_backend)
+        return long_step(model, decoder, batch, t, eos, instruction_mask, long_rows, span, ce_backend,
+                         eager_short_tail=eager_short_tail)
     micro = micro_rows(t)
     if micro >= len(batch):
         loss, n = text_loss(model, decoder, batch, t["batch"], eos, instruction_mask,
@@ -326,7 +327,8 @@ def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_
     return (summed / total).float(), total
 
 
-def long_step(model, decoder, batch, t: dict, eos, instruction_mask, long_rows, span: int, ce_backend):
+def long_step(model, decoder, batch, t: dict, eos, instruction_mask, long_rows, span: int, ce_backend,
+              *, eager_short_tail: bool = True):
     """`text_step` of a batch with long rows: the short rows in parts of `[train] micro_batch`
     rows (all of them without it), then the long rows, as many a pass as hold that many
     tokens; each part weighted by its share of the batch's targets."""
@@ -339,6 +341,9 @@ def long_step(model, decoder, batch, t: dict, eos, instruction_mask, long_rows, 
     short, long = batch[~long_rows], batch[long_rows].reshape(-1, span * batch.shape[1])
     short_mask = mask[~long_rows] if mask is not None else None
     micro = micro_rows(t)
+    # A partial final batch can introduce a short shape used just once.
+    # Keep full micro-batches and the usual long book rows on the compiled path.
+    tail = eager_short_tail and len(batch) < t["batch"]
     parts = [(short[i:i + micro], short_mask[i:i + micro] if short_mask is not None else None)
              for i in range(0, len(short), micro)]
     wide = max(1, micro // span)
@@ -349,7 +354,8 @@ def long_step(model, decoder, batch, t: dict, eos, instruction_mask, long_rows, 
     for (part, m), n_part in zip(parts, counts):
         if not bool(n_part):
             continue                                    # nothing to learn in these rows
-        loss, n = text_loss(model, decoder, part, len(part), eos, m, ce_backend=ce_backend)
+        expected = micro if tail and part.shape[1] == batch.shape[1] else len(part)
+        loss, n = text_loss(model, decoder, part, expected, eos, m, ce_backend=ce_backend)
         (loss * (n / total)).backward()
         summed += loss.detach().to(torch.float64) * n
     return (summed / total).float(), total
@@ -804,6 +810,8 @@ def main() -> None:
                         help="retain vg3: its tokenizer, which splits some decisive words, and its id")
     legacy.add_argument("--legacy-vg3.1", dest="legacy_vg31", action="store_true",
                         help="retain the vg3.1 decoder, whole-word tokenizer and run id")
+    legacy.add_argument("--legacy-vg8", action="store_true",
+                        help="train vg8 with compiled short slices in partial mixed batches")
     legacy.add_argument("--legacy-vg7", action="store_true",
                         help="train the vg7 decoder without the Binding attention head")
     legacy.add_argument("--legacy-vg6.1", dest="legacy_vg61", action="store_true",
@@ -858,7 +866,7 @@ def main() -> None:
         legacy_vg = dict(legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3,
                          legacy_vg31=a.legacy_vg31, legacy_vg4=a.legacy_vg4, legacy_vg41=a.legacy_vg41,
                          legacy_vg5=a.legacy_vg5, legacy_vg51=a.legacy_vg51, legacy_vg6=a.legacy_vg6,
-                         legacy_vg61=a.legacy_vg61, legacy_vg7=a.legacy_vg7)
+                         legacy_vg61=a.legacy_vg61, legacy_vg7=a.legacy_vg7, legacy_vg8=a.legacy_vg8)
         code_version = common.arch_version(m["arch"], **legacy_vg)
     except ValueError as e:
         ap.error(str(e))
@@ -1073,7 +1081,7 @@ def main() -> None:
 
     replacements = {}
     # Keep the structured record rotation introduced with vg6.1.
-    fixed_structured = a.legacy_qwen3 or any(v for k, v in legacy_vg.items() if k not in ("legacy_vg61", "legacy_vg7"))
+    fixed_structured = a.legacy_qwen3 or any(v for k, v in legacy_vg.items() if k not in ("legacy_vg61", "legacy_vg7", "legacy_vg8"))
     if structured_stream.automatic(cfg, a.config, legacy=fixed_structured,
                                    previous=before if state is not None else None):
         static, replacements = structured_stream.replace(static, tok, a.seed, m["context"], layouts)
@@ -1480,7 +1488,7 @@ def main() -> None:
                 group["lr"] = rate
             loss, n = text_step(model, decoder, batch, t, eos, keep_rows_mask, ce_backend=ce_backend,
                                 long_rows=long_at[b:b + len(batch)] if long_at is not None else None,
-                                span=book_span)
+                                span=book_span, eager_short_tail=m["arch_version"] == "8.1")
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()
             opt.zero_grad(set_to_none=True)

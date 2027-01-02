@@ -199,6 +199,30 @@ class Step(unittest.TestCase):
         for x, y in zip(got[2], want[2], strict=True):
             torch.testing.assert_close(x, y, rtol=1e-4, atol=1e-6)
 
+    def test_only_incomplete_short_slices_of_a_mixed_tail_are_eager(self):
+        # Six short rows plus one double-width book row. Observe decoder
+        # dispatch independently of CUDA availability and check the whole update.
+        for batch, micro, eager, expected in (
+                (8, 8, True, [(6, 32), (1, 64)]),
+                (16, 16, True, [(1, 64)]),
+                (16, 4, True, [(4, 32), (1, 64)]),
+                (16, 2, True, [(2, 32)] * 3 + [(1, 64)]),
+                (16, 16, False, [(6, 32), (1, 64)])):
+            with self.subTest(batch=batch, micro=micro, eager=eager):
+                seen = []
+
+                def compiled(**kwargs):
+                    seen.append(tuple(kwargs["input_ids"].shape))
+                    return self.model.model(**kwargs)
+
+                self.model.zero_grad(set_to_none=True)
+                t = {"batch": batch, "micro_batch": micro}
+                loss, n = train.text_step(self.model, compiled, self.batch, t, EOS,
+                                          long_rows=self.long, span=2, eager_short_tail=eager)
+                self.assertEqual(seen, expected)
+                grads = [p.grad.detach().clone() for p in self.model.parameters() if p.grad is not None]
+                self.same((float(loss), int(n), grads), self.reference())
+
     def test_the_long_row_is_one_row(self):
         self.same(self.grads({"batch": 8}), self.reference())
 
