@@ -1,0 +1,48 @@
+# Size S of the ten-epoch chat recipe (`s-c-e10`) on fresh records: a pool of five
+# times the release (`[data] pool`, `fresh`), read twice, so the run reads as many tokens as ten
+# epochs of the release and every type in the release's share, but a record the generator
+# can renew is read about twice instead of ten times (docs/data-supply.md). Records longer
+# than 512 tokens are read in rows of 2,048 with the book prose (`[books] records`).
+name = "s-c-pool5"
+
+[model]
+arch = "value_gated"
+hidden_size = 256
+layers = 8
+heads = 4
+kv_heads = 4
+head_dim = 64
+ffn = 768
+context = 512
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+pool = 5                  # training/pools/d<version>-x5-fresh: five times the release, each type in its share
+fresh = true              # fresh passes of the one-pass types too (training/pool.py, docs/data-supply.md)
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }
+
+[train]
+epochs = 2                # of the pool, each five of the release: 10 of the release in all
+periodic = true           # every ten epochs of the release planned as the ten-epoch run plans them
+batch = 32
+lr = 1e-3
+early_lr_boost = 0.2
+min_lr = 0.0
+warmup = 200
+decay = 0.2
+weight_decay = 0.1
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2
+
+[chat]
+enabled = true
+share = 0.05
+
+[books]
+context = 2048            # book prose in rows of 2,048 tokens, the corpus in rows of 512 (training/README.md#long-book-rows)
+records = true            # the corpus's records longer than 512 tokens, in rows of 2,048 too

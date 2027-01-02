@@ -41,7 +41,7 @@ import random
 from dataclasses import dataclass
 from functools import cache
 
-from nsm.core import infer
+from nsm.core import draws, infer
 from nsm.core.realize import Language, capitalized
 
 WORLD = infer.domain("science")
@@ -111,7 +111,7 @@ def _yesno(rng: random.Random, facts, asked: list[tuple[str, str]]) -> Question:
 def _alive(a: str, b: str, variant: int) -> Record:
     """A living thing and a thing that is not alive, both traits, a why
     about the living one and an is-it-true about either."""
-    rng = random.Random(f"science:alive:{a}:{b}:{variant}")
+    rng = draws.rng(f"science:alive:{a}:{b}:{variant}")
     things = [Fact("alive", a), Fact("not_alive", b)]
     rules = [Fact("trait", what=t) for t in TRAITS]
     rng.shuffle(things)
@@ -127,7 +127,7 @@ def _made(a: str, b: str, variant: int) -> Record:
     """Two things of different materials, what each does, what one is
     made of, why the other does what it does, and is it true that one
     of them floats or sinks."""
-    rng = random.Random(f"science:made:{a}:{b}:{variant}")
+    rng = draws.rng(f"science:made:{a}:{b}:{variant}")
     things = [Fact("made_of", t, MADE_OF[t]) for t in (a, b)]
     rules = [Fact("behaves", what=MADE_OF[t]) for t in (a, b)]
     rng.shuffle(things)

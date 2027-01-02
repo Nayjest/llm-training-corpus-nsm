@@ -157,6 +157,7 @@ from dataclasses import dataclass, replace
 from nsm.core.names import PEOPLE, gender as gender_of, person as named
 from nsm.core.numbers import whole
 from nsm.core.realize import Language, capitalized, listed
+from nsm.core import draws
 
 KINDS = ("person", "speak", "place", "group", "boss", "couple", "character")
 RECORDS = 180             # records of each kind
@@ -758,7 +759,7 @@ def made() -> list[Record]:
                                       "named", "first", "child", "said", "who", "event",
                                       "two", "trait", "like", "is_trait")}
         seen: set = set()
-        out += [draw(random.Random(f"people:{kind}:{i}"), i, given, seen) for i in range(RECORDS)]
+        out += [draw(draws.rng(f"people:{kind}:{i}"), i, given, seen) for i in range(RECORDS)]
     return out
 
 

@@ -114,6 +114,8 @@ def book_config(cfg: dict, *, disable: bool = False, smoke: bool = False) -> dic
     if books["manifest"] == "quality/training.jsonl":
         if supplement := stats().get("book_supplement"):
             books["supplement"] = supplement
+    if type(books.get("records", False)) is not bool:
+        raise ValueError("books.records must be true or false")
     for key in ("question_share", "chat_questions"):
         value = books.get(key, 0)
         if type(value) not in (int, float) or not 0 <= value <= 1:
@@ -286,6 +288,8 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
             name += f"-chatq{books['chat_questions']}"
         if books.get("context", context_of(cfg)) != context_of(cfg):
             name += f"-long{books['context']}"
+        if books.get("records"):
+            name += "-longrec"
     if rate := instruction_rate(cfg):
         name += f"-inplace{rate}"
     # Preserve the ordinary run names and the explicit -packed names from #461.

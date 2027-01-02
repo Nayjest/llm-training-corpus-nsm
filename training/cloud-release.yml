@@ -3,18 +3,22 @@
 # datasets release: python -m training.cloud up training/cloud-release.yml
 # S, M and L read 10 epochs: at or past their optimum (python -m training.plan <run> --optimum).
 # 2XL reads 40, its optimum, and sets the time: about 13-14 hours on an RTX 3090; the four
-# machines cost about $4.
+# machines cost about $4. Since datasets 0.39.0 they read a fresh pool of five times the
+# release instead of the release again (docs/data-supply.md): the same tokens and the same
+# mix, a renewable record read twice (S, M, L) or eight times (2XL) instead of 10 or 40.
+# The pool is drawn here before the launch (python -m training.pool 5 --fresh --lang
+# de,en,es,fr,pl,uk, under an hour) and ships with it; a machine holds it in about 10 GB.
 runs:
-  - config: training/configs/s-c-e10.toml
+  - config: training/configs/s-c-pool5.toml
     seeds: [0]
     bench: true
-  - config: training/configs/m-c-e10.toml
+  - config: training/configs/m-c-pool5.toml
     seeds: [0]
     bench: true
-  - config: training/configs/l-c-e10.toml
+  - config: training/configs/l-c-pool5.toml
     seeds: [0]
     bench: true
-  - config: training/configs/2xl-c-e40.toml
+  - config: training/configs/2xl-c-pool5.toml
     seeds: [0]
     bench: true
 
@@ -32,6 +36,7 @@ offer:
   cuda: 13.0
   verified: true
   disk: 30
+  cpu_ram: 32             # GB: the fresh pool's records stay in memory
 exclude_countries: ["CN", "RU", "BY", "OM", "EE", "US", "JP", "KR", "CA", "TW", "AU", "SG", "CL", "TH", "VN", "BR", "AR", "NZ", "MX", "IN", "ZA"]
 boot_minutes: 8
 price_slack: 0.02

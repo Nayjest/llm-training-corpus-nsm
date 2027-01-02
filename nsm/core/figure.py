@@ -58,6 +58,7 @@ from dataclasses import dataclass
 
 from nsm.core.names import PEOPLE, gender
 from nsm.core.realize import Language, opened
+from nsm.core import draws
 
 # a thing as heavy as a stone: (property, image) → the things said so
 AS = {("heavy", "stone"): ("bag", "box", "basket"),
@@ -115,7 +116,7 @@ def made() -> list[Record]:
     out: list[Record] = []
 
     def drawn(key: str, n: int, **fields) -> None:
-        rng = random.Random(f"figure:{key}")
+        rng = draws.rng(f"figure:{key}")
         for v, (a, b) in enumerate(_people(rng, n)):
             out.append(Record(**fields, a=a, b=b, yes=v % 2 == 0))
 

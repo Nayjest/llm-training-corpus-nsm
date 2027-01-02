@@ -59,7 +59,7 @@ from dataclasses import dataclass, replace
 from functools import cache
 
 from nsm.concepts import world_ids
-from nsm.core import meaning, names
+from nsm.core import draws, meaning, names
 from nsm.core.forms import body, pairs
 from nsm.core.realize import Language, capitalized
 from nsm.core.story import Library, Scene, pick, scene_of, shown_traits
@@ -110,7 +110,7 @@ def _scenarios(a: str, b: str) -> list[str]:
 
 
 def scene(t: Translation) -> Scene:
-    return scene_of(_library(), random.Random(f"{t.seed}/scene"), [t.scenario])
+    return scene_of(_library(), draws.rng(f"{t.seed}/scene"), [t.scenario])
 
 
 def tellings(t: Translation, drawn: Scene | None = None) -> tuple[str, str]:
@@ -123,9 +123,9 @@ def tellings(t: Translation, drawn: Scene | None = None) -> tuple[str, str]:
         # independently, only one side might add “Remind me ...”.
         a, b = a.first_wordings(), b.first_wordings()
     told = drawn or scene(t)
-    said_a = a.render(told, rng=random.Random(f"{t.seed}/told"), parallel=t.seed)
-    said_b = b.render(told, rng=random.Random(f"{t.seed}/told"), parallel=t.seed)
-    return names.told_both(a, said_a, b, said_b, random.Random(f"{t.seed}/names"))
+    said_a = a.render(told, rng=draws.rng(f"{t.seed}/told"), parallel=t.seed)
+    said_b = b.render(told, rng=draws.rng(f"{t.seed}/told"), parallel=t.seed)
+    return names.told_both(a, said_a, b, said_b, draws.rng(f"{t.seed}/names"))
 
 
 def owned(scene) -> bool:
@@ -192,7 +192,7 @@ def worded(lang: Language) -> list[tuple[Translation, str]]:
     out = []
     for shape, n in WORDED.items():
         for i in range(n):
-            rng = random.Random(f"translate/{lang.code}/{shape}/{i}")
+            rng = draws.rng(f"translate/{lang.code}/{shape}/{i}")
             other = others[i % len(others)]
             if shape == "which":
                 text, t = _which(lang, rng, i, codes[i % len(codes)])
@@ -220,8 +220,8 @@ def which_sentences(t: Translation, drawn: Scene | None = None) -> list[str]:
     and answers of three words or more, with no quotes, told in the
     language asked about of that language's own people."""
     said = _languages()[t.source]
-    told = names.rename(said, said.render(drawn or scene(t), rng=random.Random(f"{t.seed}/told")),
-                        random.Random(f"{t.seed}/names"))
+    told = names.rename(said, said.render(drawn or scene(t), rng=draws.rng(f"{t.seed}/told")),
+                        draws.rng(f"{t.seed}/names"))
     return [x for q, a in pairs(told) for x in (q, a) if len(x.split()) >= SHORTEST and _quotable(x)]
 
 
@@ -253,7 +253,7 @@ def _tell(lang: Language) -> Iterator[tuple[Translation, str]]:
     others = [c for c in Language.available() if c != lang.code]
     spec = lang.translate
     for i in range(RECORDS):
-        rng = random.Random(f"translate/{lang.code}/{i}")
+        rng = draws.rng(f"translate/{lang.code}/{i}")
         other = others[i % len(others)]
         source, target = (lang.code, other) if (i // len(others)) % 2 == 0 else (other, lang.code)
         shape = rng.choices(list(SHAPES), weights=list(SHAPES.values()))[0]
@@ -319,7 +319,7 @@ def crossed(lang: Language, key: str, tell: Callable[[Language, random.Random, s
     questions of the other, or this language's questions, the first
     asking to be answered in the other, with the other's answers. None
     where the two tellings ask a different number of questions."""
-    rng = random.Random(f"crossed/{key}")
+    rng = draws.rng(f"crossed/{key}")
     if rng.randrange(100) >= CROSSED and not always:
         return None
     others = [c for c in _languages() if c != lang.code and tells(c)]
@@ -327,9 +327,9 @@ def crossed(lang: Language, key: str, tell: Callable[[Language, random.Random, s
         return None
     other = _languages()[rng.choice(others)]
     way = rng.choice(WAYS)
-    mine, theirs = names.told_both(lang, tell(lang, random.Random(f"{key}/told"), key),
-                                   other, tell(other, random.Random(f"{key}/told"), key),
-                                   random.Random(f"{key}/names"))
+    mine, theirs = names.told_both(lang, tell(lang, draws.rng(f"{key}/told"), key),
+                                   other, tell(other, draws.rng(f"{key}/told"), key),
+                                   draws.rng(f"{key}/names"))
     asked_mine, asked_theirs = pairs(mine), pairs(theirs)
     if not asked_mine or len(asked_mine) != len(asked_theirs):
         return None

@@ -47,7 +47,7 @@ import zlib
 from dataclasses import dataclass, replace
 from functools import cache
 
-from nsm.core import yamlio
+from nsm.core import draws, yamlio
 from nsm.core.realize import Language
 from nsm.lexicon import senses
 
@@ -108,7 +108,7 @@ def made() -> tuple[Record, ...]:
             others = [k for k in siblings().get(s.genus, ())
                       if k not in mine and s.genus not in lineage(k)]
             if others:
-                n = zlib.crc32(s.id.encode())
+                n = zlib.crc32(draws.key(s.id).encode())
                 k = n % len(others)
                 found.append(Record(s.id, "is", s.genus, others[k], n % 2 == 0,
                                     others=tuple(others[k:] + others[:k])))

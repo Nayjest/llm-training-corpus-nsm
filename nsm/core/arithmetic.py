@@ -70,7 +70,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import islice
 
-from nsm.core import number_words
+from nsm.core import draws, number_words
 from nsm.core.realize import Language, capitalized
 from nsm.core.story import Concept, Entity, Library, Prop
 
@@ -172,7 +172,7 @@ def written(found: list[Sum]) -> list[Written]:
     out = []
     taken = {(s.op, s.a, s.b) for s in found}
     for s in [s for s in found if s.op in DIGITS] + [s for s in drill() if (s.op, s.a, s.b) not in taken]:
-        rng = random.Random(f"digits:{s.op}:{s.a}:{s.b}")
+        rng = draws.rng(f"digits:{s.op}:{s.a}:{s.b}")
         seen = {"mul": TABLE_SEEN, "div": DIVIDED_SEEN}.get(s.op, 1)
         for ask in rng.sample(range(ASKS), seen):
             out.append(Written(s, ask, rng.randrange(12), rng.random() < 0.5, rng.randrange(2)))
@@ -186,7 +186,7 @@ def drill() -> list[Sum]:
     past ten carried or not, a ten borrowed or not; a share `ONE_DIGIT`
     of them with a number of one digit. A sum stops below
     `WRITTEN_TOP`, a difference takes from a number below a hundred."""
-    rng = random.Random("digits:drill")
+    rng = draws.rng("digits:drill")
     small = [(a, b) for a in range(1, TOP) for b in range(1, TOP)]
     added = [(a, b) for a in range(1, BIG) for b in range(1, BIG) if max(a, b) >= TOP]
     taken = [(a, b) for a in range(TOP, BIG) for b in range(1, a)]
@@ -363,7 +363,7 @@ MIXED = 70                # expressions of each shape
 def mixed() -> list[Mixed]:
     """`MIXED` expressions of each shape, of numbers 1–9 (a difference
     from up to 50), answered with a number from 1 up; drawn on their own."""
-    rng = random.Random("digits:mixed")
+    rng = draws.rng("digits:mixed")
     found: dict[tuple, Mixed] = {}
     for shape in MIXED_SHAPES:
         while sum(m.shape == shape for m in found.values()) < MIXED:

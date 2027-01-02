@@ -40,12 +40,11 @@ pebble game (core/pebbles.py).
 
 from __future__ import annotations
 
-import random
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cache
 
-from nsm.core import chain, pebbles
+from nsm.core import chain, draws, pebbles
 from nsm.core.arithmetic import number
 from nsm.core.grid import EMPTY
 from nsm.core.realize import Language, capitalized
@@ -174,7 +173,7 @@ def _boards() -> tuple[Record, ...]:
     """PLAYING positions in play, half with a win at hand, and OVER
     finished games: every draw (a game reaches 16) and the rest won;
     LEAST marks at least."""
-    rng = random.Random("game:tictactoe")
+    rng = draws.rng("game:tictactoe")
     found = [at for at in positions() if len(at) >= LEAST]
     playing = [at for at in found if not over(at)]
     can = [at for at in playing if winning(at, to_move(at))]

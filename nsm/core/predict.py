@@ -53,6 +53,7 @@ from dataclasses import dataclass
 
 from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language, capitalized
+from nsm.core import draws
 
 KINDS = ("dominoes", "gears", "climb", "cycle")
 # records of each kind: a snail climbs about 60 walls within ten in two
@@ -273,7 +274,7 @@ def walls() -> tuple[tuple[int, int, int], ...]:
     every = [(h, up, down) for up in range(2, 7) for down in range(1, up)
              for h in range(up + 1, MOST + 1)]
     days = {w: len(climbed(Record("climb", height=w[0], up=w[1], down=w[2]))) for w in every}
-    rng = random.Random("predict:walls")
+    rng = draws.rng("predict:walls")
     long = [w for w in every if 3 <= days[w] <= MOST]
     short = [w for w in every if days[w] == 2]
     out = long + rng.sample(short, RECORDS["climb"] - len(long))
@@ -322,7 +323,7 @@ def made() -> tuple[Record, ...]:
     out = []
     for kind in KINDS:
         given, seen = Counter(), set()
-        out += [draw[kind](random.Random(f"predict:{kind}:{i}"), i, given, seen)
+        out += [draw[kind](draws.rng(f"predict:{kind}:{i}"), i, given, seen)
                 for i in range(RECORDS[kind])]
     return tuple(out)
 

@@ -75,6 +75,7 @@ from dataclasses import dataclass, replace
 
 from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language
+from nsm.core import draws
 
 KINDS = ("moved", "contents")
 RECORDS = 240             # records of each kind
@@ -400,7 +401,7 @@ def _draws() -> Iterator[Record]:
         for i in range(RECORDS):
             planned += i // 4 % 2 == 0    # every other four: each telling
             wanted = sum(given["surprise"].values()) < planned
-            yield _draw(random.Random(f"mind:{kind}:{i}"), kind, given,
+            yield _draw(draws.rng(f"mind:{kind}:{i}"), kind, given,
                         ("sincere", "", "lie", "")[i % 4], wanted)
 
 

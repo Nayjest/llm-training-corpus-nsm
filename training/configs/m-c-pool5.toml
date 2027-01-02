@@ -1,0 +1,48 @@
+# Size M of the ten-epoch chat recipe (`m-c-e10`) on fresh records: a pool of five
+# times the release (`[data] pool`, `fresh`), read twice, so the run reads as many tokens as ten
+# epochs of the release and every type in the release's share, but a record the generator
+# can renew is read about twice instead of ten times (docs/data-supply.md). Records longer
+# than 512 tokens are read in rows of 2,048 with the book prose (`[books] records`).
+name = "m-c-pool5"
+
+[model]
+arch = "value_gated"
+hidden_size = 384
+layers = 8
+heads = 6
+kv_heads = 6              # full multi-head attention
+head_dim = 64
+ffn = 1024                # SwiGLU
+context = 512             # tokens; longer records are read in the book rows ([books] records)
+rope_theta = 10000.0
+tie_embeddings = true
+
+[data]
+pool = 5                  # training/pools/d<version>-x5-fresh: five times the release, each type in its share
+fresh = true              # fresh passes of the one-pass types too (training/pool.py, docs/data-supply.md)
+languages = ["de", "en", "es", "fr", "pl", "uk"]
+vocab = 8192              # byte-level BPE trained on train: tokenizers/bpe8k-d<version>
+layouts = { chat = 0.4, corpus = 0.4, plain = 0.2 }   # each record's layout, drawn per epoch
+
+[train]
+epochs = 2                # of the pool, each five of the release: 10 of the release in all
+periodic = true           # every ten epochs of the release planned as the ten-epoch run plans them
+batch = 32                # sequences of `context` tokens: 16,384 tokens a step
+lr = 1e-3
+early_lr_boost = 0.2
+min_lr = 0.0
+warmup = 200              # steps
+decay = 0.2               # the last fifth of the steps decays linearly to min_lr
+weight_decay = 0.1        # on matrices only
+betas = [0.9, 0.95]
+clip = 1.0
+log_every = 20
+eval_every = 2             # epochs between evaluations; the last two epochs always evaluate
+
+[chat]
+enabled = true            # then a chat phase: chat layout only, loss on assistant turns
+share = 0.05              # of the main phase's steps
+
+[books]
+context = 2048            # book prose in rows of 2,048 tokens, the corpus in rows of 512 (training/README.md#long-book-rows)
+records = true            # the corpus's records longer than 512 tokens, in rows of 2,048 too

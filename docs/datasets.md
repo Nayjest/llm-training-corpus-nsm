@@ -295,6 +295,13 @@ time runs at about 820–930. More
 variety comes from new objects, actions and branches (`vary`), not from
 more draws.
 
+The other types are in the release once, in one pass, but most of them
+are not bounded by their data: a fresh pass of their generators
+(`draws.salted`) writes new records of the same kinds. A run longer than
+an epoch of the release reads a fresh pool of them, with every type in its
+release share, instead of the release again. [Data supply](data-supply.md)
+measures what each type gives and states the rules.
+
 ## Valid and probe
 
 Every text is kept once, so no text is in two splits.

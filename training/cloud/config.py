@@ -196,6 +196,8 @@ def filters(cfg: dict) -> dict:
          "disk_space": {"gte": o["disk"]}}
     if o["verified"]:
         f["verified"] = {"eq": True}
+    if o.get("cpu_ram"):                    # GB; vast.ai counts the host's memory in MB
+        f["cpu_ram"] = {"gte": int(o["cpu_ram"] * 1000)}
     return f
 
 

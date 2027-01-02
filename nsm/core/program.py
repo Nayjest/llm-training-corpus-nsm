@@ -56,6 +56,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from nsm.core.realize import Language, capitalized
+from nsm.core import draws
 
 FILE = "<program>"
 DRAWS = 24                # programs drawn per shape and domain, before repeats are dropped
@@ -199,7 +200,7 @@ def made() -> list[Program]:
     for shape in SHAPES:
         for domain in DOMAINS[shape]:
             for i in range(DRAWS):
-                out.append(_draw(shape, domain, random.Random(f"program:{shape}:{domain}:{i}")))
+                out.append(_draw(shape, domain, draws.rng(f"program:{shape}:{domain}:{i}")))
     return list(dict.fromkeys(out))
 
 

@@ -75,7 +75,10 @@ Training experiments serve the goal, plan and rules in
 a run. In short:
 
 - Train from generators, not small fixed pools. Split by a hash of a
-  canonical key, sorted for symmetric inputs.
+  canonical key, sorted for symmetric inputs. A new recipe of more than one
+  epoch of the release reads a fresh pool that keeps every type's share
+  ([docs/data-supply.md](docs/data-supply.md)), and a generator's fresh
+  pass must pass `python -m nsm.validate --fresh 1`.
 - Report steps to 90% on at least 512 held-out records, with 3 seeds and
   every phase's steps counted. A claim of transfer needs a scrambled
   control.

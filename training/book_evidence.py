@@ -39,7 +39,7 @@ def draw_counts(info, corpus, schedule=None):
     counts = Counter(c.key for c in drawn)
     if schedule is not None:
         # Question rows retain their source key with a '?' suffix but can be shorter.
-        placed = [c for epoch in schedule.chunks for c in epoch]
+        placed = [c for epoch in schedule.chunks for c in data.passages(epoch)]
         if Counter(c.key.removesuffix("?") for c in placed) != counts:
             raise ValueError("placed chunks differ from draws")
     else:
@@ -86,7 +86,7 @@ def replay(info, corpus, tok, sources, schedule=None, questions=None):
     placed = defaultdict(list)
     if schedule is not None:
         for epoch in schedule.chunks:
-            for c in epoch:
+            for c in data.passages(epoch):
                 placed[c.key.removesuffix("?")].append(c)
     excerpts = chat_excerpts(info, corpus, tok, questions)
     topics = {}

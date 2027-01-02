@@ -8,7 +8,8 @@ Each step is the command one would type, run as a process of its own,
 all at once: the validator under four hash seeds and two seeds (the
 order of a set follows the hash seed, so each needs a process of its
 own), the validator per record kind (`validate.RECORDS`) and per
-`--scenario`, the audit, the concept cards (`--audit --draw`), every
+`--scenario`, a fresh pass of the one-pass types per language
+(`validate --fresh 1`, the records a fresh pool adds), the audit, the concept cards (`--audit --draw`), every
 test module (`modules()`, as CI finds them), pyflakes, the closure
 audit, twenty defrule records, that no training config or tokenizer
 glues digits (`training.check_digits`), the generator capacity (`nsm.capacity`),
@@ -40,6 +41,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from nsm.core.realize import Language
 from nsm.validate import RECORDS
 
 REPO = Path(__file__).resolve().parent.parent
@@ -49,6 +51,7 @@ DEFRULES = 20
 GENERATED = ("datasets", "docs", "README.md")
 FAILED_TAIL = 20            # lines of output shown for a failed step
 PACKAGES = ("nsm", "explorer")
+LANGS = tuple(Language.available())
 
 
 def modules() -> list[str]:
@@ -96,6 +99,9 @@ def steps(fast: bool, scenarios: list[str]) -> list[Step]:
                    hash_seed=h) for h in HASH_SEEDS for s in SEEDS]
     found += [Step(f"validate --scenario {name}", ["nsm.validate", "--scenario", name], last(3))
               for name in [*RECORDS, *scenarios]]
+    # a pool's fresh records (training/pool.py --fresh) are checked as the release's are
+    found += [Step(f"validate --fresh 1 --lang {code}", ["nsm.validate", "--fresh", "1", "--lang", code], last(3))
+              for code in LANGS]
     found += [
         Step("audit", ["nsm.audit"], last(4)),
         Step("concepts --audit --draw", ["nsm.concepts", "--audit", "--draw"],

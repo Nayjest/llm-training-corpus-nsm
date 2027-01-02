@@ -62,7 +62,7 @@ from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 
-from nsm.core import together
+from nsm.core import draws, together
 from nsm.core.names import PEOPLE
 from nsm.core.realize import Language, capitalized
 
@@ -270,7 +270,7 @@ def _draws() -> Iterator[Record]:
     for kind in KINDS:
         given = {True: Counter(), False: Counter()}
         for i in range(RECORDS):
-            yield _draw(random.Random(f"logic:{kind}:{i}"), kind, given)
+            yield _draw(draws.rng(f"logic:{kind}:{i}"), kind, given)
 
 
 WORDINGS = 60          # a form is drawn below this, so it falls evenly on a predicate's 1 to 4
@@ -279,7 +279,7 @@ WORDINGS = 60          # a form is drawn below this, so it falls evenly on a pre
 def _worded(r: Record, key: str) -> Record:
     """The record with a form drawn for each fact, statement and question,
     by a draw of its own, so what is said and asked stays as it was."""
-    rng = random.Random(f"logic:forms:{key}")
+    rng = draws.rng(f"logic:forms:{key}")
     return replace(r, premises=tuple(replace(s, wording=rng.randrange(WORDINGS)) for s in r.premises),
                    facts=tuple(replace(f, form=rng.randrange(WORDINGS)) for f in r.facts),
                    questions=tuple(replace(q, form=rng.randrange(WORDINGS),

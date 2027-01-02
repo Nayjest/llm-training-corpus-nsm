@@ -70,6 +70,12 @@ it changes a run whose config leaves it out):
                       seed (`pool.FIXED`) read K times an epoch, so every
                       type comes as often as in a run on the release and a
                       story K times less often; `weights` still overrides
+  [data] fresh        true: the pool also draws K - 1 fresh passes of the
+                      one-pass types (training/pool.py, docs/data-supply.md)
+                      and reads each type as often as its release records
+                      would be read K times: a renewed type about once, a
+                      bounded one K times (`reads.json`); folder d<version>-
+                      xK-fresh
   [data] contrast     include complete contrast chats in spare space on
                       standard runs (default true, --no-contrast disables)
   [books] enabled     read the bundled training manifest, use BookSchedule
@@ -82,6 +88,11 @@ it changes a run whose config leaves it out):
                       consecutive passages together in rows of 2048 while
                       the corpus keeps its rows (training/README.md, Long
                       book rows); the run's name gains `-long2048`
+  [books] records     true: the corpus's records too long for the model's
+                      context but not for `[books] context` are read too,
+                      in long rows of their own among the passages' rows
+                      (training/README.md, Long records); without it they
+                      are left out. The run's name gains `-longrec`
   [structured] share  override the standard recipes' fresh replacements
                       within each language's release token budget. A positive
                       share sizes the stream explicitly as before. Zero
@@ -898,6 +909,11 @@ def main() -> None:
         ap.error(f"books.context needs train.batch to be a whole number of its rows ({book_span})")
     if book_span > 1 and cfg.get("skills"):
         ap.error("books.context above the model's context does not take the skill stream yet")
+    long_records = bool(use_books and book_cfg.get("records"))
+    if long_records and book_span == 1:
+        ap.error("books.records needs books.context above the model's context")
+    # the longest record train keeps: one of a long row, where those rows take the corpus's records
+    longest = book_span * m["context"] if long_records else m["context"]
     steps = None if (a.smoke or a.epochs) else (t["plateau"]["max_steps"] if t.get("plateau") else t.get("steps"))
     if use_books and steps and (not book_cfg["fixed_rows"] or book_cfg["schedule"] not in ("mixed", "none")):
         ap.error("a step budget needs the fixed-row mixed or none book schedule")
@@ -1015,23 +1031,29 @@ def main() -> None:
     published_train = Counter()
     types = {lang: data.types(lang, levels=levels.get(lang), train_counts=published_train) for lang in langs}
     k_pool = int(d.get("pool") or 0)
+    fresh_pool = bool(d.get("fresh"))
+    if fresh_pool and not k_pool:
+        ap.error("data.fresh draws a pool: set data.pool")
     pool_meta = None
     if k_pool:
-        pool_meta = pool.ensure(langs, k_pool, levels=need_levels)
+        pool_meta = pool.ensure(langs, k_pool, levels=need_levels, fresh=fresh_pool)
         train_all = []
         for lang in langs:
-            texts, kinds = pool.records(version, k_pool, lang)
+            texts, kinds, reads = pool.records(version, k_pool, lang, fresh_pool)
             if need_levels:
-                path = pool.folder(version, k_pool) / lang / "layers.json"
+                path = pool.folder(version, k_pool, fresh_pool) / lang / "layers.json"
                 if common.sha256(path) != pool_meta["sha256"][f"{lang}/layers.json"]:
                     raise SystemExit(f"{path}: pool layers changed")
                 extra = common.read_json(path)
                 start = pool_meta["languages"][lang]["release_train"]
                 levels[lang].update((s.strip("\n"), v) for s, v in zip(texts[start:], extra, strict=True))
-            train_all += data.encode(tok, lang, "train", kinds, texts)
+            encoded = data.encode(tok, lang, "train", kinds, texts)
+            for r in encoded:
+                r.reads = reads[r.index]
+            train_all += encoded
     else:
         train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
-    fit = data.fitting(train_all, m["context"])
+    fit = data.fitting(train_all, longest)
     inventory = common.stats()["languages"]
     usage = Coverage([inventory[code] for code in langs], train_all, fit, (state or {}).get("coverage"),
                      partial=state is not None and "coverage" not in state, published_train=published_train)
@@ -1053,7 +1075,7 @@ def main() -> None:
     # as many as a run on the release reads in as many steps, not one epoch's questions K times.
     spread = k_pool if periodic and k_pool and pins else 1
     if k_pool:
-        repeated = pool.FIXED & {r.type for r in fit}
+        repeated = pool.fixed(fresh_pool) & {r.type for r in fit}
         if spread > 1:
             repeated -= {"access"}
         weights = {**{kind: k_pool for kind in repeated}, **weights}
@@ -1105,7 +1127,7 @@ def main() -> None:
     # every 20th record of train, read as valid is: the gap between them is what was memorized;
     # a fresh pool's train is K times larger, so its stride grows until it holds no more than valid
     for lang in langs:
-        trained = [r for r in safe if r.lang == lang and weights.get(r.type, 1)
+        trained = [r for r in safe if r.lang == lang and weights.get(r.type, 1) and r.size + 1 <= m["context"]
                    and not (lang in replacements and r.type == structured_stream.TYPE)]
         sets[(lang, "train")] = trained[::max(20, len(trained) // max(1, len(sets[(lang, "valid")])))]
     if a.smoke:
@@ -1134,7 +1156,7 @@ def main() -> None:
             epochs = len(step_counts(rows_before_books, t["batch"], epochs, steps))
         schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts,
                                      epoch_records=epoch_records if rotations or fresh_structured or replacements else None,
-                                     span=book_span)
+                                     span=book_span, records=long_records, eos=eos)
         print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
@@ -1259,7 +1281,7 @@ def main() -> None:
                        if rotations else {}),
                     **({"books": {**corpus.meta, **schedule.meta}} if schedule else {}),
                     **({"weights": weights} if weights else {}),
-                    **({"pool": {"k": k_pool, "sha256": pool_meta["sha256"],
+                    **({"pool": {"k": k_pool, **({"fresh": True} if fresh_pool else {}), "sha256": pool_meta["sha256"],
                                  "languages": {lang: pool_meta["languages"][lang] for lang in langs}}}
                        if pool_meta else {}),
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
@@ -1456,7 +1478,7 @@ def main() -> None:
                 mask[:len(keep)] = keep
             added += padding.fill(seqs_cpu[:upto], mask, eligible, eos, f"epoch-{epoch}", trace=trace)
             keep = mask
-        instruction_mask = keep.to(device) if keep is not None else None
+        instruction_mask = keep
         if added:
             if stream and stream.lazy:
                 corpus_tokens[epoch - 1] += added
@@ -1466,12 +1488,14 @@ def main() -> None:
                     original = round(fill * seqs_cpu.numel())
                     skill_shares[epoch - 1] *= original / max(1, original + added)
                 fill += added / seqs_cpu.numel()
-        seqs = seqs_cpu.long().to(device)
+        # The epoch stays in host memory and each step takes its rows to the GPU, so the GPU
+        # holds the model and one batch whatever the epoch's length: a fresh pool's epoch is K
+        # of the release's (training/README.md#fresh-pools).
+        seqs = seqs_cpu
         long_at = None
         if book_span > 1 and schedule:
             long_at = torch.zeros(len(seqs_cpu), dtype=torch.bool)
             long_at[schedule.long_rows(epoch - 1)] = True
-            long_at = long_at.to(device)
         del seqs_cpu
         epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0
         for b in range(next_batch if epoch == done_epochs + 1 else 0, end, t["batch"]):
@@ -1479,15 +1503,16 @@ def main() -> None:
                 break
             if stream and stream.lazy:          # the skill rows this batch reads, drawn by the latest weights
                 for places, rows in stream.due(epoch - 1, b + t["batch"]):
-                    seqs[places.to(device)] = rows.long().to(device)
+                    seqs[places.cpu()] = rows.cpu().to(seqs.dtype)
                     lazy_tokens[epoch - 1] += int((rows >= 0).sum())
-            batch = seqs[b:b + t["batch"]]
-            keep_rows_mask = instruction_mask[b:b + len(batch)] if instruction_mask is not None else None
+            batch = seqs[b:b + t["batch"]].to(device).long()
+            keep_rows_mask = (instruction_mask[b:b + len(batch)].to(device)
+                              if instruction_mask is not None and b < len(instruction_mask) else None)
             rate = text_lr_at(step, total_steps, t, counts, plan.get("boost"))
             for group in opt.param_groups:
                 group["lr"] = rate
             loss, n = text_step(model, decoder, batch, t, eos, keep_rows_mask, ce_backend=ce_backend,
-                                long_rows=long_at[b:b + len(batch)] if long_at is not None else None,
+                                long_rows=long_at[b:b + len(batch)].to(device) if long_at is not None else None,
                                 span=book_span, eager_short_tail=m["arch_version"] == "8.1")
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()

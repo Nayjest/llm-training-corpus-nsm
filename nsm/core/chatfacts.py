@@ -97,7 +97,7 @@ import zlib
 from dataclasses import dataclass, replace
 from functools import cache
 
-from nsm.core import logic, typos
+from nsm.core import draws, logic, typos
 from nsm.core.names import PEOPLE, gender
 from nsm.core.realize import Language, casual, listed
 
@@ -675,7 +675,7 @@ def _phrased(r: ChatRecord, key: str) -> ChatRecord:
     comes with no «чи», the form each fact and the questions say a
     predicate in (core/logic.py `words`); for `unknown`, which wording
     asks where and which answers."""
-    rng = random.Random(f"phrasing:{key}")
+    rng = draws.rng(f"phrasing:{key}")
     r = replace(r, phrasing=rng.randrange(12), plain=rng.random() < PLAIN,
                 typed=rng.random() < (TYPED if r.kind == "hello" else TYPED_TURN))
     r = replace(r, facts=tuple(replace(f, form=rng.randrange(logic.WORDINGS)) for f in r.facts),
@@ -689,19 +689,19 @@ def made(kind: str) -> list[ChatRecord]:
     """RECORDS records of a kind, drawn as `core/logic.py` draws its own;
     `followup` has RECORDS of each shape, the pronoun ones first."""
     if kind == "hello":
-        return [_phrased(_hello(random.Random(f"hello:{i}")), f"hello:{i}") for i in range(HELLO_RECORDS)]
-    found = [_phrased(_draw(random.Random(f"{kind}:{i}"), kind), f"{kind}:{i}") for i in range(RECORDS)]
+        return [_phrased(_hello(draws.rng(f"hello:{i}")), f"hello:{i}") for i in range(HELLO_RECORDS)]
+    found = [_phrased(_draw(draws.rng(f"{kind}:{i}"), kind), f"{kind}:{i}") for i in range(RECORDS)]
     if kind == "unknown":
-        found += [_phrased(_no_text(random.Random(f"unknown:none:{i}")), f"unknown:none:{i}")
+        found += [_phrased(_no_text(draws.rng(f"unknown:none:{i}")), f"unknown:none:{i}")
                   for i in range(RECORDS)]
     if kind == "followup":
-        found += [_phrased(_and(random.Random(f"followup:and:{i}")), f"followup:and:{i}")
+        found += [_phrased(_and(draws.rng(f"followup:and:{i}")), f"followup:and:{i}")
                   for i in range(RECORDS)]
-        found += [_phrased(_else(random.Random(f"followup:else:{i}")), f"followup:else:{i}")
+        found += [_phrased(_else(draws.rng(f"followup:else:{i}")), f"followup:else:{i}")
                   for i in range(RECORDS)]
-        found += [_phrased(_correct(random.Random(f"followup:correct:{i}")), f"followup:correct:{i}")
+        found += [_phrased(_correct(draws.rng(f"followup:correct:{i}")), f"followup:correct:{i}")
                   for i in range(RECORDS)]
-        found += [_phrased(_back(random.Random(f"followup:back:{i}")), f"followup:back:{i}")
+        found += [_phrased(_back(draws.rng(f"followup:back:{i}")), f"followup:back:{i}")
                   for i in range(RECORDS)]
     return found
 
@@ -723,7 +723,8 @@ def as_typed(lang: Language, r: ChatRecord, text: str) -> str:
     lines = text.split("\n")
     i = next(n for n, line in enumerate(lines) if line.startswith("> "))
     said = lines[i][2:] if r.kind == "hello" else casual(lines[i][2:])
-    lines[i] = "> " + typos.slipped(said, frame(lang.code, r.kind), repr(r), typos.lexicon(lang.code))
+    lines[i] = "> " + typos.slipped(said, frame(lang.code, r.kind), repr(r), typos.lexicon(lang.code),
+                                    euphonic=lang._euphonic)
     return "\n".join(lines)
 
 

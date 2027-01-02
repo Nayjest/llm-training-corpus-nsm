@@ -54,6 +54,7 @@ from functools import cache
 from nsm.core.realize import Language, capitalized
 from nsm.core.symbolic import brackets, calc, numbers, ring, sequences, words
 from nsm.core.symbolic.base import Kind, Record
+from nsm.core import draws
 
 CATEGORIES = ("sequences", "calc", "numbers", "brackets", "words")
 KINDS: dict[str, Kind] = {k.name: k for module in (sequences, ring, calc, numbers, brackets, words)
@@ -168,7 +169,7 @@ def _problems() -> Iterator[Record]:
     problems only."""
     for kind in KINDS:
         for i in range(PER_KIND):
-            rng = random.Random(f"symbolic:{kind}:{i}")
+            rng = draws.rng(f"symbolic:{kind}:{i}")
             r = _built(kind, rng, i)
             while is_test(r):
                 r = _built(kind, rng, i)
