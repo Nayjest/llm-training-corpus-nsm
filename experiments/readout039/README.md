@@ -72,3 +72,22 @@ trained models depend more on the repeated GEGLU than on the final read.
 It does not tell us how an independently trained model without Binding
 would spend its parameter budget. Use `python -m experiments.readout039.ablate s m l`
 with the local control weights and both saved packs to reproduce.
+
+## How much work does the extra gate do?
+
+On the [same rows](#frozen-checkpoint-diagnostic), replay all 65,536 input
+positions per model and count how often the frozen gate selects each
+layer. Positions can be selected at both layers. The last column compares
+only multiply-accumulates in the extra GEGLU projections with vg8.1.
+It excludes the main blocks, routing, cache and vocabulary head.
+
+| Size | vg8.1 last | Twice first | Twice last | Twice both | Change in extra GEGLU work |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 83.0% | 60.8% | 79.4% | 57.9% | 68.8% |
+| M | 72.0% | 40.2% | 65.5% | 38.3% | 46.7% |
+| L | 69.6% | 33.8% | 62.7% | 28.6% | 38.2% |
+
+These are inference counts on the chat sample. Training computes each
+extra pass densely. Reproduce the [counts](routing) from the six local
+checkpoints and the original packs with
+`python -m experiments.readout039.routing s-vg81 s-twice m-vg81 m-twice l-vg81 l-twice`.
