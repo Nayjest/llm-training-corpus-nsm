@@ -27,6 +27,7 @@ def recipe(size, arm):
         return tomllib.loads(path.read_text(encoding="utf-8"))
 
     cfg = read("l-c-e10" if size == "4xs" else size + "-c-e10")
+    cfg.pop("books", None)         # the study predates long book rows (#612)
     if size == "4xs":
         cfg["model"] = read("4xs")["model"]
     if size in ("4xs", "l"):

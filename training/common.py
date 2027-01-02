@@ -245,6 +245,19 @@ def arch_version(arch: str, *, legacy_vg2: bool = False, legacy_vg21: bool = Fal
     return DECODERS[arch][1]
 
 
+def context_of(cfg: dict) -> int:
+    """The model's context: the row of the corpus's records."""
+    return cfg.get("model", {}).get("context", 512)
+
+
+def longest_row(cfg: dict) -> int:
+    """The longest row a run trains on: a book passage's (`[books] context`) or the model's."""
+    books = cfg.get("books") or {}
+    if books.get("enabled", True) is False:
+        return context_of(cfg)
+    return max(context_of(cfg), books.get("context", 0))
+
+
 def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
              legacy_vg21: bool = False, legacy_vg3: bool = False, legacy_vg31: bool = False,
              legacy_vg4: bool = False, legacy_vg41: bool = False, legacy_vg5: bool = False,
@@ -269,6 +282,8 @@ def run_name(cfg: dict, *, legacy_qwen3: bool = False, legacy_vg2: bool = False,
             name += f"-q{books['question_share']}"
         if books.get("chat_questions"):
             name += f"-chatq{books['chat_questions']}"
+        if books.get("context", context_of(cfg)) != context_of(cfg):
+            name += f"-long{books['context']}"
     if rate := instruction_rate(cfg):
         name += f"-inplace{rate}"
     # Preserve the ordinary run names and the explicit -packed names from #461.

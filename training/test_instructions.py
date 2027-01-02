@@ -316,6 +316,9 @@ class Packing(unittest.TestCase):
             def count(self, epoch):
                 return 8
 
+            def book_rows(self, epoch):
+                return self.places[epoch]
+
         # Two leading rows, two skill slots and eight ordinary text slots.
         skills = torch.tensor([i in (2, 5) for i in range(12)])
         original = torch.full((12, 512), -1, dtype=torch.int32)

@@ -312,7 +312,8 @@ for compiled, unmasked 512-token inputs with 64 channels per head on
 Linux CUDA. This path requires the Triton GEGLU backend, enabled gradients,
 no cache and at most 1,024 batch entries times attention heads. Eager
 training, deterministic runs, other shapes and generation keep the
-PyTorch recurrence. Model exports have no dependency on the kernels.
+PyTorch recurrence; a run with [long book rows](#long-book-rows) uses the
+kernel on its rows of 512 and the recurrence on its long rows. Model exports have no dependency on the kernels.
 
 The kernel solves 32-token chunks by doubling the width of triangular
 blocks from 2 to 32. It carries a separate FP32 state per head and
@@ -1693,6 +1694,63 @@ tokenizer and context length.
 | 1 | 369,051,723 | 26,646 | 67,814 | 28,765 |
 | 2 | 368,951,487 | 26,643 | 67,824 | 28,762 |
 
+### Long book rows
+
+`[books] context = 2048` reads the book passages in rows of 2,048 tokens
+while the corpus's records keep their rows of the model's context, 512.
+The corpus's records are short, about 90 tokens, so a longer row would
+only put more unrelated records before each of them, at the price of
+attention over the whole row. A book passage is the text that gains from
+a longer row: the model then reads four times as much of a book at once.
+The four release sizes (`s-c-e10`, `m-c-e10`, `l-c-e10`, `2xl-c-e10`) set
+it; the studies that load them as their base (`confirm_sat`, `fast_study`)
+take it out again, so their recipes stay the ones they archived.
+
+- **The passages.** The books are cut at the model's context as before,
+  deduplicated against the held-out books there, and then up to four
+  consecutive passages of one section of a document are read as one, of
+  at most 2,046 tokens (`books.joined`). Held-out passages, the reading
+  questions and the question tests keep the model's context, so their
+  scores stay comparable with every other run.
+- **Questions.** A passage turned into questions (`question_share`) is
+  asked as before, in rows of the context: each passage it joins gets
+  its own excerpt and questions, or stays prose where it gives none, in
+  its own row of the four. So a run asks as many questions of the books
+  as one without long rows; only prose is read in long rows.
+- **The rows.** A passage's row spans four rows of the epoch
+  (`BookSchedule(span=4)`): the schedule counts in units of four rows,
+  an NSM unit being four consecutive NSM rows in their packed order. A
+  step still reads 16,384 tokens, and the NSM rows keep their order; an
+  epoch's last unit is filled up with at most three empty rows.
+- **The step.** A batch with prose passages reads its short rows and its long
+  rows in separate passes, each weighted by its share of the batch's
+  targets, so the gradient is the batch's (`long_step`, tested against
+  reading the two apart in `training.test_long_rows`). With
+  `[train] micro_batch` the short rows go that many a pass and the long
+  rows as many as hold that many tokens. The compiled decoder takes the
+  few shapes this gives.
+- **The time.** Only the prose rows pay for the longer attention, about
+  half the book rows and 5–6% of the tokens. By the time model of
+  `training.plan` that is under 1% more time at 2XL, where reading
+  everything in rows of 2,048 would cost about 14%; a batch with a long
+  row also takes two passes, a few percent more. With [vg6.1](#vg61) the
+  rows of 512 keep the fused DeltaNet-2 kernel, which takes only rows of
+  512; the long rows use the PyTorch recurrence and so lose its 4–11% on
+  their 5–6% of the tokens. Not yet measured on a GPU: the first release
+  launch with it gives the measurement.
+- **How full the rows are.** On the collection of datasets 0.36.0 the
+  97,816 passages become 24,945; 24,179 of them join four passages, and
+  the long rows are 97% full (the rows of 512 were 99%).
+- **The model.** Its config says 2,048 positions
+  (`max_position_embeddings`), and `training.chat` keeps that much of a
+  conversation. Only book prose was read at the longer positions.
+
+The value must be a whole multiple of the model's context, and
+`train.batch` a whole number of its rows. A run with it has `-long2048`
+in its name. It does not yet take the skill stream or `data.first`.
+Records of the corpus longer than 512 tokens are still left out: of the
+450 of datasets 0.36.0 only 113, 62,667 tokens, would fit 2,048.
+
 ### Questions about the passages
 
 A model that reads the books learns to continue their prose, not to
@@ -2216,7 +2274,9 @@ comparison needs it.
 
 A datasets release is followed by its models: the standard sizes S, M, L and
 2XL of the ten-epoch chat recipe (`s-c-e10`, `m-c-e10`, `l-c-e10`,
-`2xl-c-e10`), seed 0, each scored on the chat bench, on one machine each:
+`2xl-c-e10`), seed 0, each scored on the chat bench, on one machine each.
+They read the book prose in rows of 2,048 tokens ([long book
+rows](#long-book-rows)), so their runs have `-long2048` in their names:
 
 ```bash
 python -m training.cloud up training/cloud-release.yml

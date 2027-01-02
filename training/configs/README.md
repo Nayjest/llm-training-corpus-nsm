@@ -106,7 +106,7 @@ an older decoder the whole words. See
 | [4xs](4xs.toml) | 4XS, 0.74M | The smallest size. Most training tests read it. |
 | [s-c](s-c.toml) | S, 8.9M | The general-purpose chat model: variant C of [chat §8](../../docs/proposals/chat.md) (the layouts mixed through training, then a short chat phase) with the main model's skills recipe, 30 epochs (#433). |
 | [m-c](m-c.toml) | M, 17.3M | `s-c` at M. |
-| [s-c-e10](s-c-e10.toml) | S, 8.9M | Variant C for ten epochs, without the skills. It is the base of the decoder studies in [confirm_sat](../../experiments/confirm_sat/README.md) and [fast_study](../../experiments/fast_study/README.md). |
+| [s-c-e10](s-c-e10.toml) | S, 8.9M | Variant C for ten epochs, without the skills, the book prose in rows of 2,048 tokens ([long book rows](../README.md#long-book-rows)). It is the base of the decoder studies in [confirm_sat](../../experiments/confirm_sat/README.md) and [fast_study](../../experiments/fast_study/README.md). |
 | [m-c-e10](m-c-e10.toml) | M, 17.3M | `s-c-e10` at M. |
 | [l-c-e10](l-c-e10.toml) | L, 36M | `m-c-e10` one size up: the base of the chat studies at L, from [one size up](../README.md#one-size-up) (F33) on. |
 | [2xl-c-e10](2xl-c-e10.toml) | 2XL, 99M without the embedding | `l-c-e10` at 2XL: the largest standard size. At the ten epochs' 506M tokens it is the knee of abilities against training time, about 3 hours on one RTX 3090 (F62); 3XL adds little for 1.65 times the time. |
@@ -124,7 +124,7 @@ an older decoder the whole words. See
 | [l-dialogue](experiments/dialogue/l-dialogue.toml) | L, 36M | [dialogue](../../experiments/dialogue/README.md) | The L text phase with a fixed chat budget, for matched quota comparisons of the dialogue moves. It is the default of `training.audit_dialogue`. |
 | [l-families](experiments/contrast/l-families.toml) | L, 36M | [contrast](../../docs/contrast.md) | The L text phase with whole replay rows for contrast families and a fixed 3,072-step chat phase. It is the default of `training.contrast` and `training.audit_contrast`. |
 | [s-books-prose](experiments/book_pass/s-books-prose.toml) | S, 8.9M | [book_pass](../../experiments/book_pass/README.md) | `s-books` with the books read as prose alone. It is the full-pass comparison's recipe, and the control of `s-books-chatq`. |
-| [l-c-scale](experiments/scaling/l-c-scale.toml) | L, 36M | [scaling](../../experiments/scaling/README.md) | `l-c-e10` at any number of epochs: `periodic` plans every ten epochs of the release as `l-c-e10` plans them, so at 10 epochs it is `l-c-e10` (F56). |
+| [l-c-scale](experiments/scaling/l-c-scale.toml) | L, 36M | [scaling](../../experiments/scaling/README.md) | `l-c-e10` at any number of epochs: `periodic` plans every ten epochs of the release as `l-c-e10` plans them, so at 10 epochs it is `l-c-e10` as it was before long book rows (F56). |
 | [m-c-scale](experiments/scaling/m-c-scale.toml) | M, 17.3M | [scaling](../../experiments/scaling/README.md) | `m-c-e10` at any number of epochs, the same way. |
 | [s-c-scale](experiments/scaling/s-c-scale.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-e10` at any number of epochs, the same way. |
 | [s-c-scale-pool4](experiments/scaling/s-c-scale-pool4.toml) | S, 8.9M | [scaling](../../experiments/scaling/README.md) | `s-c-scale` on a fresh pool of four times the stories and talks (R3 of round 1). |

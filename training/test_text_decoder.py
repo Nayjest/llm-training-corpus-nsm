@@ -89,19 +89,27 @@ class TextDecoder(unittest.TestCase):
         with (patch.dict(train.sys.modules, {"training.fused_delta": Mock()}),
               patch.object(torch.version, "hip", None),
               patch.object(torch, "are_deterministic_algorithms_enabled", return_value=False) as deterministic):
+            def delta(*args, context=512):
+                return train.training_delta(net, *args, context=context)
             for args in [(6, "inductor", "triton", None), ("6.1", "eager", "triton", None),
                          ("6.1", "inductor", "torch", None), ("6.1", "inductor", "triton", {}),
                          ("6.1", "inductor", "triton", {"delta_backend": "torch"})]:
-                self.assertEqual(train.training_delta(net, *args), "torch")
+                self.assertEqual(delta(*args), "torch")
             deterministic.return_value = True
-            self.assertEqual(train.training_delta(net, "6.1", "inductor", "triton", None), "torch")
+            self.assertEqual(delta("6.1", "inductor", "triton", None), "torch")
             deterministic.return_value = False
-            for obj, name, value in ((net.config, "head_dim", 32), (net.config, "max_position_embeddings", 256),
-                                     (torch.version, "hip", "6.0")):
+            for obj, name, value in ((net.config, "head_dim", 32), (torch.version, "hip", "6.0")):
                 with patch.object(obj, name, value):
-                    self.assertEqual(train.training_delta(net, "6.1", "inductor", "triton", None), "torch")
+                    self.assertEqual(delta("6.1", "inductor", "triton", None), "torch")
+            self.assertEqual(delta("6.1", "inductor", "triton", None, context=256), "torch")
+            # s-c-e10 reads book prose in rows of 2,048 (the model's positions); its rows of
+            # 512 keep the kernel, and without the row length the positions decide.
+            self.assertEqual(net.config.max_position_embeddings, 2048)
+            self.assertEqual(delta("6.1", "inductor", "triton", None, context=None), "torch")
+            with patch.object(net.config, "max_position_embeddings", 512):
+                self.assertEqual(delta("6.1", "inductor", "triton", None, context=None), "triton")
             for prev in (None, {"delta_backend": "triton"}):
-                self.assertEqual(train.training_delta(net, "6.1", "inductor", "triton", prev), "triton")
+                self.assertEqual(delta("6.1", "inductor", "triton", prev), "triton")
             self.assertEqual(tuple(net.state_dict()), keys)
             net.train()(IDS, use_cache=False)
             net.eval()(IDS, attention_mask=MASK, use_cache=True)

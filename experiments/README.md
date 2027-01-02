@@ -991,6 +991,12 @@ are optimiser steps at batch 256.
   a whole probe group. On release text the two arms answered 95 and
   96 of 192 probe questions correctly. Even the intermediate item role
   stayed near chance on train. These runs used a small standalone decoder.
+- **F67. Keep vg6.1 after three decoder trials on 0.37.0.**
+  In [twelve full runs](confirm_sat/README.md#vg61-quality-on-0370)
+  vg6.1 averaged 1,181 correct answers out of 2,818 over S, M and L.
+  A third DeltaNet-2 update gained 33 on M but lost 48 on L. Removing
+  recurrent RoPE raised text throughput 2.14% but lost 23 answers on
+  average. Adding a local filter before GEGLU lost 9.7 on average.
 
 ## Rules for every experiment
 
@@ -1144,7 +1150,8 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    local mixing in training (F63).
    [vg6](confirm_sat/README.md#two-recurrent-layers-on-0360) adds a second
    recurrent update (F64). [vg6.1](confirm_sat/README.md#vg61-text-training)
-   accelerates both recurrent layers in text training (F65).
+   accelerates both recurrent layers in text training (F65). The next
+   three decoder trials left vg6.1 ahead on mean chat accuracy (F67).
    Hold the decoder revision fixed for
    dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
