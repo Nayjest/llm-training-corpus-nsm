@@ -6,6 +6,6 @@ The mean only includes arms with all three sizes. See the [protocol](README.md).
 | Arm | S | M | L | Mean | Mean difference from vg8.1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | vg81 | 757 | 801 | 840 | 799.33 | +0.00 |
-| early | — | 785 | — | — | — |
+| early | — | 785 | 820 | — | — |
 | smooth | — | — | 841 | — | — |
 | twice | — | — | 845 | — | — |
