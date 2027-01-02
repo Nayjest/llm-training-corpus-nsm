@@ -27,9 +27,9 @@ word, by one slip.
 
 from __future__ import annotations
 
-import random
 import re
 from functools import cache
+from nsm.core import draws
 
 SLIP = 0.2                 # of the typed questions, how many have one slip
 TYPED = 0.25               # stories and talks: how often a record's questions are typed
@@ -88,7 +88,7 @@ def slipped(text: str, frame: frozenset[str], key: str, words: frozenset[str] = 
     is not "hat". `ends` — the word keeps its first and last letters,
     where names are put in after the slip: the euphony chooses again
     next to them, and «попросив у Павла» is «попросви в Павла»."""
-    rng = random.Random(f"slip:{key}")
+    rng = draws.rng(f"slip:{key}")
     if rng.random() >= SLIP:
         return text
     places = eligible(text, frame)
@@ -186,7 +186,7 @@ def typed(lang, text: str, key: str, always: bool = False, slips: bool = True) -
     The text and the answers stay as written. `always` — typed whatever
     the draw; `slips` — with no slips, as the validator reads them back."""
     from nsm.core.realize import casual
-    if not always and random.Random(f"typed:{key}").random() >= TYPED:
+    if not always and draws.rng(f"typed:{key}").random() >= TYPED:
         return text
     frame, words = asked(lang.code), lexicon(lang.code)
     lines = text.split("\n")

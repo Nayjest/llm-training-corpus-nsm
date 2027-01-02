@@ -71,7 +71,7 @@ import re
 from dataclasses import dataclass, replace
 from functools import cache
 
-from nsm.core import calendar, geography, infer, known, science, yamlio
+from nsm.core import calendar, draws, geography, infer, known, science, yamlio
 from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import LANGS, Language, capitalized
 from nsm.lexicon import senses
@@ -392,7 +392,7 @@ def sample_all(r: Sample) -> bool | None:
 # --- drawing ------------------------------------------------------------------
 
 def _day(i: int) -> Day:
-    rng = random.Random(f"transfer:day:{i}")
+    rng = draws.rng(f"transfer:day:{i}")
     event = rng.choice(sorted(EVENTS))
     a = rng.randrange(WEEK)
     b = rng.choice([d for d in range(WEEK) if d != a])
@@ -401,13 +401,13 @@ def _day(i: int) -> Day:
 
 
 def _season(i: int) -> Season:
-    rng = random.Random(f"transfer:season:{i}")
+    rng = draws.rng(f"transfer:season:{i}")
     return Season(rng.choice(NORTH), rng.choice(SOUTH), rng.randrange(calendar.YEAR), rng.random() < 0.5,
                   rng.random() < 0.5, rng.randrange(WIDTH), rng.randrange(WIDTH), f"transfer:season:{i}")
 
 
 def _analogy(i: int) -> Analogy:
-    rng = random.Random(f"transfer:analogy:{i}")
+    rng = draws.rng(f"transfer:analogy:{i}")
     rels, weights = zip(*SHARES.items())
     rel = rng.choices(rels, weights)[0]
     a, c = rng.sample(firsts(rel), 2)
@@ -451,7 +451,7 @@ def _material(i: int) -> Transfer:
     material the world leaves open with both answers, and one of another
     material that shares it too. A hollow thing is asked only whether it
     breaks."""
-    rng = random.Random(f"transfer:material:{i}")
+    rng = draws.rng(f"transfer:material:{i}")
     glass = i % 3 == 2
     what = "breaks" if glass else rng.choice(sorted(science.OPPOSITE))
     pool = GLASS if glass else sorted(k for k, m in SOLID.items() if m != "glass")
@@ -478,7 +478,7 @@ def _material(i: int) -> Transfer:
 def _alive(i: int) -> Transfer:
     """A living thing that grows or needs water, a thing not alive that
     does not, and one more of each."""
-    rng = random.Random(f"transfer:alive:{i}")
+    rng = draws.rng(f"transfer:alive:{i}")
     what = rng.choice(science.TRAITS)
     a, same = rng.sample(ALIVE, 2)
     b, like = rng.sample(NOT_ALIVE, 2)
@@ -489,7 +489,7 @@ def _alive(i: int) -> Transfer:
 
 def _sample(i: int) -> Sample:
     """All seen alike, some seen alike, one not alike: in turn."""
-    rng = random.Random(f"transfer:sample:{i}")
+    rng = draws.rng(f"transfer:sample:{i}")
     thing = rng.choice(SAMPLED)
     total = rng.randint(4, 9)
     case = i % 3
@@ -502,7 +502,7 @@ def _sample(i: int) -> Sample:
 def _rule(i: int) -> Rule:
     """All, of one from this basket; most, of one from this basket; all or
     most, of one from another: in turn."""
-    rng = random.Random(f"transfer:rule:{i}")
+    rng = draws.rng(f"transfer:rule:{i}")
     thing = rng.choice(SAMPLED)
     case = i % 3
     return Rule(thing, rng.choice([b for b in CONTAINERS if thing in HOLDS[b]]), rng.randrange(PEOPLE),

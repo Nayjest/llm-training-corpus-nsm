@@ -63,7 +63,7 @@ import re
 from dataclasses import dataclass, replace
 from functools import cache
 
-from nsm.core import arithmetic, names, words
+from nsm.core import arithmetic, draws, names, words
 from nsm.core.realize import Language, capitalized
 
 KINDS = ("list", "text", "branch", "keep")
@@ -375,7 +375,7 @@ def _did(lang: Language, what: str, history: list, s: Step) -> None:
 
 
 def _list_record(i: int, lang: Language) -> Record:
-    rng = random.Random(f"instruct:list:{i}")
+    rng = draws.rng(f"instruct:list:{i}")
     what, items = _start(lang, rng)
     used = set(items)
     turns: list[Turn] = []
@@ -397,7 +397,7 @@ FORMS = ("if", "steps", "count_only", "first_only", "last_only", "yes_no", "undo
 
 
 def _branch_record(i: int, lang: Language) -> Record:
-    rng = random.Random(f"instruct:branch:{i}")
+    rng = draws.rng(f"instruct:branch:{i}")
     what, items = _start(lang, rng)
     used = set(items)
     history = [list(items)]
@@ -457,7 +457,7 @@ def _keep_record(i: int, lang: Language) -> Record:
     the list, each answered as the rule says; one of the later turns drops
     the rule or puts another in its place, and a rule dropped may be given
     again. Under «one word» edits and questions take turns."""
-    rng = random.Random(f"instruct:keep:{i}")
+    rng = draws.rng(f"instruct:keep:{i}")
     mode = MODES[i % len(MODES)]
     what, items = _start(lang, rng, "words" if mode == "upper" else "")
     used = set(items)
@@ -492,7 +492,7 @@ def _keep_record(i: int, lang: Language) -> Record:
 def _text_record(i: int, lang: Language) -> Record:
     """Two to four turns, at least two of them edits: at most one count,
     and the numbering last, as nothing is edited after it."""
-    rng = random.Random(f"instruct:text:{i}")
+    rng = draws.rng(f"instruct:text:{i}")
     scene = (TEXTS[i % len(TEXTS)], rng.randrange(SCENES))
     n = rng.randint(2, 4)
     counts = rng.randrange(n + 1) if n > 2 else n      # the turn that counts, if any
@@ -540,7 +540,7 @@ def told_scene(lang: Language, name: str, index: int, people: dict[int, dict] | 
     text = _marked_text(m, name, index)
     if text is None:
         return None
-    rng = random.Random(f"instruct:names:{name}:{index}")
+    rng = draws.rng(f"instruct:names:{name}:{index}")
     train = names.pools(lang)[0]
     chosen: dict[int, dict] = dict(people or {})
     taken = {f for e in chosen.values() for f in names._forms_of(e)}
@@ -565,7 +565,7 @@ def _marked_text(m: Language, name: str, index: int) -> str | None:
     if key not in _TOLD:
         library = _library()
         _TOLD[key] = (m.render(_scene(name, index), with_questions=False,
-                               rng=random.Random(f"instruct:{name}:{index}"))
+                               rng=draws.rng(f"instruct:{name}:{index}"))
                       if m.supports(library.scenarios[name], library.actions) else None)
     return _TOLD[key]
 

@@ -29,6 +29,7 @@ from dataclasses import dataclass, replace
 
 from nsm.core.names import PEOPLE
 from nsm.core.realize import Language, capitalized
+from nsm.core import draws
 
 EVENTS = {"columbus": 1492, "us_independence": 1776, "telephone": 1876, "car": 1886,
           "flight": 1903, "ww1_end": 1918, "poland_independence": 1918,
@@ -94,7 +95,7 @@ def ordered(a: str, b: str) -> tuple[str, str]:
 
 
 def _events(triple: tuple[str, str, str], variant: int) -> Record:
-    rng = random.Random(f"history:events:{'-'.join(triple)}:{variant}")
+    rng = draws.rng(f"history:events:{'-'.join(triple)}:{variant}")
     facts = [Fact("event", e, EVENTS[e]) for e in triple]
     rng.shuffle(facts)
     pairs = [(x, y) for i, x in enumerate(triple) for y in triple[i + 1:]]
@@ -126,7 +127,7 @@ FORMS = 60                     # a form is drawn below this, so it falls evenly 
 def _worded(r: Record, key: str) -> Record:
     """The record with a form drawn for each fact and question, by a draw
     of its own, so what it says and asks stays as drawn."""
-    rng = random.Random(f"history:forms:{key}")
+    rng = draws.rng(f"history:forms:{key}")
     return Record(tuple(replace(f, form=n) for f, n in zip(r.facts, apart(rng, len(r.facts)))),
                   tuple(replace(q, form=rng.randrange(FORMS)) for q in r.questions))
 
@@ -149,10 +150,10 @@ def _made() -> list[Record]:
     names = list(EVENTS)
     triples = [(a, b, c) for i, a in enumerate(names) for j, b in enumerate(names[i + 1:], i + 1)
                for c in names[j + 1:] if len({EVENTS[a], EVENTS[b], EVENTS[c]}) == 3]
-    rng = random.Random("history:triples")
+    rng = draws.rng("history:triples")
     out = [_events(t, i) for i, t in enumerate(rng.sample(triples, min(TRIPLES, len(triples))))]
     for who in range(PEOPLE):
-        rng = random.Random(f"history:life:{who}")
+        rng = draws.rng(f"history:life:{who}")
         out += [_life(who, rng) for _ in range(LIVES)]
     return list(dict.fromkeys(out))
 

@@ -52,6 +52,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from nsm.core.realize import Language
+from nsm.core import draws
 
 KINDS = ("numbers", "breaks", "letters", "pattern")
 # records of each kind: an alphabet gives letters by a step about 80 ways
@@ -323,7 +324,7 @@ def _draws(size: int) -> Iterator[Record]:
         given = {name: Counter() for name in ("family", "third", "place", "step", "unit")}
         seen: set[tuple] = set()
         for i in range(RECORDS[kind]):
-            rng = random.Random(f"sequence:{kind}:{i}")
+            rng = draws.rng(f"sequence:{kind}:{i}")
             r = (_letters(rng, given, seen, size) if kind == "letters"
                  else {"numbers": _numbers, "breaks": _breaks,
                        "pattern": _pattern}[kind](rng, given, seen))

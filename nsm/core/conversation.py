@@ -68,7 +68,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
 from functools import cache
 
-from nsm.core import about, arithmetic, calendar, chatfacts, clock, geography, known, meaning, names
+from nsm.core import about, arithmetic, calendar, chatfacts, clock, draws, geography, known, meaning, names
 from nsm.core.realize import Language, capitalized, stopped
 from nsm.core.story import Library, Scene, generate, seeded, shown_traits
 
@@ -122,7 +122,7 @@ def _stories() -> tuple[Story, ...]:
 
 
 def told_story(lang: Language, s: Story) -> str:
-    return lang.render(s.scene, rng=random.Random(f"conversation:story:{s.scenario}:{s.index}"))
+    return lang.render(s.scene, rng=draws.rng(f"conversation:story:{s.scenario}:{s.index}"))
 
 
 def story_splits(lang: Language, s: Story) -> list[tuple[list[str], list[str]]]:
@@ -336,7 +336,7 @@ def capital_lines(lang: Language, which: str, wording: int, capitals: list[str])
 
 def _draws() -> Iterator[Conversation]:
     for i in range(RECORDS):
-        yield _draw(random.Random(f"conversation:{i}"))
+        yield _draw(draws.rng(f"conversation:{i}"))
 
 
 def made() -> list[Conversation]:
@@ -384,7 +384,7 @@ def switched(lang: Language, c: Conversation) -> list[tuple[str, object, str, st
     if not c.switch:
         return []
     theirs = other(lang, c)
-    rng = random.Random(f"conversation/{c.topics}/names")
+    rng = draws.rng(f"conversation/{c.topics}/names")
     drawn = drawn_in(theirs, (kind for kind, _ in c.topics[c.switch:]))
     return [(kind, r, text, names.rename(theirs, text, rng))
             for kind, r, text in parts(theirs, c, drawn, c.switch)]

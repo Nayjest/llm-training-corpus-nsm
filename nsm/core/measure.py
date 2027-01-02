@@ -40,11 +40,10 @@ are said whole.
 
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 from functools import cache
 
-from nsm.core import infer, together
+from nsm.core import draws, infer, together
 from nsm.core.realize import Language, capitalized, direct, opened
 
 WORLD = infer.domain("measure")
@@ -92,7 +91,7 @@ def holds(facts, word: str, a: str, b: str) -> bool | None:
 
 def _compare(d: str, x: str, y: str, z: str, variant: int) -> Record:
     """x before y before z in life; two facts, each either way round."""
-    rng = random.Random(f"measure:{d}:{x}:{y}:{z}:{variant}")
+    rng = draws.rng(f"measure:{d}:{x}:{y}:{z}:{variant}")
     facts = [Fact(d, p, q) if rng.random() < 0.5 else Fact(LESS[d], q, p)
              for p, q in ((x, y), (y, z))]
     rng.shuffle(facts)
@@ -112,7 +111,7 @@ def _compare(d: str, x: str, y: str, z: str, variant: int) -> Record:
 
 
 def _shapes(variant: int) -> Record:
-    rng = random.Random(f"measure:shapes:{variant}")
+    rng = draws.rng(f"measure:shapes:{variant}")
     facts = [Fact("shape", s) for s in SHAPES]
     rng.shuffle(facts)
     counted = [s for s, n in SHAPES.items() if n]

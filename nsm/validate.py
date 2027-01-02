@@ -6383,6 +6383,31 @@ CHECKS = {
 }
 
 
+def fresh(n: int, codes: list[str], only: str = "") -> None:
+    """Check fresh pass `n` (`draws.salted`) of every one-pass type a pool draws
+    (`training/pool.py` `DRAWN`: every one-pass type but access and structured,
+    renewed in training by streams of their own): each record's question is
+    answered again from its text, as the release's are."""
+    from nsm.core import draws
+    from nsm.release import ONE_PASS
+    library = Library.load()
+    total = 0
+    with draws.salted(n):
+        for code in codes:
+            lang = Language.load(code)
+            for kind in ONE_PASS:
+                if kind in ("access", "structured") or only not in ("", kind):
+                    continue
+                problems = CHECKS[kind](lang, library, n)
+                total += len(problems)
+                if problems:
+                    print(f"{code} / {kind} (fresh pass {n})")
+                    for problem in problems[:20]:
+                        print("   ", problem)
+    print("clean" if not total else f"{total} findings")
+    raise SystemExit(1 if total else 0)
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -6390,7 +6415,12 @@ def main() -> None:
     ap.add_argument("--lang", default="")
     ap.add_argument("--scenario", default="")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--fresh", type=int, default=0,
+                    help="check fresh pass N of the one-pass types instead (core/draws.py), no scenario")
     a = ap.parse_args()
+    if a.fresh:
+        fresh(a.fresh, [a.lang] if a.lang else Language.available(), a.scenario)
+        return
 
     library = Library.load()
     codes = [a.lang] if a.lang else Language.available()

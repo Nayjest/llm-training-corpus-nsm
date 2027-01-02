@@ -80,7 +80,7 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from functools import cache
 
-from nsm.core import infer, together
+from nsm.core import draws, infer, together
 from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language, capitalized, listed
 
@@ -466,7 +466,7 @@ def _worded(r: Record, key: str) -> Record:
     """The record with a form drawn for each fact and question, by a draw
     of its own: a person's facts share one, of the JOINED forms where
     they are more than one."""
-    rng = random.Random(f"relation:forms:{key}")
+    rng = draws.rng(f"relation:forms:{key}")
     many = Counter(f.a for f in r.facts)
     forms: dict[int, int] = {}
     for f in r.facts:
@@ -483,7 +483,7 @@ def made() -> list[Record]:
                               ("born_short", _born_short, SHORT_RECORDS),
                               ("kin_short", _kin_short, SHORT_RECORDS)):
         given = {name: Counter() for name in (*BORN_ASKS, "ends", "kin_ask", "kin_yesno")}
-        out += [_worded(draw(random.Random(f"relation:{kind}:{i}"), given), f"{kind}:{i}")
+        out += [_worded(draw(draws.rng(f"relation:{kind}:{i}"), given), f"{kind}:{i}")
                 for i in range(count)]
     return out
 

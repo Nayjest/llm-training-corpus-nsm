@@ -57,6 +57,7 @@ from dataclasses import dataclass
 
 from nsm.core.arithmetic import number
 from nsm.core.realize import Language, capitalized
+from nsm.core import draws
 
 SIZES = (64, 80, 100)     # cells a side
 EMPTY, LINE = ".", "#"
@@ -349,7 +350,7 @@ def _point(rng: random.Random, r: Record, angle: str = "") -> Mark:
 def _figure(size: int, i: int) -> Record:
     """A figure of ORDER's turn and the point P: what it is, how many
     sides or corners, a corner's kind, whether P is inside."""
-    rng = random.Random(f"shape:figure:{size}:{i}")
+    rng = draws.rng(f"shape:figure:{size}:{i}")
     figure = ORDER[i % len(ORDER)]
     if figure == "circle":
         radius = rng.randint(size // 6, int(size * 0.4))
@@ -392,7 +393,7 @@ def _angles(size: int, i: int) -> Record:
     outside; or three, the angles AOB and BOC, turning the same way, of
     sizes APART apart. Each is asked of its kind; then P, or which angle
     is bigger."""
-    rng = random.Random(f"shape:angles:{size}:{i}")
+    rng = draws.rng(f"shape:angles:{size}:{i}")
     three = i % 2 == 1
     while True:
         sign = rng.choice((1, -1))

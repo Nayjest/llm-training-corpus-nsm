@@ -42,12 +42,11 @@ wording, never in a place's name (core/typos.py).
 
 from __future__ import annotations
 
-import random
 from collections.abc import Iterator
 from functools import cache
 from dataclasses import dataclass
 
-from nsm.core import geography, typos
+from nsm.core import draws, geography, typos
 from nsm.core.realize import Language, casual, opened
 
 FACTS = ("capital", "capital_of", "continent", "language", "river")    # a fact asked outright
@@ -145,7 +144,7 @@ def _checks() -> list[Record]:
         for k in keys(rel):
             right = value(rel, k)
             for v in range(CHECK_WORDINGS):
-                rng = random.Random(f"known:check:{rel}:{k}:{v}")
+                rng = draws.rng(f"known:check:{rel}:{k}:{v}")
                 offered = right if rng.random() < 0.5 else rng.choice(
                     [x for x in values(rel) if x != right])
                 out.append(Record("check", k, v, rng.random() < TYPED, rel=rel, other=offered))
@@ -159,7 +158,7 @@ def _follows() -> list[Record]:
     for rel in FACTS:
         places = keys(rel)
         for k in places:
-            rng = random.Random(f"known:follow:{rel}:{k}")
+            rng = draws.rng(f"known:follow:{rel}:{k}")
             for other in rng.sample([p for p in places if p != k], FOLLOWS):
                 then = rng.choice(THEN[rel]) if rng.random() < THEN_SHARE else ""
                 out.append(Record("follow", k, rng.randrange(FACT_WORDINGS), rng.random() < TYPED,
@@ -226,7 +225,7 @@ def answer(lang: Language, r: Record) -> str:
     g = lang.known
     if r.kind in ("elsewhere", "now"):
         # a wording of its own, drawn by the record, not the question's
-        return variant(g["dont_know"], random.Random(f"known:dont_know:{r}").randrange(60))
+        return variant(g["dont_know"], draws.rng(f"known:dont_know:{r}").randrange(60))
     if r.kind == "check":
         return checked(lang, r.rel, r.key, r.other)
     return said(lang, r.rel if r.kind == "follow" else r.kind, r.key)

@@ -50,14 +50,13 @@ give.
 
 from __future__ import annotations
 
-import random
 import unicodedata
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cache
 
-from nsm.core import explain, geography, meaning, science, typos
+from nsm.core import draws, explain, geography, meaning, science, typos
 from nsm.core.realize import Language, capitalized, casual, opened
 
 KINDS = ("card", "country", "fact", "why", "why_not")
@@ -224,15 +223,15 @@ def made() -> list[Record]:
     for kind, keys in (("card", cards()), ("country", tuple(geography.CAPITAL))):
         for key in keys:
             for n in range(ASKS):
-                rng = random.Random(f"about:{kind}:{key}:{n}")
+                rng = draws.rng(f"about:{kind}:{key}:{n}")
                 out.append(Record(kind, key, n, rng.random() < TYPED, rng.randrange(geography.FORMS)))
     for key in facts():
-        rng = random.Random(f"about:fact:{key}")
+        rng = draws.rng(f"about:fact:{key}")
         out.append(Record("fact", key, rng.randrange(FACT_WORDINGS), rng.random() < TYPED,
                           rng.randrange(geography.FORMS)))
     # a «why» asked bare, written and typed; one no world answers, «Не знаю.»
     out += [Record("why", key, 0, typed) for key in whys() for typed in (False, True)]
-    out += [Record("why_not", str(n), random.Random(f"about:why_not:{n}:{typed}").randrange(60), typed)
+    out += [Record("why_not", str(n), draws.rng(f"about:why_not:{n}:{typed}").randrange(60), typed)
             for n in range(WHY_UNKNOWN) for typed in (False, True)]
     return out
 

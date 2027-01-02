@@ -28,10 +28,10 @@ where a language needs it ("does water turn into ice"); `rule`,
 
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 
 from nsm.core.realize import Language, capitalized, direct, opened
+from nsm.core import draws
 
 # a time brings a state, a state brings an effect
 RULES = (("winter", "cold"), ("spring", "warm"), ("summer", "warm"),
@@ -80,7 +80,7 @@ def explanations() -> list[Explanation]:
                 for effect2 in (e for s, e in RULES if s == other):
                     rules = ((time, state), (time2, other), (state, effect), (other, effect2))
                     for variant in range(VARIANTS):
-                        rng = random.Random(f"explain:{rules}:{variant}")
+                        rng = draws.rng(f"explain:{rules}:{variant}")
                         said = list(rules[:2]), list(rules[2:])
                         for part in said:
                             rng.shuffle(part)
