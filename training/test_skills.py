@@ -163,9 +163,13 @@ class Rows(unittest.TestCase):
             self.assertEqual(row, expected + [-1] * (CONTEXT - len(expected)))
 
     def test_packing_density_over_a_larger_sample(self):
-        # A few long records can dominate ten short rows after a BPE change.
-        skill = self.s.rows(128, 0)
-        self.assertGreater(float((skill >= 0).float().mean()), 0.75)
+        # Records fill a row one after another until the next one does not fit. Skill records
+        # of about 51 tokens (every digit a token since #414) fill 0.766 of 400 rows of 128
+        # tokens (sd 0.006 over 30 epochs), 0.93 at 512; one record a row would fill 0.40.
+        # Fewer rows vary too much for a bound near that: of 100 epochs, 11 of 128 rows and
+        # 38 of 10 rows filled 0.75 or less.
+        skill = self.s.rows(400, 0)
+        self.assertGreater(float((skill >= 0).float().mean()), 0.72)
 
     def test_each_epoch_reads_fresh_records_and_a_run_repeats(self):
         a, at_a = self.s.mixed(self.corpus, 0)
