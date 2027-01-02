@@ -89,7 +89,7 @@ class Records(unittest.TestCase):
                     self.assertGreaterEqual(abs(shape.degrees(*shape._vertex(r, q.a)) - 90),
                                             shape.CLEAR, (r, q))
                 if q.kind == "inside":
-                    self.assertGreaterEqual(shape._near(r, xy["P"]), shape.MARGIN, r)
+                    self.assertGreaterEqual(shape._near(r, xy["P"]), shape.margin(r.size), r)
                 if q.kind == "bigger":
                     a, b = (shape.degrees(*shape._vertex(r, n)) for n in (q.a, q.b))
                     self.assertGreaterEqual(abs(a - b), shape.APART, r)
