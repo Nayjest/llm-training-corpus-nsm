@@ -31,9 +31,9 @@ folder (`training.test_configs` checks it). A run id names the config by
 it: `<date>_<name><suffixes>_d<datasets version>_s<seed>`. The suffixes
 come from the config: `-families`, the books schedule (`-mixed-full1`,
 `-q0.5`), the in-place instructions (`-inplace0.5`), `-packed`. After them
-come the decoder's mark and version (`-vg8` today, `common.DECODERS`) and
+come the decoder's mark and version (`-vg8.1` today, `common.DECODERS`) and
 then a tag (`-x`). For example, `s-c-fast-x3.toml` trains as
-`<date>_s-c-fast-x3-families-mixed-full1-q0.5-inplace0.5-vg8_d<version>_s0`.
+`<date>_s-c-fast-x3-families-mixed-full1-q0.5-inplace0.5-vg8.1_d<version>_s0`.
 See [run ids](../README.md#run-ids) and
 [decoder versions](../README.md#decoder-versions).
 
