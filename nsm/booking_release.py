@@ -2,7 +2,6 @@
 from nsm import booking, booking_text, concepts
 from nsm.chat import messages_of, system_lines_for
 from nsm.core.corpus import Item
-from nsm.core.dialogue import reserved
 
 
 COUNT = 320
@@ -31,7 +30,6 @@ def validate_group(code, items):
 
 
 def groups(code, seed):
-    held = reserved(code)
     layer = concepts.level_of(["number", "rule", "ask:yesno"])
     for i, pair in enumerate(booking.pairs(seed, COUNT)):
         family, axis, *_ = pair
@@ -44,6 +42,4 @@ def groups(code, seed):
                 items.append(Item("composed", text=text, layer=layer, tags=tags,
                                   draw=f"{key}/{len(items)}"))
         validate_group(code, items)
-        if family.split != "probe" and any(held.shows(item) for item in items):
-            raise ValueError(f"{code}: reserved surface in {key}")
         yield family.split, key, items

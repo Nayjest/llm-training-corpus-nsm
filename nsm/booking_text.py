@@ -34,7 +34,7 @@ def _render(code, plan, names, seed, swap):
         return template.format(**fields)
 
     intro = choose("opening", n=plan.seats)
-    rules = choose("common") + " " + choose("strict" if plan.strict else "fit")
+    rules = " ".join((choose("common"), choose("kept"), choose("strict" if plan.strict else "fit")))
     lines = [intro, rules]
     rest = plan.events
     i = 0
@@ -54,11 +54,20 @@ def _render(code, plan, names, seed, swap):
     return "\n".join(lines)
 
 
+@cache
+def _people(code):
+    people = {i: surface.people(code)[i] for i in binding.cast()}
+    if form := words(code).get("possessive"):
+        lang = Language.load(code)
+        return {i: dict(p, gen=lang._euphonic(form[0].format(**p))) for i, p in people.items()}
+    return people
+
+
 def cast(code, pair, seed):
     key, axis, plans, _ = pair
     salt = f"{seed}/{key.id}/{axis}/{plans[0].structure()}"
     rng = random.Random(salt)
-    names = [surface.people(code)[i] for i in rng.sample(binding.cast(), 5)]
+    names = [_people(code)[i] for i in rng.sample(binding.cast(), 5)]
     return names, salt
 
 
@@ -70,7 +79,7 @@ def render(code, pair, seed):
     questions = []
     reverse = rng.randrange(2)
     for index, (kind, person) in enumerate(queries):
-        if kind == "booked" and index == reverse:
+        if index == 0 and reverse:
             kind = "waiting"
         questions.append((kind, person, rng.choice(data[kind]).format(**names[person])))
     result = []
@@ -94,7 +103,7 @@ def render(code, pair, seed):
 @cache
 def _grammar(code):
     data = words(code)
-    people = [surface.people(code)[i] for i in binding.cast()]
+    people = _people(code).values()
     fields = {slot: {p[case]: p["name"] for p in people}
               for slot, case in (("name", "name"), ("next", "name"), ("gen", "gen"), ("other", "gen"))}
     for slot in ("space", "more", "amount"):
@@ -103,7 +112,7 @@ def _grammar(code):
         raise ValueError(f"{code}: the cast contains an ambiguous name")
     grammar = {}
     for key, forms in data.items():
-        if key in ("space", "amount"):
+        if key in ("space", "amount", "possessive"):
             continue
         kind = key.split("_")[0]
         for form in forms:
@@ -129,7 +138,8 @@ def solve(code, text, question):
     """Rebuild a ledger by names. Compute confirmations against total capacity."""
     opening, rules, first, *rest = text.splitlines()
     capacity = _read(code, ["opening"], opening)[1]["space"]
-    prefixes = [p+" " for p in words(code)["common"] if rules.startswith(p+" ")]
+    prefixes = [f"{p} {k} " for p in words(code)["common"] for k in words(code)["kept"]
+                if rules.startswith(f"{p} {k} ")]
     if len(prefixes) != 1:
         raise ValueError("missing booking terms")
     rule, _ = _read(code, ["strict", "fit"], rules[len(prefixes[0]):])

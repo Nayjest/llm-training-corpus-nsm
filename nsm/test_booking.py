@@ -61,10 +61,39 @@ class Booking(unittest.TestCase):
                             self.assertNotEqual(a.person, queries[0][1])
             self.assertGreater(len(orders), 180)
 
+    def test_controls(self):
+        labels, counts, sensitive = Counter(), Counter(), Counter()
+        for key, _, plans, (changed, control) in booking.pairs(0, booking_release.COUNT):
+            for p in plans:
+                state = play(p)[-1]
+                other = play(replace(p, strict=not p.strict))[-1]
+
+                def answer(s, q):
+                    kind, who = q
+                    if kind == "free":
+                        return s.free
+                    return who in dict(s.booked if kind == "booked" else s.wait)
+
+                for i, q in enumerate((changed, control)):
+                    sensitive[i] += answer(state, q) != answer(other, q)
+                if control[0] == "free":
+                    counts[state.free] += 1
+                else:
+                    labels[key.split] += 1 if answer(state, control) else -1
+        self.assertTrue(all(abs(v) <= 4 for v in labels.values()))
+        self.assertGreaterEqual(sum(counts.values()), 100)
+        self.assertGreaterEqual(len(counts), 4)
+        self.assertGreaterEqual(sensitive[0], 250)
+        self.assertGreaterEqual(sensitive[1], 100)
+
     def test_release_and_replay(self):
         previous = None
         for code in Language.available():
             groups = list(booking_release.groups(code, 0))
+            body, turn = groups[0][2][0].text.split("\n> ")
+            kept, = [s for s in booking_text.words(code)["kept"] if s in body]
+            with self.assertRaisesRegex(ValueError, "missing booking terms"):
+                booking_text.solve(code, body.replace(kept+" ", ""), turn.splitlines()[0])
             keys = [(p, k) for p, k, _ in groups]
             if previous:
                 self.assertEqual(keys, previous)

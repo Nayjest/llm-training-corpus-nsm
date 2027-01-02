@@ -144,16 +144,19 @@ partner story, putting Elizabeth on the waiting list.
 
 ```text
 There are six spots left on the observatory tour.
-Bookings cover whole groups. Staff check the waiting list in order after every change. If the first group in line cannot fit, everyone behind it waits.
+Bookings cover whole groups. Staff check the waiting list in order after every change. Once a group has a booking, only that group can give up its spots. If the first group in line cannot fit, everyone behind it waits.
 The first request came from Elizabeth for five spots, the second from Kate for three spots.
 Kate reduced the request to two spots.
-A request for two spots came in from Henry.
-> Is Elizabeth's group waiting for confirmation now?
-< No.
+A request for four spots came in from Henry.
+> Does Elizabeth's group now have a confirmed booking?
+< Yes.
 ```
 
 The generator keeps 320 pairs, 80 per intervention, and rejects repeated
-event sequences with the same actor roles. For the split, it removes
+event sequences with the same actor roles. Within each sequence it tries
+different capacities and group sizes, favoring questions where ignoring
+the queue rule gives a wrong answer. Controls include counts of free
+places and balance yes and no within each split. For the split, it removes
 actor identities, counts and policy, and treats reducing a request and
 withdrawing it as the same kind of change. This keeps whole patterns of
 events together, including across languages and seeds. The six settings

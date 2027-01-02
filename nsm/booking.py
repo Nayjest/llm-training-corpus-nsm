@@ -1,5 +1,7 @@
 """Compose waiting lists by simulating actions, then find one meaningful intervention."""
+from collections import Counter
 from dataclasses import dataclass, replace
+from functools import lru_cache
 import random
 
 from nsm.core.contrast.world import Family
@@ -168,7 +170,7 @@ def matches(plan, axis):
 AXES = ("policy", "order", "decision", "size")
 
 
-def pairs(seed, count):
+def _structures(seed, count):
     """Deduplicate by role bindings and event order before choosing any wording."""
     rng = random.Random(f"bookings/{seed}")
     seen = set()
@@ -193,3 +195,72 @@ def pairs(seed, count):
             break
         else:
             raise ValueError(f"no unseen pair for {axis} after {i} pairs")
+
+
+def _variants(plans):
+    """Vary the starting capacity or one common request on both sides."""
+    for seats in range(5, 10):
+        yield tuple(replace(p, seats=seats) for p in plans)
+    for event in plans[0].events:
+        if event.kind != "apply" or event not in plans[1].events:
+            continue
+        for n in range(2, 6):
+            if n != event.count:
+                updated = replace(event, count=n)
+                yield tuple(replace(p, events=tuple(updated if e == event else e for e in p.events))
+                            for p in plans)
+
+
+def _controls(plans, query):
+    """Keep the intervention fixed. Prefer questions that require the queue rule."""
+    for trial in _variants(plans):
+        try:
+            left, right = (_answers(play(p)) for p in trial)
+        except ValueError:  # a reduction or extra release no longer makes sense
+            continue
+        if left[query] == right[query]:
+            continue
+        # Waiting is nonempty iff demand exceeds capacity, under either policy.
+        other = [_answers(play(replace(p, strict=not p.strict))) for p in trial]
+        for control in sorted(left.keys() & right.keys()):
+            if left[control] != right[control]:
+                continue
+            hits = sum(a[q] != b[q] for a, b in zip((left, right), other, strict=True)
+                       for q in (query, control))
+            yield hits, trial, control, left[control]
+
+
+@lru_cache(maxsize=8)
+def _select(seed, count):
+    """Cache language-neutral plans. Balance unchanged answers within each split."""
+    rng = random.Random(f"controls/{seed}")
+    statuses, answers = Counter(), Counter()
+    selected = []
+    for key, axis, plans, (query, preferred) in _structures(seed, count):
+        options = list(_controls(plans, query))
+        rng.shuffle(options)
+        want_count = rng.randrange(2) == 0
+        want_booked = statuses[key.split] < 0
+
+        def rank(candidate):
+            hits, _, control, value = candidate
+            return (hits, (control[0] == "free") == want_count,
+                    control[0] != "free" and value == want_booked, control == preferred)
+
+        _, plans, control, value = max(options, key=rank)
+        if control[0] != "free":
+            statuses[key.split] += 1 if value else -1
+            # Balance each underlying status independently, so that flipping
+            # the phrasing between booked and waiting doesn't give away yes/no.
+            label = (key.split, value)
+            gap = answers[label]
+            yes = gap < 0 if gap else rng.choice((True, False))
+            answers[label] += 1 if yes else -1
+            if value != yes:
+                control = ("waiting", control[1])
+        selected.append((key, axis, plans, (query, control)))
+    return tuple(selected)
+
+
+def pairs(seed, count):
+    yield from _select(seed, count)
