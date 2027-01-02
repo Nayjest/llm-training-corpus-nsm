@@ -3,11 +3,60 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg6.1`](#vg61-text-training) at all sizes.
+mixed results by language. New runs use [`vg7`](#conditional-ffn-reuse-on-0380) at all sizes.
+
+## Conditional FFN reuse on 0.38.0
+
+**Adopt [Refine as vg7](../../training/README.md#vg7) at all sizes.**
+It scored highest by the selection rule, the unweighted mean of correct
+replies on S, M and L. The improvement costs 4.36% of text training
+throughput. This was a **short screen with one seed**. The result
+does not establish the ranking after ten epochs or with 2,048-token
+book rows.
+
+| Decoder | S / 2,818 | M / 2,818 | L / 2,818 | Mean correct | Change in mean vs vg6.1 | Text targets/s vs vg6.1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| vg6.1 | 778 | 830 | 859 | 822.3 | 0 | 0% |
+| Bridge | 731 | 777 | 871 | 793.0 | −29.3 | −1.17% |
+| Binding | 802 | 835 | 868 | 835.0 | +12.7 | −1.05% |
+| Refine | 802 | 843 | 896 | 847.0 | +24.7 | −4.36% |
+
+Bridge mixed first-layer and recent recurrent values. It lost on S
+and M. Binding used a separate causal attention head to match keys
+and values from different depths. It improved on all three sizes but
+trailed Refine by 12 replies on average. We did not combine the two.
+Refine reused the last recurrent layer's GEGLU on selected tokens.
+
+**Matched inputs.** We sampled the one-epoch C recipe at `7ac78aad`
+on 0.38.0 with seed 0, the same tokenizer, optimizer and chat EMA.
+The twelve runs used identical tensors. We took complete batches at
+evenly spaced midpoints in order, 2,500 of 6,623 text batches and
+125 of 331 chat batches, with 37,889,610 text and 423,482 chat targets
+per run. We rescored all 33,816 saved replies on chat benchmark 7.0.0.
+The L control ran on another RTX 3090 after an interruption during
+Bridge L. Only the completed restart counts for Bridge.
+
+**What changed.** Refine gained 954 replies and lost 880 relative to
+the control. Accuracy rose from 2,467 to 2,541 out of 8,454 (+0.88
+percentage points). Spanish gained 44 and English gained 21, while
+German lost 12. On the first answer token, Refine chose a second pass
+for 69.1% of control misses and 71.2% of control hits. The router
+showed no preference for questions the control missed. Transfer
+ranking stayed near chance (50.12% to 50.17%). Mean transfer exact
+match rose from 0.63% to 3.45%, driven by S.
+
+**Timing.** We measured all four decoders on one RTX 3090 with
+32 × 512 dense text batches, forward, backward, clipping and AdamW.
+After 24 warm-up steps we rotated the four variants over four blocks
+of 24 steps each. The table averages the three per-size changes in
+median throughput. It excludes compilation, chat, evaluation and
+generation. The short runs and timing job together cost about $0.184.
+
+[Study code, saved replies, input hashes, transfer scores and GPU timings](https://github.com/Nayjest/llm-training-corpus-nsm/tree/6494c14a1d9cd26646137254d12851119060eee5/experiments/depth038)
 
 ## vg6.1 quality on 0.37.0
 
-**Keep vg6.1 at every size.** None of the three changes improved the
+**Decision on 0.37.0.** Keep vg6.1 at every size. None of the three changes improved the
 mean number of correct answers across S, M and L. The fastest variant
 lost 69 correct answers across 8,454 comparisons. This study leaves
 the architecture version and training defaults unchanged.

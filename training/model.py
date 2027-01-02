@@ -9,7 +9,7 @@ import torch
 from transformers import AutoConfig, AutoModelForCausalLM, Qwen3Config, Qwen3ForCausalLM
 
 from training.common import DECODERS, backend, longest_row, network
-from training.value_gated import ValueGatedConfig, ValueGatedForCausalLM, from_qwen3
+from training.value_gated import Refine, ValueGatedConfig, ValueGatedForCausalLM, from_qwen3
 
 # Install the local implementation for both local and Hub inference. Include
 # the standalone definition in new exports for readers without this package.
@@ -80,17 +80,19 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     gated = m["arch"] == "value_gated"
     version = m.get("arch_version", DECODERS["value_gated"][1]) if gated else None
     widths = None
-    if network(version) in (3, 4, 5, 6):              # vg3.1 builds vg3's network (common.NETWORKS)
+    if network(version) in (3, 4, 5, 6, 7):              # vg3.1 builds vg3's network (common.NETWORKS)
         m, widths = vg3_shape(m, vocab)
     model = Qwen3ForCausalLM(config_of({"model": m, "books": cfg.get("books")}, vocab, eos))
     if gated:
-        if network(version) not in (1, 2, "2.1", 3, 4, 5, 6):
+        if network(version) not in (1, 2, "2.1", 3, 4, 5, 6, 7):
             raise ValueError(f"Unknown Value + Gated version {version}")
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
-        if network(version) in (4, 5, 6):
-            _install_delta(model, dual=network(version) == 6)
-        if network(version) in (5, 6):
+        if network(version) in (4, 5, 6, 7):
+            _install_delta(model, dual=network(version) in (6, 7))
+        if network(version) in (5, 6, 7):
             _install_canon(model)
+        if network(version) == 7:
+            _install_refine(model)
     return prepare(model, cfg["model"])
 
 
@@ -125,11 +127,21 @@ def _install_canon(model: ValueGatedForCausalLM) -> None:
         layer.taps = torch.nn.Parameter(layer.gate.new_zeros(4, cfg.hidden_size))
 
 
+@torch.no_grad()
+def _install_refine(model: ValueGatedForCausalLM) -> None:
+    """One width-to-scalar projection, paid for by one aligned GEGLU slice."""
+    cfg, layers = model.config, model.model.layers
+    cfg.refine = True
+    model.model.refine = Refine(cfg.hidden_size).to(layers[0].gate)
+    i = max(range(len(layers)), key=cfg.ffn_widths.__getitem__)
+    _narrow(layers[i], cfg, i, 8)
+
+
 def _narrow(layer, cfg, index, removed):
     b = layer.block
     f = b.down.in_features - removed
     if f < 8:
-        raise ValueError("Insufficient FFN width for Canon-A")
+        raise ValueError("Insufficient FFN width for the requested projection")
     gate, up = b.gate_up.weight.chunk(2)
     b.gate_up.weight = torch.nn.Parameter(torch.cat((gate[:f], up[:f])))
     b.gate_up.out_features = 2 * f
