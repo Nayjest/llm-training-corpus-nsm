@@ -162,7 +162,8 @@ class TextDecoder(unittest.TestCase):
             deterministic.return_value = True
             self.assertEqual(train.training_canon(net, "5.1", "inductor", "triton", None), "torch")
             deterministic.return_value = False
-            self.assertEqual(train.training_canon(net, "6.1", "inductor", "triton", None), "triton")
+            for version in ("6.1", 7):
+                self.assertEqual(train.training_canon(net, version, "inductor", "triton", None), "triton")
             self.assertEqual(train.training_canon(net, 6, "inductor", "triton", None), "triton")
             for prev in (None, {"canon_backend": "triton"}):
                 self.assertEqual(train.training_canon(net, "5.1", "inductor", "triton", prev), "triton")
@@ -196,7 +197,8 @@ class TextDecoder(unittest.TestCase):
             self.assertEqual(train.text_ce_backend(version, 8192, "triton", None), "torch")
         self.assertEqual(train.text_ce_backend("4.1", 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend(5, 8192, "triton", None), "triton")
-        self.assertEqual(train.text_ce_backend("6.1", 8192, "triton", None), "triton")
+        for version in ("6.1", 7):
+            self.assertEqual(train.text_ce_backend(version, 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend(6, 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend("5.1", 8192, "triton", None), "triton")
         self.assertEqual(train.text_ce_backend("4.1", 4096, "triton", None), "torch")

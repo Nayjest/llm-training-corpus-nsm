@@ -33,8 +33,8 @@ The twelve runs used identical tensors. We took complete batches at
 evenly spaced midpoints in order, 2,500 of 6,623 text batches and
 125 of 331 chat batches, with 37,889,610 text and 423,482 chat targets
 per run. We rescored all 33,816 saved replies on chat benchmark 7.0.0.
-The L control ran on another RTX 3090 after an interruption during
-Bridge L. Only the completed restart counts for Bridge.
+The L control ran on a different RTX 3090 from the other eleven.
+A preemption interrupted Bridge L. Only the completed restart counts.
 
 **What changed.** Refine gained 954 replies and lost 880 relative to
 the control. Accuracy rose from 2,467 to 2,541 out of 8,454 (+0.88

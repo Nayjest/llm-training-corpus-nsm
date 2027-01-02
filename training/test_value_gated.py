@@ -287,6 +287,8 @@ class ValueGatedTests(unittest.TestCase):
         opt = optimizer_of(net, cfg["train"])
         update(net, opt)
         decay = {id(p) for g in opt.param_groups if g["weight_decay"] for p in g["params"]}
+        self.assertIn(id(net.model.refine.score.weight), decay)
+        self.assertGreater(net.model.refine.score.weight.grad.abs().sum().item(), 0.)
         for layer in net.model.layers:
             self.assertIn(id(layer.gate), decay)
             self.assertGreater(layer.gate.grad.abs().sum().item(), 0.)
@@ -326,6 +328,21 @@ class ValueGatedTests(unittest.TestCase):
             self.assertEqual(restored.config.ffn_activation, "silu")
             torch.testing.assert_close(restored(IDS, use_cache=False).logits, expected, rtol=0, atol=0)
 
+    @torch.no_grad()
+    def test_vg61_export_without_refine_field(self):
+        cfg = recipe()
+        cfg["model"]["arch_version"] = "6.1"
+        old = build(cfg, 97, 0, 11).eval()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            export(old, path)
+            meta = common.read_json(path / "config.json")
+            meta.pop("refine", None)
+            (path / "config.json").write_text(json.dumps(meta), encoding="utf-8")
+            restored = load_model(path, local_files_only=True).eval()
+            self.assertIsNone(restored.model.refine)
+            torch.testing.assert_close(restored(IDS).logits, old(IDS).logits, rtol=0, atol=0)
+
     def test_cache_and_export(self):
         cfg = recipe()
         net = build(cfg, 97, 0, 11)
@@ -336,6 +353,7 @@ class ValueGatedTests(unittest.TestCase):
             export(net, path)
             meta = common.read_json(path / "config.json")
             self.assertEqual(meta["model_type"], "nsm_value_gated")
+            self.assertTrue(meta["refine"])
             self.assertIn("AutoModelForCausalLM", meta["auto_map"])
             # Loading must use the installed class, even with no source in the export.
             source = path / "value_gated.py"
