@@ -162,6 +162,21 @@ withdrawing it as the same kind of change. This keeps whole patterns of
 events together, including across languages and seeds. The six settings
 share a single waiting-list model.
 
+#### Cancellations
+
+[Short pairs](../nsm/cancellation_release.py) isolate one step in a
+waiting list. All places are taken. A group of four cancels. Its
+booking frees four places. If the group was still waiting for the
+same four places, its withdrawal frees none. Only the statement of
+the group's status changes between the two records.
+
+The standard release draws one pair per person and group size in each
+language. A hash of those two values assigns the split across languages
+and seeds. Within these pairs the event settings are also disjoint by
+split. For example, the first aid course only occurs in probe. The
+booking simulator computes each answer. A second check reads the
+visible status, size and withdrawal from the two chats.
+
 ### Lesson
 
 [Lessons](../nsm/lesson_release.py) ask whether a group or a load will
