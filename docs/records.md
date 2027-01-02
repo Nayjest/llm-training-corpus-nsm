@@ -737,9 +737,13 @@ says of them, and answers each question from those points alone.
 
 ## Shapes
 
-`shape` (`nsm/core/shape.py`) draws on a grid of 64, 80 or 100 cells a
+`shape` (`nsm/core/shape.py`) draws on a grid of 20, 28 or 36 cells a
 side, row by row from the top: an empty cell is a dot, a line `#`, a
-point its letter. There are two kinds of record, 60 in all per
+point its letter. A cell is about a token, so the largest record is
+under 2,048 tokens and is read in a row of that length
+([long records](../training/README.md#long-records)); the grids of 64
+to 100 cells before datasets 0.40.0 made records of 4,000 to 10,000
+tokens, which no row took. There are two kinds of record, 60 in all per
 language, 20 of each size:
 
 - **A figure.** A triangle, a square, a rectangle or a circle, its

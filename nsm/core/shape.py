@@ -25,7 +25,7 @@
     < BOC.
 
 As in the grid records (core/grid.py), no one acts: a record draws on a
-grid of 64, 80 or 100 cells a side, the top row first, a cell `.`, a
+grid of 20, 28 or 36 cells a side, the top row first, a cell `.`, a
 line `#`, a point its letter, and asks what the drawing shows. A figure
 is a triangle, a square, a rectangle or a circle, its sides at any slope;
 the corners are lettered A, B, C, D in order around it, a circle has its
@@ -59,7 +59,8 @@ from nsm.core.arithmetic import number
 from nsm.core.realize import Language, capitalized
 from nsm.core import draws
 
-SIZES = (64, 80, 100)     # cells a side
+SIZES = (20, 28, 36)      # cells a side: a cell is about a token, so the largest fits a row of
+                          # 2,048 ([books] records) and the smallest nearly one of 512
 EMPTY, LINE = ".", "#"
 KINDS = ("triangle", "square", "rectangle", "circle")
 # the figures of one size, in turn: triangles of three kinds, the others
@@ -68,7 +69,8 @@ ORDER = ("triangle", "square", "rectangle", "circle", "triangle", "rectangle",
 TRIANGLES = ("right", "obtuse", "acute")
 LETTERS = "OABCDP"        # the order marks are kept in
 EDGE = 2                  # cells left empty along the border
-MARGIN = 3                # cells at least between the point P and a line
+MARGIN = 2                # cells at least between the point P and a line (`margin`)
+TRIES = 200               # points drawn for P before it goes to the other side
 CLEAR = 15                # degrees at least between an angle asked about and a right one
 APART = 15                # degrees at least between two angles compared
 ANGLES = 8                # angle records of each size; figure records: len(ORDER)
@@ -295,8 +297,8 @@ def _box(rng: random.Random, size: int, square: bool) -> list[tuple[int, int]]:
         s = rng.randint(least, max(least, int(size * 0.6 / unit)))
         t = s if square else round(s * rng.uniform(1.5, 3.0) ** rng.choice((1, -1)))
         u, v = (s * p, s * q), (-t * q, t * p)
-        if t * unit < size * 0.2:
-            continue
+        if t * unit < size * 0.2 or not square and not 1.5 <= max(s, t) / min(s, t) <= 3:
+            continue                                  # a short side that rounds to the long one is a square
         offsets = [u, (u[0] + v[0], u[1] + v[1]), v]
         start = _placed(rng, size, offsets)
         if start:
@@ -333,18 +335,29 @@ def _triangle(rng: random.Random, size: int, of: str) -> list[tuple[int, int]]:
             return moved
 
 
+def margin(size: int) -> int:
+    """How far P keeps from every line on a grid of `size`: MARGIN cells, a
+    cell more for each 32 cells a side past 32."""
+    return MARGIN + max(0, size - 1) // 32
+
+
 def _point(rng: random.Random, r: Record, angle: str = "") -> Mark:
     """P inside the figure or the angle, or outside, by a toss; never
-    within MARGIN of a line, and for an angle within the length of its
-    shorter ray from O."""
+    within `margin` of a line, and for an angle within the length of its
+    shorter ray from O. A small figure may have no point so far inside:
+    after TRIES points P goes outside."""
     want = rng.random() < 0.5
     reach = min(math.dist(at(r)["O"], end) for end in rays(r)) * 0.85 if angle else 0
+    tries = 0
     while True:
         p = (rng.randint(EDGE, r.size - 1 - EDGE), rng.randint(EDGE, r.size - 1 - EDGE))
-        if (inside(r, p, angle) == want and _near(r, p) >= MARGIN
+        if (inside(r, p, angle) == want and _near(r, p) >= margin(r.size)
                 and (not angle or math.dist(p, at(r)["O"]) <= reach)
                 and p not in {(m.x, m.y) for m in r.marks}):
             return Mark("P", *p)
+        tries += 1
+        if tries == TRIES and want:
+            want = False
 
 
 def _figure(size: int, i: int) -> Record:
@@ -353,7 +366,7 @@ def _figure(size: int, i: int) -> Record:
     rng = draws.rng(f"shape:figure:{size}:{i}")
     figure = ORDER[i % len(ORDER)]
     if figure == "circle":
-        radius = rng.randint(size // 6, int(size * 0.4))
+        radius = rng.randint(size // 6, min(int(size * 0.4), (size - 1 - 2 * EDGE) // 2))   # inside the border
         centre = _placed(rng, size, [(-radius, -radius), (radius, radius)])
         r = Record(size, figure, (Mark("O", *centre),), radius, ())
     else:

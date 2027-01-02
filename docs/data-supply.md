@@ -155,8 +155,10 @@ row of `[books] context` (2,048): in long rows of their own, spread over
 each epoch among the passages' rows (`data.Long`, `BookSchedule`). Each is
 read whole and once an epoch, as the records of 512 are. A record longer
 than the long row is still left out, so a generator must not write one.
-`shape` draws on grids of 64 to 100 cells a side, and its records are
-never read; its grids are to shrink in the next release.
+`shape` drew on grids of 64 to 100 cells a side until datasets 0.40.0, so
+its records were never read. It now draws on grids of 20, 28 and 36
+cells, and its longest record is under 1,500 tokens in every language and
+layout.
 
 ## Books
 
@@ -224,7 +226,7 @@ changes that would make it draw, each still checkable from the text:
 | known, about, words | each fact in a fixed set of wordings | every offered value in checks, every follow-up, every scene of a scenario |
 | measure, science, steps, figure | a few things, jobs and images | new things, materials, jobs and images in the grammars |
 | logic | 8 of the 17 predicates | all 17; the grammars have them already |
-| grid, shape | one grid size; grids too large to read | larger grids for `grid`, smaller ones for `shape` |
+| grid | one grid size of 6 | larger grids |
 | branch, guided, composed | 15 objects, at most 210 families | more objects and plots |
 | lesson | 31 values in each capacity domain | wider ranges, several templates a domain |
 | stories | fixed slots in about 15 scenarios | class slots (a pet, food it eats), a second variation |
