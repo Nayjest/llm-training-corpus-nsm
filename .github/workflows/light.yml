@@ -1,8 +1,8 @@
 # The light check, for a pull request that changes training/ or
 # experiments/: pyflakes, digit splitting, the book defaults and the
 # configs' folders and names (no new `qwen3-*.toml`).
-# The checks below use the standard library. Tests that need torch
-# run where they are written. ci.yml checks the rest of
+# The checks below use the standard library. The separate answer-metrics.yml
+# runs the CPU tests for answer scoring and skill packing. ci.yml checks the rest of
 # the repository whenever a pull request changes anything outside these two
 # folders. A draft starts nothing: mark it ready for review when it is done.
 name: Light

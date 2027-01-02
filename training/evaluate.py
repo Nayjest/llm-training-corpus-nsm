@@ -111,7 +111,7 @@ def newline_id(tok):
     return None
 
 
-def answer_parts(rec: Record, ok: np.ndarray, guess: np.ndarray, first: int, last: int, newline):
+def answer_parts(rec: Record, ok: np.ndarray, guess: np.ndarray, first: int, last: int, newline, eos=None):
     """Score the gold prefix and its separator independently under teacher forcing.
 
     Only drop a *separate* boundary token. A tokenizer can merge the final
@@ -132,10 +132,28 @@ def answer_parts(rec: Record, ok: np.ndarray, guess: np.ndarray, first: int, las
         return exact, exact, None, None
     content = bool(ok[first:last - 1].all())
     ended = bool(ok[last - 1])
-    # A line break closes the final visible reply just as it closes an
-    # intermediate one. It doesn't close the entire record or a chat turn.
-    line_stop = boundary == "eos" and newline is not None and int(guess[last - 1]) == newline
-    return content and (ended or line_stop), content, ended, boundary
+    # Model.answer stops at either boundary, even between corpus turns.
+    # An early EOS still loses strict credit. Chat requires its own stop.
+    other_stop = newline if boundary == "eos" else eos if boundary == "newline" else None
+    visible = ended or (other_stop is not None and int(guess[last - 1]) == other_stop)
+    return content and visible, content, ended, boundary
+
+
+class _CheckedScore(tuple):
+    """Keep the original (loss, ok, guess) arrays and any accepted alternative spans.
+
+    An alternative can have a different length. Splicing it into the original
+    arrays would shift later turns and corrupt the reference token losses.
+    """
+    def __init__(self, original):
+        self.matches = {}
+
+
+def _answer(rec, scored, first, last, newline, eos):
+    if isinstance(scored, _CheckedScore) and first in scored.matches:
+        return scored.matches[first]
+    _, ok, guess = scored
+    return answer_parts(rec, ok, guess, first, last, newline, eos), guess[first:last]
 
 
 def answer_rates(result: dict) -> str:
@@ -143,11 +161,11 @@ def answer_rates(result: dict) -> str:
     def rate(key):
         x = result.get(key)
         return "—" if x is None else f"{x:.3f}"
-    return (f"reply {rate('reply_accuracy')}  content {rate('content_accuracy')}  "
-            f"ending {rate('ending_accuracy')}  strict {rate('accuracy')}")
+    return (f"strict {rate('accuracy')}  reply {rate('reply_accuracy')}  "
+            f"content {rate('content_accuracy')}  ending {rate('ending_accuracy')}")
 
 
-def summarize(recs: list[Record], scored: list, cats: list | None = None, newline=None) -> dict:
+def summarize(recs: list[Record], scored: list, cats: list | None = None, newline=None, eos=None) -> dict:
     """Bits per character (all, text, answers) and answers right, of a set of records.
 
     `cats` overrides each record's categories (`data.categories`): a third
@@ -159,7 +177,7 @@ def summarize(recs: list[Record], scored: list, cats: list | None = None, newlin
     chars = np.zeros(2)
     answers = right = stories = 0
     reply_right = content_right = endings = ending_right = 0
-    for n, (rec, (loss, ok, guess)) in enumerate(zip(recs, scored)):
+    for n, (rec, (loss, ok, _)) in enumerate(zip(recs, scored)):
         cat = categories(rec) if cats is None else cats[n]
         for c in (0, 1, 2):
             bits[c] += loss[cat == c].sum() / LN2
@@ -170,12 +188,12 @@ def summarize(recs: list[Record], scored: list, cats: list | None = None, newlin
                 stories += 1
                 continue
             answers += 1
-            reply, content, ended, _ = answer_parts(rec, ok, guess, first, last, newline)
+            (reply, content, ended, _), _ = _answer(rec, scored[n], first, last, newline, eos)
             reply_right += reply
             content_right += content
             endings += ended is not None
             ending_right += ended is True
-            right += content and ended is not False
+            right += bool(ok[first:last].all())
     return {"bpc": float(bits[:2].sum() / chars.sum()) if chars.sum() else None,
             "bpc_text": float(bits[0] / chars[0]) if chars[0] else None,
             "bpc_answers": float(bits[1] / chars[1]) if chars[1] else None,
@@ -206,6 +224,11 @@ def in_layout(sets: dict[tuple[str, str], list[Record]], tok, layout: str,
                 continue
             # A corpus fallback still has character offsets, even in a chat run.
             starts = rec.starts if ids == rec.ids else []
+            if layout == "chat" and ids != rec.ids:
+                # The template gives assistant-turn indices. Per-answer reports
+                # and number_sums look up the original source line instead.
+                blocks = answer_blocks(rec.text)
+                answers = [(a, b, blocks[turn][2]) for a, b, turn in answers]
             made.append(replace(rec, ids=ids, starts=starts, answers=answers, cache={}))
             made_cats.append(variant_categories(rec, tok, layout))
         out[key], cats[key] = made, made_cats
@@ -234,8 +257,9 @@ def checked(model, recs: list[Record], scored: list, tok, layout: str, eos: int)
     """Count a reply right if greedy decoding writes any reply the grammar
     allows to the user's line before it, not only the record's own: each
     other reply is scored in its place, and one whose every token is the
-    most likely is what greedy decoding writes. Marks such answers right
-    in `scored`; returns how many it turned."""
+    most likely is what greedy decoding writes. Only exact alternatives
+    change the strict flags. Keep the best matching prefix and its actual
+    stop for the other metrics. Return the number of strict corrections."""
     alts, where = [], []
     for j, rec in enumerate(recs):
         if rec.type not in CHECKED:
@@ -256,15 +280,32 @@ def checked(model, recs: list[Record], scored: list, tok, layout: str, eos: int)
                 alt = answered(Record(rec.lang, rec.split, rec.index, text, enc.ids,
                                       [s for s, _ in enc.offsets], rec.type))
                 ids, answers = variant(alt, tok, layout)
-                alts.append(replace(alt, ids=ids, starts=[], answers=answers, cache={}))
+                starts = alt.starts if ids == alt.ids else []
+                alts.append(replace(alt, ids=ids, starts=starts, answers=answers, cache={}))
                 where.append((j, k))
     turned = set()
-    for (j, k), alt, (_, alt_ok, _) in zip(where, alts, score(model, alts, eos) if alts else []):
+    newline = newline_id(tok) if alts else None
+    for (j, k), alt, (_, alt_ok, guess) in zip(where, alts, score(model, alts, eos) if alts else []):
+        if (j, k) in turned:
+            continue
         first, last, _ = alt.answers[k]
-        if alt_ok[first:last].all() and (j, k) not in turned:
-            a, b, _ = recs[j].answers[k]
+        parts = answer_parts(alt, alt_ok, guess, first, last, newline, eos)
+        reply, content, _, _ = parts
+        if not content:
+            continue
+        a, b, _ = recs[j].answers[k]
+        if alt_ok[first:last].all():
             scored[j][1][a:b] = True
             turned.add((j, k))
+        else:
+            # One accepted phrase may start with another. Prefer a closed
+            # reply, then the longest matching prefix for the diagnostic.
+            current, tokens = _answer(recs[j], scored[j], a, b, newline, eos)
+            if (reply, content, last - first) <= (*current[:2], len(tokens)):
+                continue
+        if not isinstance(scored[j], _CheckedScore):
+            scored[j] = _CheckedScore(scored[j])
+        scored[j].matches[a] = parts, guess[first:last].copy()
     return len(turned)
 
 
@@ -281,7 +322,7 @@ def evaluate(model, sets: dict[tuple[str, str], list[Record]], eos: int,
         if tok is not None:
             checked(model, recs, scored, tok, layout, eos)
         scored_all[(lang, split)] = scored
-        found[f"{split}/{lang}"] = summarize(recs, scored, (cats or {}).get((lang, split)), newline)
+        found[f"{split}/{lang}"] = summarize(recs, scored, (cats or {}).get((lang, split)), newline, eos)
     for split in sorted({s for _, s in sets}):
         rows = [v for k, v in found.items() if k.startswith(f"{split}/")]
         mean = found[f"{split}/mean"] = {}
@@ -460,11 +501,12 @@ def answer_rows(tok, sets: dict[tuple[str, str], list[Record]], scored_all: dict
     rows = []
     newline = newline_id(tok)
     for key, recs in sets.items():
-        for rec, (loss, ok, guess) in zip(recs, scored_all[key]):
+        for rec, scored in zip(recs, scored_all[key]):
+            loss, ok, _ = scored
             spans = {number: (start, end) for start, end, number in answer_blocks(rec.text)}
             for k, (first, last, number) in enumerate(rec.answers):
-                reply, content, ended, boundary = answer_parts(rec, ok, guess, first, last, newline)
-                predicted = reply_of(tok.decode([int(t) for t in guess[first:last] if t != eos],
+                (reply, content, ended, boundary), tokens = _answer(rec, scored, first, last, newline, eos)
+                predicted = reply_of(tok.decode([int(t) for t in tokens if t != eos],
                                                 skip_special_tokens=True)).strip()
                 rows.append({"lang": rec.lang, "split": rec.split, "record": rec.index, "line": number,
                              "type": rec.type, "right": bool(ok[first:last].all()),
