@@ -770,13 +770,13 @@ def answer_table(found: list[dict]) -> list[str]:
                 if "reply_accuracy" not in stats:
                     continue
                 values = [stats.get(key) for key in
-                          ("reply_accuracy", "content_accuracy", "ending_accuracy", "accuracy")]
+                          ("accuracy", "reply_accuracy", "content_accuracy", "ending_accuracy")]
                 scores = " | ".join("—" if v is None else f"{100 * v:.1f}%" for v in values)
                 rows.append(f"| [{r['id']}](runs/{r['id']}/) | {layout} | {split} | {scores} |")
     if not rows:
         return []
     return ["", "### [Answers and endings](#answer-metrics)", "",
-            "| run | layout | split | reply | content | ending | strict |",
+            "| run | layout | split | strict | reply | content | ending |",
             "|---|---|---|---:|---:|---:|---:|", *rows]
 
 

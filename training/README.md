@@ -657,27 +657,31 @@ messages shape, without changing `datasets/`.
 
 ## Answer metrics
 
-The standard evaluator prints four scores for the same answers. For a
-visible answer in the corpus format, use **reply**. For comparison with
-older runs, use **strict**. Each score is a fraction in `run.json`,
+The standard evaluator prints four scores for the same answers. Report
+**strict** and **reply** together. Their gap counts visible answers that
+would end a different way than the record requires. Use **strict** for
+comparisons with older runs. Each score is a fraction in `run.json`,
 `metrics.jsonl` and the evaluation summary. The split mean averages
 languages with a defined score.
 
 | Log label | JSON key | What passes |
 |---|---|---|
-| reply | `reply_accuracy` | All answer tokens followed by the required stop. At the end of a corpus record a single newline also closes the visible answer. |
+| strict | `accuracy` | All answer tokens and the required stop, as in previous runs. |
+| reply | `reply_accuracy` | All answer tokens and a visible stop. In the corpus either a separate newline or the end of the record closes the answer. Chat requires the exact turn marker. |
 | content | `content_accuracy` | All answer tokens through punctuation or the closing fence. The model may still have continued writing. |
 | ending | `ending_accuracy` | The required separator token after the reference answer, with the correct prefix supplied. |
-| strict | `accuracy` | All answer tokens and the required stop, as in previous runs. |
 
 The expected stop is a newline between corpus turns, `<|endoftext|>` at
-the end of the record and `<|end|>` for a chat turn. The reply score
-requires the exact chat stop. It never gives credit for a word appended
+the end of the record and `<|end|>` for a chat turn. In the corpus,
+predicting EOS between turns or a newline at the end earns reply credit
+but loses strict credit. Neither score gives credit for a word appended
 to a correct answer. A tokenizer that fuses punctuation with a line
 break keeps the whole token in the content score. Only independently
 scored stops enter the ending denominator. All matches use token
-predictions given the reference prefix, including the existing checker
-for accepted conversation replies. A prefix match alone cannot establish
+predictions given the reference prefix. For greetings and conversations,
+the checker also scores each permitted wording with its own prefix and
+stop. The strongest match supplies the answer diagnostics and predicted
+text. Losses still use the original record. A prefix match alone cannot establish
 what a complete free-running reply would have said.
 
 For example, replaying the 0.38.0 final 2XL checkpoint on the 768

@@ -65,6 +65,78 @@ class AnswerMetrics(unittest.TestCase):
             self.assertEqual(summary["ending_right"], 2)
             self.assertEqual(summary["ending_only_errors"], 0)
 
+    def test_eos_between_turns_only_closes_the_visible_reply(self):
+        first, last, _ = self.rec.answers[0]
+        for wrong in (False, True):
+            change = {last - 1: self.eos}
+            if wrong:
+                change[first] = self.tok.token_to_id("z")
+            sets = {self.key: [self.rec]}
+            with patch.object(evaluate, "score", return_value=[self.scored(self.rec, change)]):
+                result, scored = evaluate.evaluate(Mock(), sets, self.eos, tok=self.tok)
+            rows = evaluate.answer_rows(self.tok, sets, scored, self.eos)
+            self.assertEqual(rows[0]["reply_right"], not wrong)
+            self.assertFalse(rows[0]["right"])
+            self.assertFalse(rows[0]["ending_right"])
+            self.assertEqual(result["probe/mean"]["accuracy"], .5)
+            self.assertEqual(result["probe/mean"]["reply_accuracy"], .5 if wrong else 1.)
+            self.assertEqual(result["probe/mean"]["ending_accuracy"], .5)
+            self.assertTrue(rows[1]["right"])
+
+    def test_accepted_alternative_uses_its_own_text_and_stop(self):
+        # "xyz." takes more tokens than the reference "b.". A change to the
+        # stop on the alternative must not overwrite the next question.
+        z = self.tok.token_to_id("z")
+        for kind, layout, middle, stop, strict, reply in [
+                ("hello", "corpus", False, self.eos, True, True),
+                ("hello", "corpus", False, self.nl, False, True),
+                ("hello", "corpus", False, z, False, False),
+                ("conversation", "corpus", True, self.eos, False, True),
+                ("conversation", "corpus", True, self.nl, True, True),
+                ("conversation", "chat", True, self.eos, False, False),
+                ("hello", "chat", False, self.tok.token_to_id(END), True, True)]:
+            with self.subTest(kind=kind, layout=layout, middle=middle, stop=stop):
+                rec = self.record("> a?\n< b." + ("\n> x?\n< y." if middle else ""))
+                rec.type = kind
+                sets, cats = evaluate.in_layout({self.key: [rec]}, self.tok, layout, 256)
+                rec, = sets[self.key]
+                gold = self.scored(rec, {rec.answers[0][0]: z})
+                gold[0][:] = .25
+
+                def score(model, records, eos):
+                    if records[0] is rec:
+                        return [gold]
+                    # The grammar also accepts a shorter prefix. Its next
+                    # token is ordinary text, so a better stop must win.
+                    short, alt = records
+                    self.assertIn("< x\n", short.text + "\n")
+                    self.assertIn("< xyz.", alt.text)
+                    return [self.scored(short, {short.answers[0][1] - 1: self.tok.token_to_id("y")}),
+                            self.scored(alt, {alt.answers[0][1] - 1: stop})]
+
+                with patch.object(evaluate, "reply_table", return_value={"a?": {"b.", "x", "xyz."}}), \
+                        patch.object(evaluate, "score", side_effect=score):
+                    result, scored = evaluate.evaluate(Mock(), sets, self.eos, cats, self.tok, layout)
+                rows = evaluate.answer_rows(self.tok, sets, scored, self.eos)
+                self.assertEqual(rows[0]["gold"], "b.")
+                self.assertEqual(rows[0]["line"], 2)
+                self.assertTrue(rows[0]["predicted"].replace(" ", "").startswith("xyz."))
+                self.assertEqual(rows[0]["right"], strict)
+                self.assertEqual(rows[0]["ending_right"], strict)
+                self.assertEqual(rows[0]["reply_right"], reply)
+                self.assertTrue(rows[0]["content_right"])
+                self.assertEqual(len(rows), 1 + middle)
+                if middle:
+                    self.assertTrue(rows[1]["right"])
+                    self.assertEqual((rows[1]["line"], rows[1]["gold"]), (4, "y."))
+                self.assertTrue((scored[self.key][0][0] == .25).all())
+                summary = result["probe/en"]
+                self.assertEqual(summary["right"], strict + middle)
+                self.assertEqual(summary["reply_right"], reply + middle)
+                self.assertEqual(summary["ending_only_errors"], int(not strict))
+                for k, v in evaluate.by_type(rows)[f"probe/{kind}"].items():
+                    self.assertEqual(v, summary[k])
+
     def test_chat_must_end_the_turn(self):
         sets, _ = evaluate.in_layout({self.key: [self.rec]}, self.tok, "chat", 256)
         rec, = sets[self.key]
@@ -110,7 +182,9 @@ class AnswerMetrics(unittest.TestCase):
                                             "results_chat": {"valid/mean": summary}}}
         self.assertEqual(answer_table([old]), [])
         rows = answer_table([old, fresh])
-        self.assertIn("corpus | probe | 75.0% | 100.0% | 50.0% | 25.0%", rows[-2])
+        self.assertIn("strict | reply | content | ending", rows[-4])
+        self.assertIn("corpus | probe | 25.0% | 75.0% | 100.0% | 50.0%", rows[-2])
+        self.assertTrue(evaluate.answer_rates(summary).startswith("strict 0.250  reply 0.750"))
         self.assertIn("chat | valid", rows[-1])
 
     def test_a_missing_tokenizer_never_assumes_any_wrong_stop_is_a_newline(self):

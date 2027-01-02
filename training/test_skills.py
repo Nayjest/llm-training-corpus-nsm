@@ -147,7 +147,25 @@ class Rows(unittest.TestCase):
         self.assertTrue(torch.equal(out[~at], self.corpus))
         skill = out[at]
         self.assertTrue((skill[:, 0] == self.s.eos).all())
-        self.assertGreater(float((skill >= 0).float().mean()), 0.75)   # packed: 0.96 at 512 tokens
+        # Replay the draw independently. Each row must contain the longest
+        # whole prefix that fits, in order, then only padding.
+        records = self.s.records(random.Random(f"skills:{self.s.seed}:0"), 10 * (CONTEXT - 1),
+                                 self.s.drawn["0"])
+        random.Random(f"{self.s.seed}:0").shuffle(records)
+        pending = iter(r for r in records if r.size < CONTEXT)
+        rec = next(pending)
+        for row in skill.tolist():
+            expected = [self.s.eos]
+            while rec is not None and len(expected) + rec.size <= CONTEXT:
+                expected.extend([*rec.ids, self.s.eos])
+                rec = next(pending, None)
+            self.assertGreater(len(expected), 1)
+            self.assertEqual(row, expected + [-1] * (CONTEXT - len(expected)))
+
+    def test_packing_density_over_a_larger_sample(self):
+        # A few long records can dominate ten short rows after a BPE change.
+        skill = self.s.rows(128, 0)
+        self.assertGreater(float((skill >= 0).float().mean()), 0.75)
 
     def test_each_epoch_reads_fresh_records_and_a_run_repeats(self):
         a, at_a = self.s.mixed(self.corpus, 0)
