@@ -29,6 +29,7 @@ Refine reused the last recurrent layer's GEGLU on selected tokens.
 
 **Matched inputs.** We sampled the one-epoch C recipe at `7ac78aad`
 on 0.38.0 with seed 0, the same tokenizer, optimizer and chat EMA.
+To fit the remaining shared balance we sampled about 38% of one epoch.
 The twelve runs used identical tensors. We took complete batches at
 evenly spaced midpoints in order, 2,500 of 6,623 text batches and
 125 of 331 chat batches, with 37,889,610 text and 423,482 chat targets
@@ -50,7 +51,8 @@ match rose from 0.63% to 3.45%, driven by S.
 After 24 warm-up steps we rotated the four variants over four blocks
 of 24 steps each. The table averages the three per-size changes in
 median throughput. It excludes compilation, chat, evaluation and
-generation. The short runs and timing job together cost about $0.184.
+generation. The three rentals, including the interrupted attempt and
+timing job, cost about $0.19 in total.
 
 [Study code, saved replies, input hashes, transfer scores and GPU timings](https://github.com/Nayjest/llm-training-corpus-nsm/tree/6494c14a1d9cd26646137254d12851119060eee5/experiments/depth038)
 
