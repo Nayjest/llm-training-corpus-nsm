@@ -275,6 +275,21 @@
     Clélia avait une poupée. Moussa avait une poupée.
     > Qui a le plus de poupées, Clélia ou Moussa ?
     < La même quantité.
+- type: composed
+  split: train
+  layer: 3
+  tags: [composed:holder, group:composed/put_and_take/key+pencil, scene:put_and_take, split:train]
+  text: |-
+    Émilie avait un crayon et une clé.
+    1. Émilie le laissa à la maison.
+    2. Émilie laissa la clé là.
+    3. Émilie sortit.
+    4. Guillaume prit la clé.
+    5. Christophe prit le crayon.
+    6. Guillaume dit à Christophe : « Donne-moi le crayon, s'il te plaît ».
+    7. Christophe dit à Guillaume : « Donne-moi la clé, s'il te plaît ».
+    > Qui a le crayon maintenant ?
+    < Christophe.
 - type: contrast
   split: train
   layer: 0
@@ -923,6 +938,19 @@
     < Contente.
     > Et pourquoi ?
     < Parce que mamie a donné la pomme à Gina.
+- type: guided
+  split: train
+  layer: 3
+  tags: [group:guided/put_and_take/bread+candy, guided:inverse, scene:put_and_take, split:train]
+  text: |-
+    Éric avait du pain et un bonbon.
+    1. Éric laissa le pain à la maison.
+    2. Éric laissa le bonbon là.
+    3. Éric partit.
+    4. Marie prit le bonbon.
+    5. Isabelle prit le pain.
+    > Qu’a Marie maintenant ?
+    < Le bonbon.
 - type: heard_lie
   split: train
   layer: 2
@@ -1198,6 +1226,14 @@
     < Émilienne.
     > Peut-on dire que Warren avait le livre au début ?
     < Oui.
+- type: lesson
+  split: train
+  layer: 3
+  tags: [domain:bus, group:lesson:bus:560-665-5, principle:schedule, split:train]
+  text: |-
+    Les départs de deux bus ont été décalés en gardant le même intervalle. Le premier part désormais à 09:25 au lieu de 09:20. Le second partait à 11:05.
+    > À quelle heure le second bus part-il maintenant ?
+    < 11:10.
 - type: let_cat_out
   split: train
   layer: 1
@@ -1810,6 +1846,15 @@
     < Parce que Corbet n'a pas donné le livre à Erwann.
     > Peut-on dire que Corbet avait le livre au début ?
     < Non.
+- type: roles
+  split: train
+  layer: 2
+  tags: [group:roles:shift-order:b92a71753ac1ab5bffb6694c, roles:shift-order, split:train]
+  text: |-
+    Équipe du soir : Vincent, Léa.
+    Équipe du matin : Vincent, Léa.
+    > Quelle place occupe Vincent sur la liste du matin ? Réponds par 1 ou 2.
+    < 1.
 - type: room
   split: train
   layer: 3
