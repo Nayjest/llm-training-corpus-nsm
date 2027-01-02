@@ -46,3 +46,28 @@ Scores were logged every 96 steps. Checkpoints were not selected on probe.
 | control | 512, 512, 512 | 192, 192, 192 | 3 |
 | predict | 9, 11, 3 | –, –, – | 0 |
 | unrelated | 0, 8, 0 | –, –, – | 0 |
+
+## State after each narrated step
+
+GPU runs. Each seed uses the original 512 probe groups. Steps to 90% use
+all four correct answers on validation. A dash means the target was missed.
+
+| Arm | Exact /2048 | Changed /512 | Stable /512 | All four /512 | Best valid /512 | Steps to 90% |
+|---|---|---|---|---|---|---|
+| base | 1012, 1034, 1036 | 0, 11, 0 | 250, 253, 262 | 0, 3, 0 | 0, 8, 0 | –, –, – |
+| ledger | 1012, 1033, 1036 | 0, 0, 0 | 250, 260, 262 | 0, 0, 0 | 0, 0, 0 | –, –, – |
+| shuffled | 1012, 1035, 1036 | 0, 0, 0 | 250, 262, 262 | 0, 0, 0 | 0, 0, 0 | –, –, – |
+
+## Free places after an edit
+
+Each seed has the same probe pairs. The first three scores use the pairs
+with a different final count. The fourth uses the old unchanged count controls.
+The validation threshold is 90% of the changing count pairs correct on both sides.
+
+Always answering zero scores 326/1050 individual answers and 0/525 complete changing pairs on the probe.
+
+| Arm | Each count /1050 | Both /525 | Original four /525 | Stable pairs /174 | Best valid /510 | Steps to 90% | Records | Targets |
+|---|---|---|---|---|---|---|---|---|
+| repeat | 326, 326, 326 | 0, 0, 0 | 0, 0, 0 | 73, 73, 73 | 0, 1, 0 | –, –, – | 8282, 8324, 8258 | 862600, 867835, 857556 |
+| added | 326, 326, 326 | 0, 0, 0 | 0, 0, 0 | 73, 73, 73 | 2, 0, 0 | –, –, – | 8282, 8324, 8258 | 859390, 864537, 854396 |
+| shuffled | 326, 326, 326 | 0, 0, 0 | 0, 0, 0 | 73, 73, 73 | 0, 0, 0 | –, –, – | 8282, 8324, 8258 | 859390, 864537, 854396 |

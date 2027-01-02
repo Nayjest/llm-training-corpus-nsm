@@ -18,6 +18,62 @@ def steps(rows):
     return next((str(r["step"]) for r in rows if r["both"] >= 0.9 * r["groups"]), "–")
 
 
+def followups():
+    """Summarize the two independent screens on their own held groups."""
+    lines = ["", "## State after each narrated step", "",
+             "GPU runs. Each seed uses the original 512 probe groups. Steps to 90% use",
+             "all four correct answers on validation. A dash means the target was missed.", "",
+             "| Arm | Exact /2048 | Changed /512 | Stable /512 | All four /512 | Best valid /512 | Steps to 90% |",
+             "|---|---|---|---|---|---|---|"]
+
+    def show(items):
+        return ", ".join(map(str, items))
+
+    for arm in ("base", "ledger", "shuffled"):
+        trials = [read("ledger", i)[arm] for i in SEEDS]
+        columns = [show(t["probe"][m] for t in trials) for m in ("exact", "changed", "stable", "both")]
+        columns.append(show(max(v["both"] for v in t["valid"]) for t in trials))
+        columns.append(show(next((v["step"] for v in t["valid"] if v["both"] >= 0.9*512), "–")
+                            for t in trials))
+        lines.append("| " + " | ".join([arm, *columns]) + " |")
+
+    runs = [read("counts", i) for i in SEEDS]
+    assert len({r["inputs"]["train"] for r in runs}) == len(runs)
+    for s in ("valid", "probe"):
+        assert len({r["inputs"][s] for r in runs}) == 1
+    for run in runs:
+        assert len({t["train_rows"] for t in run["results"].values()}) == 1
+        assert run["results"]["added"]["targets"] == run["results"]["shuffled"]["targets"]
+    first = runs[0]["results"]["added"]
+    n, stable = [first["probe"][part]["n"] for part in ("changed", "stable")]
+    valid = first["valid"][0]["changed"]["n"]
+    zero = runs[0]["zero"]
+    assert all(r["zero"] == zero and r["zero"]["n"] == n for r in runs)
+    lines += ["", "## Free places after an edit", "",
+              "Each seed has the same probe pairs. The first three scores use the pairs",
+              "with a different final count. The fourth uses the old unchanged count controls.",
+              "The validation threshold is 90% of the changing count pairs correct on both sides.", "",
+              f"Always answering zero scores {zero['count']}/{2*n} individual answers and "
+              f"{zero['pair']}/{n} complete changing pairs on the probe.", "",
+              f"| Arm | Each count /{2*n} | Both /{n} | Original four /{n} | Stable pairs /{stable} | "
+              f"Best valid /{valid} | Steps to 90% | Records | Targets |",
+              "|---|---|---|---|---|---|---|---|---|"]
+    for arm in ("repeat", "added", "shuffled"):
+        trials = [run["results"][arm] for run in runs]
+        for t in trials:
+            assert [v["step"] for v in t["valid"]] == [192, 384, 576, 768]
+            assert t["probe"]["changed"]["n"] == n and t["probe"]["stable"]["n"] == stable
+            assert all(v["changed"]["n"] == valid for v in t["valid"])
+        columns = [show(t["probe"]["changed"][k] for t in trials) for k in ("count", "pair", "four")]
+        columns.append(show(t["probe"]["stable"]["pair"] for t in trials))
+        columns.append(show(max(v["changed"]["pair"] for v in t["valid"]) for t in trials))
+        columns.append(show(next((v["step"] for v in t["valid"] if v["changed"]["pair"] >= 0.9*valid), "–")
+                            for t in trials))
+        columns += [show(t[k] for t in trials) for k in ("train_rows", "targets")]
+        lines.append("| " + " | ".join([arm, *columns]) + " |")
+    return lines
+
+
 def report():
     runs = [read("seed", seed) for seed in SEEDS]
     assert len({r["inputs"]["train"] for r in runs}) == len(runs)
@@ -62,7 +118,7 @@ def report():
     for arm in ("predict", "unrelated"):
         statuses = " | ".join(str(read(arm, s)["probe"]["status_right"]) for s in SEEDS)
         lines.append(f"| {arm} | {statuses} |")
-    return "\n".join(lines + valid) + "\n"
+    return "\n".join(lines + valid + followups()) + "\n"
 
 
 if __name__ == "__main__":

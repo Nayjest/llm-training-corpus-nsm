@@ -18,8 +18,8 @@ answering, the model solved all four answers together on only 3, 0 and
 2 groups. Supplying the true intermediate training target gave 53.66%
 individual accuracy versus 50.20% with scrambled status supervision.
 Both methods solved five complete groups in total across the three
-evaluations of the same probe. A useful next test would supervise the sequence of changes,
-then hide that trace at evaluation. [Full results](RESULTS.md)
+evaluations of the same probe. Supervising intermediate counts during
+training also left the paired task unsolved. [Full results](RESULTS.md)
 
 ## Design
 
@@ -37,7 +37,7 @@ then hide that trace at evaluation. [Full results](RESULTS.md)
   of width 64, two heads and RoPE. The whitespace vocabulary is learned
   on train only. The target is a whole answer word with punctuation followed
   by EOS. Training uses 384 AdamW updates of four groups (16 records) at
-  0.003. Every run uses the CPU and deterministic PyTorch operations. A
+  0.003. The initial runs use the CPU and deterministic PyTorch operations. A
   second baseline run at seed 0 reproduced all saved checkpoints' scores.
   Local compute incurred no cloud charge.
 - All arms use full language modeling, ignoring padding. The ordinary loss
@@ -87,6 +87,66 @@ token and the answer. Its intermediate token costs one more position and
 an extra evaluation pass. Its answer score measures the visible answer
 after that step. We also count agreement with the reference status.
 
+## Two follow-ups on the same rules
+
+### Does predicting state along the way help?
+
+[Ledger](ledger.py) takes the same 1,536 training groups and checks their
+input digests against the first experiment. At the final word of each
+narrated event line it trains a second linear head to predict two numbers,
+the free places and the number of waiting groups. A line with two requests
+has one label after both. Each number contributes one cross entropy term.
+The shuffled arm permutes pairs of numbers across training positions.
+The base arm uses the original eightfold answer weight without the extra
+head loss. All three use a fresh model per seed and arm. Evaluation uses
+only the ordinary decoder on the original text. The labels never enter
+the prompt. The extra supervision failed to improve complete groups.
+
+### Are count questions missing?
+
+In 0.39.0 the generator includes a number only as the unchanged control.
+[Counts](counts.py) tests the two additional questions in
+[#629](https://github.com/Nayjest/llm-training-corpus-nsm/pull/629)
+when a change of policy, order, party size or decision changes the number
+of unfilled places. The extra question is identical on the two sides.
+
+Each seed draws 1,536 training groups, including the original numeric
+controls, from a separate series of generator seeds. The three arms use
+the same two groups per update for 768 steps with the same decoder, loss
+and optimizer as the weighted baseline. This yields six records for each
+changing count and four for other groups. Compare arms within this screen.
+
+- **Repeat** fills the two additional slots with one of the original
+  questions on both sides, alternating by group index.
+- **Added** uses the actual counts in those slots.
+- **Shuffled** uses the identical prompts and the same multiset of
+  additional labels, permuted across training examples.
+
+The first 768 unique story pairs in each held split supply the evaluation.
+The main measure requires both changed counts including the end markers.
+The original four answers are also scored on those same pairs.
+Stable counts are evaluated only on groups that already asked for them.
+Their count appears only once per side in that metric. Pairs with equal
+counts and no original count question do not enter either count score.
+[Results and denominators](RESULTS.md#free-places-after-an-edit) include
+the actual token budgets. The repeat arm uses slightly longer prompts.
+
+On all three seeds both the repeat and added arms solved **0 of 525**
+changing count pairs. Each got 326 of 1,050 individual counts, matching
+the score of always writing zero. The aggregate scores alone do not tell
+us which number the model wrote in each story. The additional records
+expose a gap in coverage. They have not shown a benefit to this decoder.
+The next question is whether it can distinguish a cancellation of a
+confirmed booking from a withdrawal by a waiting group in a single step.
+
+These are small, deterministic screens of the English generator. The
+first seed repeated the ledger and added arms with matching scores.
+The ledger runs and count seeds 0 and 1 used a local RTX A2000. The GPU
+was busy for count seed 2, so all three arms of that seed used a single
+CPU thread. Compare arms within each seed. Do not attribute differences
+between devices to the data. No cloud instances were rented. Multilingual
+training and the release decoders remain untested.
+
 ## Reproduce
 
 From the repository root, for each seed N in 0, 1 and 2, run the following
@@ -98,8 +158,22 @@ Run the final two commands after collecting all seeds.
 ```text
 python -m experiments.paired_answers.run --seed N --output RUN/seedN.json
 python -m experiments.paired_answers.calibrate --seed N --mode MODE --output RUN/MODEN.json
+```
+
+For the follow-ups set `CUBLAS_WORKSPACE_CONFIG` to `:4096:8` before
+starting Python on CUDA. Use the same source revision for the draws,
+since edits to the wording change both hashes and input tokens.
+
+```text
+python -m experiments.paired_answers.ledger 0 1 2
+python -m experiments.paired_answers.counts 0 1
+python -m experiments.paired_answers.counts 2
 python -m experiments.paired_answers.analyze --check
 python -m unittest experiments.paired_answers.test_pairs
 ```
+
+For the seed 2 count run, hide the GPU by setting `CUDA_VISIBLE_DEVICES`
+to `-1` before starting that command. The experiment records the device
+in the JSON. Clear the variable again before subsequent CUDA runs.
 
 [Measured counts and validation checkpoints](RESULTS.md)

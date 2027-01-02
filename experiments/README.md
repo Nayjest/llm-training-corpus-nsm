@@ -1012,8 +1012,15 @@ are optimiser steps at batch 256.
   group solved the readout in all three trials. Supplying only the
   requested predicate left every changed pair unsolved. Predicting an
   intermediate status helped on some seeds but left most pairs unsolved.
-  The oracle status comes from an independent reader. The full training
-  recipe stays unchanged pending evidence on larger models.
+  The oracle status comes from an independent reader. Supervising free
+  places and queue length at the end of event lines also failed to
+  improve the paired task. The [count study](paired_answers/RESULTS.md#free-places-after-an-edit)
+  tests a separate omission in the training data. All 0.39.0 count
+  questions ask for the same number on both sides of an edit.
+  [The generator change](https://github.com/Nayjest/llm-training-corpus-nsm/pull/629)
+  covers the missing cases. Both the added and repeat arms solved zero
+  changing count pairs at the last step on each seed. The full training
+  recipe stays unchanged.
 
 ## Rules for every experiment
 
@@ -1108,8 +1115,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    separate counts for all replies and the indexed reply. Learning
    and retention against matched replay remain open. The
    [waiting-list screen](paired_answers/RESULTS.md) separates reading a
-   supplied state from inferring it. Next, test supervision after each
-   event with intermediate states hidden at evaluation.
+   supplied state from inferring it. Training-only event supervision
+   did not help. Next, locate the first failing update on short stories
+   where exactly one group either gives up its confirmed places or leaves
+   the waiting list. Check the original long pairs for transfer.
 5. **Thinking across shapes.** E4 (#345) found the conditions: no
    position embedding, digit places, many shapes. Open: more lines than
    trained, both numbers longer, other families. Multi-step skills in

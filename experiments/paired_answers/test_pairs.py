@@ -3,10 +3,48 @@ import unittest
 
 import torch
 
-from experiments.paired_answers import calibrate, examples, run
+from experiments.paired_answers import calibrate, counts, examples, ledger, run
+from nsm import booking, booking_text
 
 
 class Pairs(unittest.TestCase):
+    def test_ledger_at_the_end_of_each_line(self):
+        sizes = set()
+        for pair in booking.pairs(0, 12):
+            for plan, (body, _) in zip(pair[2], booking_text.render("en", pair, 0), strict=True):
+                path = booking.play(plan)
+                lines = body.splitlines()
+                event = 0
+                steps = ledger.ledger(body)
+                self.assertEqual(len(steps), len(lines) - 2)
+                for i, (pos, free, waiting) in enumerate(steps, 2):
+                    kind, _ = booking_text._read("en", ["dual", "extra", "begin", "apply",
+                                                         "withdraw", "reduce", "release"], lines[i])
+                    width = 2 if kind in ("dual", "extra") else 1
+                    sizes.add(width)
+                    event += width
+                    self.assertEqual(pos, len(" ".join(lines[:i+1]).split()))
+                    self.assertEqual((free, waiting), (path[event].free, len(path[event].wait)))
+                self.assertEqual(event, len(plan.events))
+        self.assertEqual(sizes, {1, 2})
+
+    def test_count_controls(self):
+        def pair(a, b):
+            return [[run.BOS, i, y, run.EOS] for i, y in enumerate((a, b), 9)]
+
+        same = [pair(3, 4), pair(4, 4), pair(7, 7)]
+        changed = [pair(3, 4), pair(4, 4), pair(6, 8)]
+        groups = [same, changed, changed]
+        extra, repeat, shuffled = [counts.mix(groups, 0, mode) for mode in ("added", "repeat", "shuffled")]
+        for arm in (extra, repeat, shuffled):
+            self.assertEqual(list(map(len, arm)), [4, 6, 6])
+            self.assertTrue(all(g[:4] == changed[0] + changed[1] for g in arm))
+        self.assertEqual(extra[1][4:], changed[2])
+        self.assertNotEqual(extra, shuffled)
+        self.assertNotEqual(extra, repeat)
+        self.assertEqual([[s[:-2] for s in g] for g in extra], [[s[:-2] for s in g] for g in shuffled])
+        self.assertCountEqual([s[-2] for g in extra for s in g], [s[-2] for g in shuffled for s in g])
+
     def test_examples(self):
         data = examples.examples(steps=2, batch=4, seed=3, held=8)
         seen = set()
