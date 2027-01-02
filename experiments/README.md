@@ -1028,6 +1028,14 @@ are optimiser steps at batch 256.
   GEGLU pass. The result covers one seed. Rule transfer stayed near
   chance.
 
+- **F72. Retain one late Binding read in vg9.**
+  In a [matched 0.39.0 screen](confirm_sat/README.md#testing-the-final-read-and-decode-speed-on-0390),
+  removing Binding lost 35 correct replies on average.
+  A second lookup lost 32.33. Dense single-token decoding
+  increased batch throughput about 4% but changed 45 answers or stops.
+  In a separate comparison test vg9 kept the same choice on 4,599
+  of 4,608 pairs where a change of mass reversed the correct answer.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -1188,8 +1196,11 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    adds a final attention head across depths (F69). The vg8.1 update
    skips one-off compilations in partial mixed batches (F70).
    [vg9](confirm_sat/README.md#refine-and-binding-on-0390) shares
-   one scorer across both recurrent layers (F71). Check the gain after
-   full training with long book rows and time the extra pass on one GPU.
+   one scorer across both recurrent layers (F71). A [follow-up
+   study](confirm_sat/README.md#testing-the-final-read-and-decode-speed-on-0390)
+   kept the single lookup (F72). Check the gain after full training
+   with long book rows. Test number comparisons in pairs that require
+   opposite answers.
    Hold the decoder revision fixed for dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
