@@ -45,6 +45,7 @@ class ValueGatedConfig(PreTrainedConfig):
     canon: bool = False
     binding_rank: int = 0
     refine: bool = False  # vg7 reuses the last recurrent layer's FFN on selected tokens.
+    refine_both: bool = False  # vg9 shares one scorer across the recurrent layers.
     tie_word_embeddings: bool = True
     use_cache: bool = True
     bos_token_id: int = 0
@@ -63,6 +64,12 @@ class ValueGatedConfig(PreTrainedConfig):
         if self.dual_delta and n >= 3:
             return (n // 3, 2 * n // 3)
         return (n // 2,)
+
+    @property
+    def refine_slots(self):
+        if not self.refine:
+            return ()
+        return self.delta_slots if self.refine_both else self.delta_slots[-1:]
 
     @property
     def layer_types(self):
@@ -405,7 +412,7 @@ class ValueGatedDecoder(nn.Module):
         for depth, layer in enumerate(self.layers):
             layer_mask = delta_mask if layer.edit is not None else mask
             x, first_v = layer(x, phases, layer_mask, past_key_values, depth, first_v, delta_mask)
-            if self.refine is not None and depth == cfg.delta_slots[-1]:
+            if self.refine is not None and depth in cfg.refine_slots:
                 x = self.refine(x, layer.block)
             if self.binding is not None:
                 if depth == cfg.delta_slots[0]:

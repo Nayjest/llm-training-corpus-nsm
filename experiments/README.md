@@ -1020,7 +1020,15 @@ are optimiser steps at batch 256.
   Reusing fixed-shape caches on the same host cut startup by 72–74%
   on the separate one-epoch mixture.
 
-- **F71. Checking a stated status is easier than reconstructing it.**
+- **F71. Reuse the same Refine scorer at both recurrent layers.**
+  [vg9](confirm_sat/README.md#refine-and-binding-on-0390) gained
+  10, 39 and 5 correct replies on S, M and L over vg8.1. On the
+  0.39.0 short schedule, the mean rose by 18 of 2,818. Sharing the
+  scorer keeps the same parameter count and adds a second conditional
+  GEGLU pass. The result covers one seed. Rule transfer stayed near
+  chance.
+
+- **F72. Checking a stated status is easier than reconstructing it.**
   On [English waiting lists](paired_answers/README.md), neither paired
   ranking, an invariance term nor extra answer weight produced a stable
   gain across seeds. Giving the decoder the final status of the queried
@@ -1215,9 +1223,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    [vg8](confirm_sat/README.md#binding-and-the-second-geglu-pass-on-0390)
    adds a final attention head across depths (F69). The vg8.1 update
    skips one-off compilations in partial mixed batches (F70).
-   Check whether the gain from Binding holds
-   through full training with long book rows. Hold the decoder revision fixed for
-   dataset comparisons. Track counting, uncertainty and
+   [vg9](confirm_sat/README.md#refine-and-binding-on-0390) shares
+   one scorer across both recurrent layers (F71). Check the gain after
+   full training with long book rows and time the extra pass on one GPU.
+   Hold the decoder revision fixed for dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.
    On books, check both option orders to expose fixed-letter answers.

@@ -35,6 +35,39 @@ def update(net, opt):
 
 
 class ValueGatedTests(unittest.TestCase):
+    def test_both_recurrent_blocks_use_one_refine_router(self):
+        for version in (9, "8.1"):
+            cfg = recipe("s")
+            cfg["model"]["arch_version"] = version
+            net = build(cfg, 97, 0, 0)
+            decoder = net.model
+            calls = []
+            hook = decoder.refine.register_forward_pre_hook(lambda module, args: calls.append(args[1]))
+            try:
+                net(IDS, use_cache=False)
+            finally:
+                hook.remove()
+            slots = net.config.delta_slots
+            self.assertEqual(len(slots), 2)
+            expected = slots if version == 9 else slots[-1:]
+            self.assertEqual(net.config.refine_slots, expected)
+            self.assertEqual(calls, [decoder.layers[i].block for i in expected])
+
+    @torch.no_grad()
+    def test_vg81_export_without_new_flag(self):
+        cfg = recipe()
+        cfg["model"]["arch_version"] = "8.1"
+        old = build(cfg, 97, 0, 11).eval()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            export(old, path)
+            meta = common.read_json(path / "config.json")
+            meta.pop("refine_both", None)
+            (path / "config.json").write_text(json.dumps(meta), encoding="utf-8")
+            restored = load_model(path, local_files_only=True).eval()
+            self.assertFalse(restored.config.refine_both)
+            torch.testing.assert_close(restored(IDS).logits, old(IDS).logits, rtol=0, atol=0)
+
     def test_refine_sparse_inference_matches_training_and_threshold(self):
         net = build(recipe(), 97, 0, 0)
         refine = net.model.refine

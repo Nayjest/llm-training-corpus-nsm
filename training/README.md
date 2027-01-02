@@ -77,7 +77,7 @@ read from `training/.env` (`HF_TOKEN=…`), which git ignores.
 
 ## Value + Gated Attention
 
-New runs from 4XS through 2XL use **[Value + Gated Attention v8.1](#vg81)**, locally and
+New runs from 4XS through 2XL use **[Value + Gated Attention v9](#vg9)**, locally and
 in the cloud. The config name identifies the recipe. Check `config.model.arch`,
 `config.model.arch_version` and `config.model.backend` in `run.json` for the
 decoder, version and layout.
@@ -85,7 +85,7 @@ decoder, version and layout.
 ```sh
 python -m training.train training/configs/s-c-e10.toml
 python -m training.train training/configs/s-c-e10.toml --resume
-python -m training.train training/configs/s-c-e10.toml --legacy-vg8 --resume
+python -m training.train training/configs/s-c-e10.toml --legacy-vg8.1 --resume
 python -m training.train training/configs/s-c-e10.toml --legacy-qwen3
 ```
 
@@ -181,7 +181,7 @@ new one splits none:
   `whole = true` gives an older decoder the whole words.
 - **Old runs keep theirs.** A run reads the tokenizer its `run.json` names, in
   `training.bench`, `training.chat_phase` and `training.extend`. `--legacy-vg3 --resume`
-  goes on with an unfinished vg3 run. Plain `--resume` starts a vg8.1 run beside it, under
+  goes on with an unfinished vg3 run. Plain `--resume` starts a vg9 run beside it, under
   its own id. A tokenizer pinned by `[books] tokenizer_version` stays the one it names,
   whole only with `whole = true`.
 - **A changed list** makes another tokenizer under the same name: give it a name of its
@@ -395,6 +395,23 @@ usual decoder. Masks, target weighting and optimizer steps stay the same.
 In the [0.39.0 schedule](../experiments/confirm_sat/README.md#compiling-mixed-length-vg8-batches-on-0390)
 this removes three shapes seen once each in 39,942 text steps.
 
+### vg9
+
+**vg9 shares one Refine scorer across both recurrent layers.**
+Each layer can now apply its own GEGLU a second time to a token.
+The first decision updates the state used for the Binding key. The
+second updates the state used for the value. Binding still queries
+them after the final block. The [vg7](#vg7) gate, threshold and
+straight-through gradient stay the same at each depth. A decoder with
+only one recurrent layer runs Refine once.
+
+The extra pass uses existing weights and adds compute. Parameter
+counts, cache layout, tokenizer and [mixed-batch policy](#vg81)
+stay unchanged. The export records `refine_both`. Older exports
+default to `false`. A vg9 run records the zero-based indices in
+`decoder_shape.refine_layers`. The [short comparison on 0.39.0](../experiments/confirm_sat/README.md#refine-and-binding-on-0390)
+selected the same decoder for all sizes.
+
 ### Feed-forward activation
 
 Since `vg2`, the feed-forward block computes `down(gelu(gate) * up)`
@@ -416,7 +433,7 @@ of epoch six. The original final decay and the 0.0001 chat rate stay in place.
 Epoch boundaries follow the actual packed batch counts.
 
 The [paired study](../experiments/confirm_sat/README.md#early-learning-rate-on-0280)
-used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1`, `vg3`, `vg3.1`, `vg4`, `vg4.1`, `vg5`, `vg5.1`, `vg6`, `vg6.1`, `vg7`, `vg8` and `vg8.1`.
+used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1`, `vg3`, `vg3.1`, `vg4`, `vg4.1`, `vg5`, `vg5.1`, `vg6`, `vg6.1`, `vg7`, `vg8`, `vg8.1` and `vg9`.
 Existing runs without the boost keep their schedule on resume, as do
 legacy Qwen3, shorter or longer schedules and step-limited runs.
 
@@ -442,7 +459,7 @@ With its cold start included, a 600-step run took 29.3% longer.
 
 ### Fused GEGLU in vg2.1
 
-`vg2.1` introduced the fused kernel retained in `vg3`, `vg3.1`, `vg4`, `vg4.1`, `vg5`, `vg5.1`, `vg6`, `vg6.1`, `vg7`, `vg8` and `vg8.1`. On the Linux CUDA path
+`vg2.1` introduced the fused kernel retained in `vg3`, `vg3.1`, `vg4`, `vg4.1`, `vg5`, `vg5.1`, `vg6`, `vg6.1`, `vg7`, `vg8`, `vg8.1` and `vg9`. On the Linux CUDA path
 described above, new runs that compile the decoder use a Triton kernel for
 the packed GELU and product in both text and chat training. The kernel
 recomputes the normal CDF in backward. BF16 rounding changes gradients.
@@ -465,6 +482,9 @@ compare `--legacy-vg2.1` with `--legacy-vg2` on the same data and tokenizer.
 
 ### Compatibility
 
+- `--legacy-vg8.1` keeps one hard Refine after the last recurrent layer,
+  Binding at the output and the `-vg8.1` name. Pass it with `--resume`
+  and the original config for unfinished vg8.1 runs.
 - `--legacy-vg8` keeps the original mixed-batch compilation policy
   and `-vg8` name. Use it with `--resume` for unfinished vg8 runs.
 - `--legacy-vg7` keeps the vg7 decoder without Binding and its
@@ -560,7 +580,7 @@ that another session trains that day, in its own worktree, is seen by `up`.
 
 Until 2026-12-31 every config's name began with `qwen3-`, so the runs of
 before have ids such as the ones above; the same recipe now runs as
-`<date>_l-c-e10-families-mixed-full1-q0.5-long2048-inplace0.5-vg8.1_d<version>_s0`. A run id is never
+`<date>_l-c-e10-families-mixed-full1-q0.5-long2048-inplace0.5-vg9_d<version>_s0`. A run id is never
 renamed. An old config name or path still works everywhere a config is
 named, and `--resume` goes on with a run begun under the old name, which
 keeps it ([configs/README.md](configs/README.md#old-names)).
@@ -594,6 +614,7 @@ packed or native) is apart from it, because both hold the same weights.
 | `value_gated` v7 | `vg` | `-vg7` | [Conditional FFN reuse](#vg7) |
 | `value_gated` v8 | `vg` | `-vg8` | [Binding after Refine](#vg8) |
 | `value_gated` v8.1 | `vg` | `-vg8.1` | [Partial mixed batches](#vg81) |
+| `value_gated` v9 | `vg` | `-vg9` | [Refine at both recurrent layers](#vg9) |
 
 - A new run's name ends with the mark and the version, before any tag.
   run.json keeps the version as `config.model.arch_version`, and
@@ -602,8 +623,8 @@ packed or native) is apart from it, because both hold the same weights.
 - Runs from before decoder versions keep their ids. A run.json without a
   version has version 1 of its decoder, the one of that name. `--resume`
   finds an unfinished run under its old name too, and keeps that name.
-- A run resumes only on the version it began with. The default `-vg8.1`
-  and compatibility `-vg8`, `-vg7`, `-vg6.1`, `-vg6`, `-vg5.1`, `-vg5`, `-vg4.1`, `-vg4`, `-vg3.1`, `-vg3`, `-vg2.1` and `-vg2` ids stay separate even on the same day.
+- A run resumes only on the version it began with. The default `-vg9`
+  and compatibility `-vg8.1`, `-vg8`, `-vg7`, `-vg6.1`, `-vg6`, `-vg5.1`, `-vg5`, `-vg4.1`, `-vg4`, `-vg3.1`, `-vg3`, `-vg2.1` and `-vg2` ids stay separate even on the same day.
   `training.chat_phase` keeps the source GEGLU version. A vg1 checkpoint
   still requires the original training code to resume.
 - `python -m unittest training.test_run_ids` keeps the versions honest.
@@ -1854,7 +1875,7 @@ take it out again, so their recipes stay the ones they archived.
   half the book rows and 5–6% of the tokens. By the time model of
   `training.plan` that is under 1% more time at 2XL, where reading
   everything in rows of 2,048 would cost about 14%; a batch with a long
-  row also takes two passes, a few percent more. With [vg6.1](#vg61), [vg7](#vg7), [vg8](#vg8) and [vg8.1](#vg81) the
+  row also takes two passes, a few percent more. With [vg6.1](#vg61), [vg7](#vg7), [vg8](#vg8), [vg8.1](#vg81) and [vg9](#vg9) the
   rows of 512 keep the fused DeltaNet-2 kernel, which takes only rows of
   512; the long rows use the PyTorch recurrence and so lose its 4–11% on
   their 5–6% of the tokens. Not yet measured on a GPU: the first release
