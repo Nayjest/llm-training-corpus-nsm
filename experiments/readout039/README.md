@@ -15,6 +15,44 @@ parameter budget at the same size. No new learned weights are available.
 Run `python -m experiments.readout039.analyze --partial` to regrade the
 available cells. Omit `--partial` to verify all twelve before selection.
 
+## Decision
+
+**Choose Refine at both recurrent layers.** It gained 10 correct replies
+on S, 39 on M and 5 on L over vg8.1. The mean gain is 18 out of 2,818
+(+0.64 percentage points) at unchanged parameter counts. A smooth gate
+improved the mean by 3 but lost 22 at M. Moving Binding earlier lost
+on all three sizes. See the [complete comparison](comparison.json) and
+[conditional pass counts](#how-much-work-does-the-extra-gate-do).
+
+Across 8,454 paired answers, vg9 gained 975 and lost 921. Net changes
+include +32 in Polish, +12 in Ukrainian and −2 in English. By skill,
+`belief` gained 7 and `logic` gained 5, while `count` lost 1 and
+`plan` lost 13. On the separate rule and event transfer test, source
+ranking stayed near chance (49.73% to 49.84%) and exact answers fell
+from 0.20% to 0.02%. The chat gain does not establish better general
+reasoning.
+
+Vast.ai cost about $0.75 including two interrupted starts on S.
+One machine stopped during the first compilation stages. A second
+was too slow to finish within its time limit. Both unfinished jobs
+restarted on replacement hosts. Each cell has one completed run.
+
+## Observed timings
+
+| Size | vg8.1 text ms/step | vg9 text ms/step | vg8.1 generation ms | vg9 generation ms |
+| --- | ---: | ---: | ---: | ---: |
+| S | 69.9 | 72.3 | 579 | 405 |
+| M | 117.9 | 88.0 | 792 | 586 |
+| L | 164.0 | 159.9 | 465 | 470 |
+
+Text times are medians over nine 250-step intervals after step 250.
+Generation times are medians of three warm cached runs with 32 prompts
+of 96 tokens and 48 new tokens each. Hosts differed across cells.
+These timings cannot isolate the speed cost of the new pass.
+Training evaluates it densely. On a separate frozen chat sample the
+new gate selected 60.8%, 40.2% and 33.8% of input positions at the
+first recurrent layer on S, M and L respectively.
+
 ## Selection rule
 
 Pick the highest unweighted mean number of correct whole replies over S,
