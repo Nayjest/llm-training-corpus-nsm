@@ -77,7 +77,7 @@ read from `training/.env` (`HF_TOKEN=…`), which git ignores.
 
 ## Value + Gated Attention
 
-New runs from 4XS through 2XL use **[Value + Gated Attention v7](#vg7)**, locally and
+New runs from 4XS through 2XL use **[Value + Gated Attention v8.1](#vg81)**, locally and
 in the cloud. The config name identifies the recipe. Check `config.model.arch`,
 `config.model.arch_version` and `config.model.backend` in `run.json` for the
 decoder, version and layout.
@@ -85,7 +85,7 @@ decoder, version and layout.
 ```sh
 python -m training.train training/configs/s-c-e10.toml
 python -m training.train training/configs/s-c-e10.toml --resume
-python -m training.train training/configs/s-c-e10.toml --legacy-vg6.1
+python -m training.train training/configs/s-c-e10.toml --legacy-vg8 --resume
 python -m training.train training/configs/s-c-e10.toml --legacy-qwen3
 ```
 
@@ -181,7 +181,7 @@ new one splits none:
   `whole = true` gives an older decoder the whole words.
 - **Old runs keep theirs.** A run reads the tokenizer its `run.json` names, in
   `training.bench`, `training.chat_phase` and `training.extend`. `--legacy-vg3 --resume`
-  goes on with an unfinished vg3 run. Plain `--resume` starts a vg7 run beside it, under
+  goes on with an unfinished vg3 run. Plain `--resume` starts a vg8.1 run beside it, under
   its own id. A tokenizer pinned by `[books] tokenizer_version` stays the one it names,
   whole only with `whole = true`.
 - **A changed list** makes another tokenizer under the same name: give it a name of its
@@ -358,6 +358,43 @@ vg7 averaged 24.7 more correct chat replies out of 2,818 than vg6.1.
 Mean text training throughput fell 4.36%. The comparison used 512-token
 rows and one seed. Full training with long book rows remains unmeasured.
 
+### vg8
+
+**vg8 adds one causal attention head to [vg7](#vg7).** After the first
+recurrent block, project each token to a 48-channel key. After Refine
+in the last recurrent block, take the value. The final state of the
+decoder queries these pairs and adds the projected result before
+the output normalization. All three inputs use RMS normalization.
+Keys and queries also use RMS normalization after projection.
+The head has no positional rotation. Its output projection starts
+at zero. With one recurrent block, keys and values both use its output.
+
+The four projections cost 192 weights per hidden channel. Removing
+eight groups of eight intermediate channels from the widest GEGLUs
+covers the entire cost. Every release size keeps its vg7 parameter
+count. The [screen on 0.39.0](../experiments/confirm_sat/README.md#binding-and-the-second-geglu-pass-on-0390)
+used a single seed and a partial epoch.
+
+`decoder_shape.layers` counts decoder blocks. The export's
+`num_hidden_layers` also counts the final attention head's cache slot
+so Transformers can allocate all layers. `binding_rank` is 48 on
+standard models. Older exports default to zero and keep their original
+cache layout. The extra key and value cost 96 numbers per cached token.
+
+### vg8.1
+
+**Skip one-off compilations in the last mixed batch of an epoch.**
+The network, parameter count, checkpoint format and inference code are
+the same as [vg8](#vg8). The version records a change in training
+execution because BF16 rounding can change.
+
+When the last batch is short and contains long book passages, run its
+incomplete short slice eagerly, just as for an ordinary partial batch.
+Full batches, complete micro-batches and the long pass still use the
+usual decoder. Masks, target weighting and optimizer steps stay the same.
+In the [0.39.0 schedule](../experiments/confirm_sat/README.md#compiling-mixed-length-vg8-batches-on-0390)
+this removes three shapes seen once each in 39,942 text steps.
+
 ### Feed-forward activation
 
 Since `vg2`, the feed-forward block computes `down(gelu(gate) * up)`
@@ -379,7 +416,7 @@ of epoch six. The original final decay and the 0.0001 chat rate stay in place.
 Epoch boundaries follow the actual packed batch counts.
 
 The [paired study](../experiments/confirm_sat/README.md#early-learning-rate-on-0280)
-used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1`, `vg3`, `vg3.1`, `vg4`, `vg4.1`, `vg5`, `vg5.1`, `vg6`, `vg6.1` and `vg7`.
+used one seed per size with `vg1`. The same schedule applies to `vg2`, `vg2.1`, `vg3`, `vg3.1`, `vg4`, `vg4.1`, `vg5`, `vg5.1`, `vg6`, `vg6.1`, `vg7`, `vg8` and `vg8.1`.
 Existing runs without the boost keep their schedule on resume, as do
 legacy Qwen3, shorter or longer schedules and step-limited runs.
 
@@ -393,8 +430,8 @@ break-even on the S/M/L screen ranged from 651 to 1,872 steps
 The 2,500-step threshold allows for variation in compilation time. On CPU,
 on short runs and for the legacy decoder, training stays eager.
 
-The head, variable-length loss selection, short final batch, chat phase and
-evaluation stay eager. The optimizer, state dict and exports always use the
+The head, variable-length loss selection, incomplete ordinary batches,
+chat phase and evaluation stay eager. For mixed batches see [vg8.1](#vg81). The optimizer, state dict and exports always use the
 original model. `run.json` records `text_backend` for the first run and each
 resumption. Earlier runs with no recorded compiler retain eager execution.
 Floating point rounding may differ across backends.
@@ -405,7 +442,7 @@ With its cold start included, a 600-step run took 29.3% longer.
 
 ### Fused GEGLU in vg2.1
 
-`vg2.1` introduced the fused kernel retained in `vg3`, `vg3.1`, `vg4`, `vg4.1`, `vg5`, `vg5.1`, `vg6`, `vg6.1` and `vg7`. On the Linux CUDA path
+`vg2.1` introduced the fused kernel retained in `vg3`, `vg3.1`, `vg4`, `vg4.1`, `vg5`, `vg5.1`, `vg6`, `vg6.1`, `vg7`, `vg8` and `vg8.1`. On the Linux CUDA path
 described above, new runs that compile the decoder use a Triton kernel for
 the packed GELU and product in both text and chat training. The kernel
 recomputes the normal CDF in backward. BF16 rounding changes gradients.
@@ -428,6 +465,11 @@ compare `--legacy-vg2.1` with `--legacy-vg2` on the same data and tokenizer.
 
 ### Compatibility
 
+- `--legacy-vg8` keeps the original mixed-batch compilation policy
+  and `-vg8` name. Use it with `--resume` for unfinished vg8 runs.
+- `--legacy-vg7` keeps the vg7 decoder without Binding and its
+  `-vg7` name. Pass it with `--resume` and the original config for
+  unfinished vg7 runs.
 - `--legacy-vg6.1` keeps the vg6.1 decoder without Refine and its
   `-vg6.1` name. Pass it with `--resume` and the original config for
   unfinished vg6.1 runs.
@@ -518,7 +560,7 @@ that another session trains that day, in its own worktree, is seen by `up`.
 
 Until 2026-12-31 every config's name began with `qwen3-`, so the runs of
 before have ids such as the ones above; the same recipe now runs as
-`<date>_l-c-e10-families-mixed-full1-q0.5-long2048-inplace0.5-vg7_d<version>_s0`. A run id is never
+`<date>_l-c-e10-families-mixed-full1-q0.5-long2048-inplace0.5-vg8.1_d<version>_s0`. A run id is never
 renamed. An old config name or path still works everywhere a config is
 named, and `--resume` goes on with a run begun under the old name, which
 keeps it ([configs/README.md](configs/README.md#old-names)).
@@ -550,6 +592,8 @@ packed or native) is apart from it, because both hold the same weights.
 | `value_gated` v6 | `vg` | `-vg6` | [Two recurrent layers](#vg6) |
 | `value_gated` v6.1 | `vg` | `-vg6.1` | [Fused DeltaNet-2 training](#vg61) |
 | `value_gated` v7 | `vg` | `-vg7` | [Conditional FFN reuse](#vg7) |
+| `value_gated` v8 | `vg` | `-vg8` | [Binding after Refine](#vg8) |
+| `value_gated` v8.1 | `vg` | `-vg8.1` | [Partial mixed batches](#vg81) |
 
 - A new run's name ends with the mark and the version, before any tag.
   run.json keeps the version as `config.model.arch_version`, and
@@ -558,8 +602,8 @@ packed or native) is apart from it, because both hold the same weights.
 - Runs from before decoder versions keep their ids. A run.json without a
   version has version 1 of its decoder, the one of that name. `--resume`
   finds an unfinished run under its old name too, and keeps that name.
-- A run resumes only on the version it began with. The default `-vg7`
-  and compatibility `-vg6.1`, `-vg6`, `-vg5.1`, `-vg5`, `-vg4.1`, `-vg4`, `-vg3.1`, `-vg3`, `-vg2.1` and `-vg2` ids stay separate even on the same day.
+- A run resumes only on the version it began with. The default `-vg8.1`
+  and compatibility `-vg8`, `-vg7`, `-vg6.1`, `-vg6`, `-vg5.1`, `-vg5`, `-vg4.1`, `-vg4`, `-vg3.1`, `-vg3`, `-vg2.1` and `-vg2` ids stay separate even on the same day.
   `training.chat_phase` keeps the source GEGLU version. A vg1 checkpoint
   still requires the original training code to resume.
 - `python -m unittest training.test_run_ids` keeps the versions honest.
@@ -627,6 +671,50 @@ way a model knows only the corpus's world and words: texts of two or
 three sentences or more, within 512 tokens, questions the text
 answers. `python -m nsm.chat` writes any released record in the same
 messages shape, without changing `datasets/`.
+
+## Answer metrics
+
+The standard evaluator prints four scores for the same answers. Report
+**strict** and **reply** together. Their gap counts visible answers that
+would end a different way than the record requires. Use **strict** for
+comparisons with older runs. Each score is a fraction in `run.json`,
+`metrics.jsonl` and the evaluation summary. The split mean averages
+languages with a defined score.
+
+| Log label | JSON key | What passes |
+|---|---|---|
+| strict | `accuracy` | All answer tokens and the required stop, as in previous runs. |
+| reply | `reply_accuracy` | All answer tokens and a visible stop. In the corpus either a separate newline or the end of the record closes the answer. Chat requires the exact turn marker. |
+| content | `content_accuracy` | All answer tokens through punctuation or the closing fence. The model may still have continued writing. |
+| ending | `ending_accuracy` | The required separator token after the reference answer, with the correct prefix supplied. |
+
+The expected stop is a newline between corpus turns, `<|endoftext|>` at
+the end of the record and `<|end|>` for a chat turn. In the corpus,
+predicting EOS between turns or a newline at the end earns reply credit
+but loses strict credit. Neither score gives credit for a word appended
+to a correct answer. A tokenizer that fuses punctuation with a line
+break keeps the whole token in the content score. Only independently
+scored stops enter the ending denominator. All matches use token
+predictions given the reference prefix. For greetings and conversations,
+the checker also scores each permitted wording with its own prefix and
+stop. The strongest match supplies the answer diagnostics and predicted
+text. Losses still use the original record. A prefix match alone cannot establish
+what a complete free-running reply would have said.
+
+For example, replaying the 0.38.0 final 2XL checkpoint on the 768
+`composed` probe records on CPU gave 768 matching prefixes, 732 complete
+visible replies and 176 strict matches. The model predicted a newline
+in 556 cases and continued with another token in 36. The original GPU
+run recorded 175 strict matches. Comparisons should use the same
+backend and precision.
+
+`answers.jsonl.gz` stores `reply_right`, `content_right`, `ending` and
+`ending_right` alongside the original `right`. Per-type counts include
+`ending_only_errors`, the number with correct content but a failed strict
+stop. Historical files lack these flags. Re-evaluate the checkpoint to
+recover them. The token losses and the decoded text alone generally
+cannot identify the argmax at the stop. These diagnostics leave
+training targets, skill gates, BPC and the separate chat benchmark unchanged.
 
 ## Layouts and the chat phase
 
@@ -1766,7 +1854,7 @@ take it out again, so their recipes stay the ones they archived.
   half the book rows and 5–6% of the tokens. By the time model of
   `training.plan` that is under 1% more time at 2XL, where reading
   everything in rows of 2,048 would cost about 14%; a batch with a long
-  row also takes two passes, a few percent more. With [vg6.1](#vg61) and [vg7](#vg7) the
+  row also takes two passes, a few percent more. With [vg6.1](#vg61), [vg7](#vg7), [vg8](#vg8) and [vg8.1](#vg81) the
   rows of 512 keep the fused DeltaNet-2 kernel, which takes only rows of
   512; the long rows use the PyTorch recurrence and so lose its 4–11% on
   their 5–6% of the tokens. Not yet measured on a GPU: the first release
@@ -1781,8 +1869,63 @@ take it out again, so their recipes stay the ones they archived.
 The value must be a whole multiple of the model's context, and
 `train.batch` a whole number of its rows. A run with it has `-long2048`
 in its name. It does not yet take the skill stream or `data.first`.
-Records of the corpus longer than 512 tokens are still left out: of the
-450 of datasets 0.36.0 only 113, 62,667 tokens, would fit 2,048.
+
+#### Long records
+
+`[books] records = true` reads the corpus's records that are too long
+for a row of 512 but not for one of `[books] context`. Without it they are
+left out, as before. Of the 453 such training records of datasets 0.38.0,
+116 fit 2,048 tokens, all of them `conversation` and `episode`. The other
+337 are the `shape` pictures, of 4,000 to 10,000 tokens, which fit no row.
+
+- **The rows.** Each epoch's long records, in the layout drawn for them
+  and in the epoch's shuffled order, fill rows of 2,048 as the records
+  of 512 fill theirs (`data.long_units`): each record whole, followed by
+  `<|endoftext|>`. The rows are spread evenly over the epoch's units once
+  the passages are placed (`BookSchedule.insert_long`), and the trainer
+  reads them as it reads prose rows (`long_rows`). Every other row is the
+  one a run without the key reads (`training.test_long_rows`).
+- **Once an epoch.** A long record is read as often as any other record
+  of the corpus, and `coverage` counts it (`Rows.whole`). The sample of
+  train that is evaluated, valid and probe keep rows of 512, as does the
+  chat phase, which leaves such records out.
+- **The name.** A run with it has `-longrec` in its name. The release
+  recipes on a fresh pool (`*-c-pool5`) set it.
+
+### Fresh pools
+
+`[data] pool = K` with `fresh = true` reads a pool of K times the
+release in which every type keeps its release share, and a record is
+repeated only where its generator has no other
+([docs/data-supply.md](../docs/data-supply.md)):
+
+```sh
+python -m training.pool 5 --fresh --lang de,en,es,fr,pl,uk   # training/pools/d<version>-x5-fresh/
+python -m nsm.validate --fresh 1 --lang uk                   # a fresh pass, checked as the release is
+```
+
+- **What it holds.** The release's train records; K times its stories
+  and talks, as without `fresh`; and K − 1 fresh passes of every one-pass
+  type but access and structured, each in `draws.salted(n)`: the same
+  generators with other draws. A pass adds the records the release does
+  not have and would put in train.
+- **The shares.** A drawn type of n release records is read K·n times an
+  epoch, spread over the records the pool has of it (`reads.json`, each
+  record's reads). A type a pass renews has about K·n records, each read
+  about once; a bounded one has its n, each read K times. The grouped
+  families, the Ukrainian dictionary, access and structured are read K
+  times, and their streams renew them as on the release. `meta.json`
+  lists each drawn type's release records, additions and reads.
+- **The size.** A pool of five for the six languages holds about 2.2
+  million records. The trainer keeps them in memory, about 10 GB, so the
+  release launch asks for hosts with at least 32 GB (`offer.cpu_ram`). It
+  takes under an hour to draw here, and the launch ships it.
+- **The epochs.** A pool epoch reads K epochs of the release. With
+  `[train] periodic` the early boost, the contrast chats and the chat
+  phase are planned per ten epochs of the release, as the ten-epoch run
+  plans them. So `s-c-pool5` at 2 epochs reads the tokens of `s-c-e10`, and
+  `2xl-c-pool5` at 8 epochs those of `2xl-c-e40`; its chat share of 0.2 of
+  a ten-epoch span gives the same chat phase as `2xl-c-e40`.
 
 ### Questions about the passages
 

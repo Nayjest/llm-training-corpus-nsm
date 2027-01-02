@@ -53,6 +53,18 @@ class Typos(unittest.TestCase):
         self.assertNotIn("встає", chatfacts.frame("uk", "form"))
         self.assertEqual(typos.steady(uk, frozenset({"встає", "хто"})), frozenset({"хто"}))
 
+    def test_a_slip_keeps_a_euphonic_question_euphonic(self) -> None:
+        # «de ofotball» is not French, so the names put in later would not be fitted:
+        # «est-ce que Émilie» where the euphony says «est-ce qu'Émilie»
+        fr = Language.load("fr")
+        frame = frozenset({"est", "dans", "une", "équipe", "football"})
+        text = "est-ce que lucie est dans une équipe de football"      # as marked: the name comes later
+        for n in range(3000):
+            said = typos.slipped(text, frame, str(n), euphonic=fr._euphonic)
+            self.assertEqual(fr._euphonic(said), said, said)
+        self.assertTrue(any(fr._euphonic(s) != s for s in (typos.slipped(text, frame, str(n))
+                                                             for n in range(3000))))
+
     def test_typed_chat_questions_slip_and_read_back(self) -> None:
         for code in LANGS:
             lang = Language.load(code)

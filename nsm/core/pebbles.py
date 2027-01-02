@@ -39,11 +39,11 @@ The grammar's `game.pebbles` says it: `rules` or `play` open a record,
 from __future__ import annotations
 
 import functools
-import random
 from dataclasses import dataclass
 
 from nsm.core.names import PEOPLE, person as named
 from nsm.core.realize import Language
+from nsm.core import draws
 
 TAKE = (1, 2, 3)            # pebbles one may take at a time
 PILES = range(5, 41)        # pebbles on the table at the start
@@ -128,7 +128,7 @@ def made() -> list[Record]:
     """START games before the first move, PLAYED with one to MOVES moves
     made, each half with a win for the one to move, and OVER games told
     to their end, each player winning half; every game once."""
-    rng = random.Random("game:pebbles")
+    rng = draws.rng("game:pebbles")
     out, seen = [], set()
 
     def draw(piles, moves: int, until_end: bool) -> Record:

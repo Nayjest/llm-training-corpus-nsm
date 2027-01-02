@@ -61,7 +61,8 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
             legacy_vg31=run.get("legacy_vg31", False), legacy_vg4=run.get("legacy_vg4", False),
             legacy_vg41=run.get("legacy_vg41", False), legacy_vg5=run.get("legacy_vg5", False),
             legacy_vg51=run.get("legacy_vg51", False), legacy_vg6=run.get("legacy_vg6", False),
-            legacy_vg61=run.get("legacy_vg61", False)))
+            legacy_vg61=run.get("legacy_vg61", False), legacy_vg7=run.get("legacy_vg7", False),
+            legacy_vg8=run.get("legacy_vg8", False)))
         tokenizer.for_config(cfg, version)
         if "book_min_passes" in run:
             cfg.setdefault("books", {})["min_passes"] = run["book_min_passes"]
@@ -89,8 +90,9 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
         for code, pin in access_pool.pins(d).items():
             access.add(access_pool.ensure(code, pin).relative_to(REPO).as_posix())
         if d.get("pool"):
-            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"))
-            pools.add(int(d["pool"]))
+            pool.ensure(d["languages"], int(d["pool"]), levels=books.get("schedule") in ("ordered", "levels"),
+                        fresh=bool(d.get("fresh")))
+            pools.add((int(d["pool"]), bool(d.get("fresh"))))
     files = tracked("nsm", "training")
     files.extend(sorted(access))
     files.extend(tracked("bench/books/*.tsv"))    # final cognition checks, including no-books runs
@@ -104,7 +106,7 @@ def package(langs: set[str], out: Path, runs: list[dict] = ()) -> Path:
         files += tracked(*EXTRA)                 # what a command run may start, and the results it skips
     files += [p.relative_to(REPO).as_posix() for p in (REPO / "training" / "tokenizers").rglob("*")
               if p.is_file()]                    # a tokenizer made here but not yet committed too
-    files += [p.relative_to(REPO).as_posix() for k in sorted(pools) for p in pool.folder(version, k).rglob("*")
+    files += [p.relative_to(REPO).as_posix() for k, fresh in sorted(pools) for p in pool.folder(version, k, fresh).rglob("*")
               if p.is_file()]                    # a pool, drawn here once, so a machine never draws one
     files += ["datasets/stats.json"]
     files += [p for p in tracked("datasets") if p.split("/")[1] in langs and not p.endswith("sample.yaml")]

@@ -54,14 +54,13 @@ Each language lists its own such names (`named_for`): what each is
 
 from __future__ import annotations
 
-import random
 import re
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
 from nsm.concepts import world_ids
-from nsm.core import arithmetic, meaning, names, yamlio
+from nsm.core import arithmetic, draws, meaning, names, yamlio
 from nsm.core.realize import Language, capitalized
 from nsm.core.story import Library, generate, shown_traits
 
@@ -167,7 +166,7 @@ def alphabet_questions(lang: Language, nouns: dict[str, str]) -> list[Question]:
     found += [Question("vowels_in", w, nouns[w]) for w in words
               if not set(w) & set(neither) and vowels(lang, w)]
     found += [Question(op, w, nouns[w]) for w in words for op in ("spell", "spelled")]
-    rng = random.Random(f"sooner:{lang.code}")
+    rng = draws.rng(f"sooner:{lang.code}")
     others = words[:]
     rng.shuffle(others)
     for a, b in zip(words, others):
@@ -189,10 +188,10 @@ def sentences(lang: Language, library: Library
     for name in sorted(library.scenarios):
         if not lang.supports(library.scenarios[name], library.actions):
             continue
-        scene = generate(library, random.Random(f"words:{name}"), name)
+        scene = generate(library, draws.rng(f"words:{name}"), name)
         # its people named before a word is counted: «Gonzalo Pérez» is two
-        text = lang.render(scene, rng=random.Random(f"words:{name}"))
-        text = names.rename(lang, text, random.Random(f"words:{name}:names"), names.context(scene))
+        text = lang.render(scene, rng=draws.rng(f"words:{name}"))
+        text = names.rename(lang, text, draws.rng(f"words:{name}:names"), names.context(scene))
         story, *lines = text.split("\n")
         told = [s for s in _sentences(lang, story)
                 if PLAIN.fullmatch(s) and s.endswith(".")
@@ -230,9 +229,9 @@ def render(lang: Language, q: Question) -> str:
         group = list(choices()[q.n])
         position = group.index(q.key)
         group.remove(q.key)
-        random.Random(f"fit/{q.key}").shuffle(group)
+        draws.rng(f"fit/{q.key}").shuffle(group)
         group.insert(position, q.key)
-        frame = random.Random(f"question/{q.key}").choice([said["fit"], *said["fit_also"]])
+        frame = draws.rng(f"question/{q.key}").choice([said["fit"], *said["fit_also"]])
         question = frame.format(*[words[k] for k in group], clue=q.text)
         return f"> {question}\n< {capitalized(words[q.key])}."
     if q.op == "many":

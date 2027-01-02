@@ -1,0 +1,60 @@
+name: Answer metrics and skill packing
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - ".github/workflows/answer-metrics.yml"
+      - "training/requirements.txt"
+      - "training/ask.py"
+      - "training/chat_phase.py"
+      - "training/common.py"
+      - "training/data.py"
+      - "training/evaluate.py"
+      - "training/report.py"
+      - "training/tokenizer.py"
+      - "training/train.py"
+      - "training/test_answer_metrics.py"
+      - "training/test_skills.py"
+      - "nsm/chat.py"
+      - "nsm/core/chatfacts.py"
+      - "nsm/core/symbolic/**"
+      - "datasets/stats.json"
+
+concurrency:
+  group: answer-metrics-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  answers:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: "1"
+      RAYON_NUM_THREADS: "2"
+    steps:
+      # Rows builds the current release tokenizer from the training splits.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /datasets/stats.json
+            /datasets/*/train.txt
+            /nsm/
+            /training/*.py
+            /training/requirements.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: training/requirements.txt
+      - name: Install CPU dependencies at the training versions
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "$(grep '^torch==' training/requirements.txt)"
+          grep -E '^(numpy|matplotlib|tokenizers|transformers|safetensors|huggingface_hub)==' training/requirements.txt > "$RUNNER_TEMP/answers.txt"
+          python -m pip install -r "$RUNNER_TEMP/answers.txt"
+      - run: python -m unittest -v training.test_answer_metrics training.test_skills.Rows

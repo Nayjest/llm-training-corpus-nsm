@@ -14,7 +14,7 @@ from functools import cache
 from itertools import combinations, product
 from pathlib import Path
 
-from nsm.core import words, yamlio
+from nsm.core import draws, words, yamlio
 from nsm.core.realize import Language
 
 
@@ -79,7 +79,7 @@ def matches(source: str) -> list[Record]:
     for i, group in enumerate(groups(source)):
         size = min(len(group), 2 + i % 3)
         for j, key in enumerate(group):
-            rng = random.Random(f"{source}/{key}")
+            rng = draws.rng(f"{source}/{key}")
             others = rng.sample([k for k in group if k != key], size - 1)
             # Position and response format are independent. In particular,
             # a three-way copy prompt must not reveal the correct slot.
@@ -101,7 +101,7 @@ def made() -> list[Record]:
                     cases = cases[::-1]
                 terms = family.get("mentions", {})
                 mentions = tuple(k for c in cases for k in terms.get(f"{c.role}_{c.variant}", ()))
-                copy = random.Random(f"{a}/{x}/{b}/{y}").randrange(3) == 0
+                copy = draws.rng(f"{a}/{x}/{b}/{y}").randrange(3) == 0
                 records.append(Record(cases, ask, tuple(family["uses"]), mentions, copy=copy))
     for source in ("clues", "practice", "unseen"):
         records.extend(matches(source))

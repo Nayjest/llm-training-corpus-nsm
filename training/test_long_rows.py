@@ -66,6 +66,79 @@ class Schedule(unittest.TestCase):
         self.assertEqual(plan.count(0), plan.units(0))
 
 
+class LongRecords(unittest.TestCase):
+    """`[books] records`: a record too long for a row of the context is read whole, once an
+    epoch, in a long row of its own; one too long for a long row is left out."""
+
+    def setUp(self):
+        self.recs = [data.Record("a", "train", i, str(i), [i + 1] * 6, [], type="short", level=0)
+                     for i in range(101)]
+        # sizes 11 and 13 need a long row of 16 (span 2 of 8); 21 fits none
+        self.long = [data.Record("a", "train", 200 + i, f"l{i}", [300 + i] * n, [], type="long",
+                                 answers=[(n - 2, n, 1)], level=0)
+                     for i, n in enumerate((10, 12, 10, 20))]
+        self.all = self.recs + self.long
+        self.chunks = [data.Chunk(lang, "1", f"{lang}:{i}", array("I", [201 + i] * 12), 0.0, f"{lang}{i}")
+                       for lang in ("a", "b") for i in range(6)]
+
+    def plan(self, records=True, **cfg):
+        return data.BookSchedule(self.all, self.chunks, dict(schedule="mixed", share=0.3, **cfg), 2, 8, 7,
+                                 None, None, span=2, records=records, eos=EOS)
+
+    def test_each_long_record_once_an_epoch_in_a_long_row(self):
+        for fixed in (False, True):
+            plan = self.plan(fixed_rows=fixed)
+            self.assertEqual(plan.meta["long_records"]["records"], 2 * 3)
+            for e in range(2):
+                with self.subTest(fixed=fixed, epoch=e):
+                    seqs, _ = plan.packed(self.all, 8, EOS, 7, e, None, None)
+                    self.assertEqual(len(seqs), plan.count(e))
+                    longs = [(p, c) for p, c in zip(plan.places[e], plan.chunks[e]) if isinstance(c, data.Long)]
+                    self.assertEqual(sorted(k for _, c in longs for k in c.kinds), ["long"] * 3)
+                    seen = []
+                    for p, c in longs:
+                        self.assertTrue({2 * p, 2 * p + 1} <= set(plan.long_rows(e)))
+                        row = seqs[2 * p:2 * p + 2].reshape(-1).tolist()
+                        self.assertEqual(row[0], EOS)
+                        at = 1
+                        for size in c.pieces:           # each record whole, then its <|endoftext|>
+                            self.assertEqual(row[at + size - 1], EOS)
+                            seen.append(row[at:at + size - 1])
+                            at += size
+                        self.assertEqual(set(row[at:]), {-1})
+                    self.assertEqual(sorted(seen), sorted(r.ids for r in self.long[:3]))
+
+    def test_the_other_rows_are_those_of_a_run_without_them(self):
+        for fixed in (False, True):
+            with self.subTest(fixed=fixed):
+                with_long, without = self.plan(fixed_rows=fixed), self.plan(False, fixed_rows=fixed)
+                self.assertEqual(without.meta.get("long_records"), None)
+                for e in range(2):
+                    a, _ = with_long.packed(self.all, 8, EOS, 7, e, None, None)
+                    b, _ = without.packed(self.all, 8, EOS, 7, e, None, None)
+                    gone = {2 * p + k for p, c in zip(with_long.places[e], with_long.chunks[e])
+                            if isinstance(c, data.Long) for k in range(2)}
+                    self.assertEqual([r.tolist() for i, r in enumerate(a) if i not in gone], b.tolist())
+                    self.assertEqual(data.passages(with_long.chunks[e]), without.chunks[e])
+
+    def test_coverage_counts_them(self):
+        from training.coverage import Rows
+        plan = self.plan(fixed_rows=True)
+        trace = Rows()
+        seqs, _ = plan.packed(self.all, 8, EOS, 7, 0, None, None, trace=trace)
+        from collections import Counter, defaultdict
+        totals = defaultdict(Counter)
+        trace.count(totals, 0, len(seqs))
+        self.assertEqual(totals["long"]["trained"], 3)
+        self.assertEqual(totals["long"]["supervised_tokens"], 11 + 13 + 11)
+        self.assertEqual(totals["long"]["answer_tokens"], 6)
+
+    def test_records_need_long_rows(self):
+        with self.assertRaises(ValueError):
+            data.BookSchedule(self.all, self.chunks, dict(schedule="mixed", share=0.3), 2, 8, 7,
+                              None, None, span=1, records=True)
+
+
 class Asked(unittest.TestCase):
     """A long passage asked in questions keeps a row of the context for each passage it joins."""
 
@@ -199,6 +272,30 @@ class Step(unittest.TestCase):
         for x, y in zip(got[2], want[2], strict=True):
             torch.testing.assert_close(x, y, rtol=1e-4, atol=1e-6)
 
+    def test_only_incomplete_short_slices_of_a_mixed_tail_are_eager(self):
+        # Six short rows plus one double-width book row. Observe decoder
+        # dispatch independently of CUDA availability and check the whole update.
+        for batch, micro, eager, expected in (
+                (8, 8, True, [(6, 32), (1, 64)]),
+                (16, 16, True, [(1, 64)]),
+                (16, 4, True, [(4, 32), (1, 64)]),
+                (16, 2, True, [(2, 32)] * 3 + [(1, 64)]),
+                (16, 16, False, [(6, 32), (1, 64)])):
+            with self.subTest(batch=batch, micro=micro, eager=eager):
+                seen = []
+
+                def compiled(**kwargs):
+                    seen.append(tuple(kwargs["input_ids"].shape))
+                    return self.model.model(**kwargs)
+
+                self.model.zero_grad(set_to_none=True)
+                t = {"batch": batch, "micro_batch": micro}
+                loss, n = train.text_step(self.model, compiled, self.batch, t, EOS,
+                                          long_rows=self.long, span=2, eager_short_tail=eager)
+                self.assertEqual(seen, expected)
+                grads = [p.grad.detach().clone() for p in self.model.parameters() if p.grad is not None]
+                self.same((float(loss), int(n), grads), self.reference())
+
     def test_the_long_row_is_one_row(self):
         self.same(self.grads({"batch": 8}), self.reference())
 
@@ -244,6 +341,14 @@ class Identity(unittest.TestCase):
         long = common.run_name(self.cfg(context=2048))
         self.assertIn("-long2048", long)
         self.assertEqual(long.replace("-long2048", ""), plain)
+
+    def test_long_records_name_the_run(self):
+        long = common.run_name(self.cfg(context=2048))
+        named = common.run_name(self.cfg(context=2048, records=True))
+        self.assertIn("-long2048-longrec", named)
+        self.assertEqual(named.replace("-longrec", ""), long)
+        with self.assertRaises(ValueError):
+            common.book_config(self.cfg(context=2048, records="yes"))
 
     def test_the_longest_row(self):
         self.assertEqual(common.longest_row(self.cfg()), 512)

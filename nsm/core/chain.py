@@ -40,10 +40,10 @@ one) open a record,
 
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 
 from nsm.core.realize import Language
+from nsm.core import draws
 
 KEPT = 80                 # chains that keep the rules
 WRONG = 40                # chains with a city from another letter
@@ -120,7 +120,7 @@ def answer(lang: Language, cities, kind: str, offered=()) -> str | bool | None:
 def made(lang: Language) -> list[Chain]:
     """KEPT chains by the rules, each with three cities offered as the
     next, then WRONG and TWICE chains broken once; every chain once."""
-    rng = random.Random(f"game:chain:{lang.code}")
+    rng = draws.rng(f"game:chain:{lang.code}")
     names = lang.game["chain"]["cities"]
     after = {c: [d for d in names if first(lang, d) == last(lang, c)] for c in names}
 

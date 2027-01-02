@@ -169,7 +169,7 @@ class ValueGatedTests(unittest.TestCase):
 
         compiled = torch.compile(net, backend=capture, fullgraph=True, dynamic=False)
         out = compiled(IDS, use_cache=False).last_hidden_state
-        n_sdpa = len(net.layers) - len(net.config.delta_slots)
+        n_sdpa = len(net.layers) - len(net.config.delta_slots) + 1
         self.assertEqual(attention, [(True, True)] * n_sdpa)
         triangle = torch.ones(2, 1, 5, 5, dtype=torch.bool).tril()
         target = ref(IDS, attention_mask=triangle, use_cache=False).last_hidden_state
@@ -221,6 +221,9 @@ class ValueGatedTests(unittest.TestCase):
                 # vg7 pays for the router by trading eight more GEGLU channels.
                 self.assertTrue(0 <= old_count - sizes(net)["total"] < 71 * net.config.hidden_size)
                 self.assertTrue(net.config.refine)
+                self.assertEqual(net.config.binding_rank, 48)
+                self.assertEqual(len(net.config.layer_types), net.config.num_hidden_layers)
+                self.assertEqual(net.config.block_count, len(net.model.layers))
                 self.assertEqual(net.model.refine.score.weight.numel(), net.config.hidden_size)
                 self.assertEqual(net.config.num_attention_heads, m["heads"] + 1)
                 self.assertEqual(net.config.ffn_widths, [b.block.down.in_features for b in net.model.layers])
@@ -228,7 +231,7 @@ class ValueGatedTests(unittest.TestCase):
                 self.assertEqual(net(IDS, use_cache=False).logits.shape, (*IDS.shape, vocab))
                 del net
 
-    def test_vg7_budget_against_previous_decoders(self):
+    def test_vg8_budget_against_previous_decoders(self):
         for size, width, depth, count in (("s", 320, 6, 8_910_533), ("m", 448, 7, 17_297_286),
                                          ("l", 576, 9, 36_309_896)):
             cfg = recipe(size + "-c-e10")
@@ -255,6 +258,11 @@ class ValueGatedTests(unittest.TestCase):
             self.assertIsNone(vg61.model.refine)
             self.assertEqual(vg61.config.delta_slots, net.config.delta_slots)
             del vg61
+            old = build(dict(cfg, model=dict(cfg["model"], arch_version=7)), 8192, 0, 0)
+            self.assertIsNone(old.model.binding)
+            self.assertEqual(sizes(old)["total"], sizes(net)["total"])
+            self.assertEqual(sum(old.config.ffn_widths) - sum(net.config.ffn_widths), 64)
+            del old
             del net
 
     def test_late_chat_average_uses_live_updates_and_only_changes_final_weights(self):
@@ -280,6 +288,35 @@ class ValueGatedTests(unittest.TestCase):
                     expected.lerp_(current, 0.01)
                 torch.testing.assert_close(model.lm_head.weight, expected, rtol=0, atol=0)
                 self.assertIs(model.lm_head.weight, model.model.embed_tokens.weight)
+
+    def test_binding_starts_neutral_and_learns_after_first_update(self):
+        cfg = recipe()
+        net = build(cfg, 97, 0, 3)
+        head = net.model.binding
+        self.assertEqual(head.out.weight.count_nonzero().item(), 0)
+        opt = optimizer_of(net, cfg["train"])
+        update(net, opt)
+        self.assertGreater(head.out.weight.grad.norm().item(), 0.)
+        update(net, opt)
+        for p in head.parameters():
+            self.assertGreater(p.grad.norm().item(), 0.)
+            self.assertTrue(p.grad.isfinite().all())
+
+    @torch.no_grad()
+    def test_binding_matches_prefix_with_a_nonzero_read(self):
+        net = build(recipe(), 97, 0, 11).eval()
+        net.model.binding.out.weight.normal_(std=.02)
+        full = net(IDS, attention_mask=MASK, use_cache=False).logits
+        prefix = net(IDS[:, :-1], attention_mask=MASK[:, :-1], use_cache=True)
+        self.assertEqual(len(prefix.past_key_values.layers), net.config.num_hidden_layers)
+        torch.testing.assert_close(prefix.logits[MASK[:, :-1].bool()], full[:, :-1][MASK[:, :-1].bool()])
+        next_out = net(IDS[:, -1:], attention_mask=MASK, past_key_values=prefix.past_key_values, use_cache=True)
+        torch.testing.assert_close(next_out.logits, full[:, -1:])
+        args = dict(attention_mask=MASK, num_beams=2, do_sample=False, max_new_tokens=3)
+        expected = net.generate(IDS, use_cache=False, **args)
+        for cache in ("dynamic", "static"):
+            actual = net.generate(IDS, use_cache=True, cache_implementation=cache, **args)
+            self.assertTrue(torch.equal(actual, expected))
 
     def test_optimizer_resume_and_trainable_gates(self):
         cfg = recipe()
@@ -329,6 +366,22 @@ class ValueGatedTests(unittest.TestCase):
             torch.testing.assert_close(restored(IDS, use_cache=False).logits, expected, rtol=0, atol=0)
 
     @torch.no_grad()
+    def test_vg7_export_without_binding_field(self):
+        cfg = recipe()
+        cfg["model"]["arch_version"] = 7
+        old = build(cfg, 97, 0, 11).eval()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            export(old, path)
+            meta = common.read_json(path / "config.json")
+            meta.pop("binding_rank", None)
+            (path / "config.json").write_text(json.dumps(meta), encoding="utf-8")
+            restored = load_model(path, local_files_only=True).eval()
+            self.assertIsNone(restored.model.binding)
+            self.assertIsNotNone(restored.model.refine)
+            torch.testing.assert_close(restored(IDS).logits, old(IDS).logits, rtol=0, atol=0)
+
+    @torch.no_grad()
     def test_vg61_export_without_refine_field(self):
         cfg = recipe()
         cfg["model"]["arch_version"] = "6.1"
@@ -354,6 +407,7 @@ class ValueGatedTests(unittest.TestCase):
             meta = common.read_json(path / "config.json")
             self.assertEqual(meta["model_type"], "nsm_value_gated")
             self.assertTrue(meta["refine"])
+            self.assertEqual(meta["binding_rank"], net.config.binding_rank)
             self.assertIn("AutoModelForCausalLM", meta["auto_map"])
             # Loading must use the installed class, even with no source in the export.
             source = path / "value_gated.py"

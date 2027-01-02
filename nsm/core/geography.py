@@ -77,7 +77,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from functools import cache
 
-from nsm.core import infer, together
+from nsm.core import draws, infer, together
 from nsm.core.names import PEOPLE
 from nsm.core.realize import Language, capitalized, opened
 
@@ -277,7 +277,7 @@ def _countries(a: str, b: str, variant: int) -> Record:
     follow-up — and whether one lies on a continent, its own or the
     other's, as yes or no by draw; or, instead of one city's question, a
     country's capital or continent."""
-    rng = random.Random(f"geography:countries:{a}:{b}:{variant}")
+    rng = draws.rng(f"geography:countries:{a}:{b}:{variant}")
     groups = []
     for kind, table in (("capital", None), ("continent", CONTINENT), ("speaks", LANGUAGE)):
         start = _form(rng)                 # the two of a kind in two forms
@@ -305,7 +305,7 @@ def _directions(chain: tuple[str, str, str], word: str, variant: int) -> Record:
     of the first and the last lies farther one way, and whether one lies
     some way of the other — never what a sentence says. The facts of one
     city share a form, as they are said in one sentence."""
-    rng = random.Random(f"geography:directions:{'-'.join(chain)}:{word}:{variant}")
+    rng = draws.rng(f"geography:directions:{'-'.join(chain)}:{word}:{variant}")
     facts = []
     for x, y in zip(chain, chain[1:]):
         facts.append(Fact("direction", x, y, word) if rng.random() < 0.5
@@ -332,7 +332,7 @@ def _rivers(r1: str, r2: str, variant: int) -> Record:
     first flows through, where the second flows, and the river of the
     second's city. Not "which country does it flow through": the Dnipro
     flows through three."""
-    rng = random.Random(f"geography:rivers:{r1}:{r2}:{variant}")
+    rng = draws.rng(f"geography:rivers:{r1}:{r2}:{variant}")
     flows = [Fact("river", r, *RIVERS[r], form=_form(rng)) for r in (r1, r2)]
     rng.shuffle(flows)
     city = RIVERS[r1][0]
@@ -362,11 +362,11 @@ def _made() -> tuple[Record, ...]:
     countries = list(CAPITAL)
     pairs = [(a, b) for i, a in enumerate(countries) for b in countries[i + 1:]
              if CONTINENT[a] != CONTINENT[b]]
-    rng = random.Random("geography:pairs")
+    rng = draws.rng("geography:pairs")
     out = [_countries(a, b, 0) for a, b in rng.sample(pairs, min(PAIRS, len(pairs)))]
     for word in ("north", "east"):
         found = chains(word)
-        rng = random.Random(f"geography:chains:{word}")
+        rng = draws.rng(f"geography:chains:{word}")
         for i, chain in enumerate(rng.sample(found, min(DIRECTIONS, len(found)))):
             out.append(_directions(chain, word, i))
     out += [_rivers(a, b, 0) for a in RIVERS for b in RIVERS if a != b]

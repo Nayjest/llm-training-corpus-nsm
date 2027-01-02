@@ -56,10 +56,9 @@ so the probe asks what no record shows.
 
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 
-from nsm.core import geography, known, science
+from nsm.core import draws, geography, known, science
 from nsm.core.realize import Language
 
 RELS = ("capital", "continent", "language")   # facts a text turns around
@@ -138,20 +137,20 @@ def made() -> list[Pretend]:
         for key in known.keys(rel):
             right = known.value(rel, key)
             for n in range(PER):
-                rng = random.Random(f"pretend/{rel}/{key}/{n}")
+                rng = draws.rng(f"pretend/{rel}/{key}/{n}")
                 fake = rng.choice([v for v in values if v != right])
                 out.append(Pretend(rel, key, fake, rng.randrange(12), rng.randrange(12),
                                    rng.randrange(12), f"pretend:{rel}:{key}:{n}"))
     for thing, what, yes in science_facts():
         for n in range(PER_SCIENCE):
-            rng = random.Random(f"pretend/science/{thing}/{what}/{n}")
+            rng = draws.rng(f"pretend/science/{thing}/{what}/{n}")
             asked = rng.choice([what, science.OPPOSITE[what]]) if what in science.OPPOSITE else what
             told = yes != (n < SAME)       # the first SAME of a fact tell what the world says
             out.append(Pretend(what, thing, "yes" if told else "no", rng.randrange(12), rng.randrange(12),
                                rng.randrange(12), f"pretend:{what}:{thing}:{n}", asked=asked))
     for key in named_keys():
         for n in range(PER_NAMED):
-            rng = random.Random(f"pretend/named/{key}/{n}")
+            rng = draws.rng(f"pretend/named/{key}/{n}")
             out.append(Pretend(NAMED, key, "", rng.randrange(12), rng.randrange(12), rng.randrange(12),
                                f"pretend:named:{key}:{n}", pet=rng.choice(PETS),
                                does=rng.randrange(12), place=rng.randrange(12)))

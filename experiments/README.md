@@ -1005,7 +1005,22 @@ are optimiser steps at batch 256.
   the ten-epoch ranking open. Binding gained 12.7 replies on average.
   Bridge lost 29.3.
 
-- **F69. Checking a stated status is easier than reconstructing it.**
+- **F69. Binding after Refine gives a small gain on 0.39.0.**
+  In a [matched short comparison](confirm_sat/README.md#binding-and-the-second-geglu-pass-on-0390),
+  vg8 changed correct replies by +6 on S, −5 on M and +6 on L.
+  Mean dense text throughput fell 0.85%. Reusing the fused GEGLU
+  kernel for Refine alone did not improve speed. The six runs used
+  one seed and a partial epoch including 2,048-token book rows.
+
+- **F70. Skip compilation of one-off short slices in mixed batches.**
+  [vg8.1](confirm_sat/README.md#compiling-mixed-length-vg8-batches-on-0390)
+  avoids three single-use graphs in the 0.39.0 ten-epoch C schedule.
+  The three short passes saved 32–40 seconds per size on an RTX 3090.
+  Variable row counts across all batches lowered steady throughput.
+  Reusing fixed-shape caches on the same host cut startup by 72–74%
+  on the separate one-epoch mixture.
+
+- **F71. Checking a stated status is easier than reconstructing it.**
   On [English waiting lists](paired_answers/README.md), neither paired
   ranking, an invariance term nor extra answer weight produced a stable
   gain across seeds. Giving the decoder the final status of the queried
@@ -1182,7 +1197,11 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    accelerates both recurrent layers in text training (F65). The next
    three decoder trials left vg6.1 ahead on mean chat accuracy (F67).
    [vg7](confirm_sat/README.md#conditional-ffn-reuse-on-0380) reuses one
-   feed-forward block conditionally (F68). Check whether the gain holds
+   feed-forward block conditionally (F68).
+   [vg8](confirm_sat/README.md#binding-and-the-second-geglu-pass-on-0390)
+   adds a final attention head across depths (F69). The vg8.1 update
+   skips one-off compilations in partial mixed batches (F70).
+   Check whether the gain from Binding holds
    through full training with long book rows. Hold the decoder revision fixed for
    dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.

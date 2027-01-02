@@ -51,6 +51,7 @@ from dataclasses import dataclass
 
 from nsm.core.arithmetic import number
 from nsm.core.realize import Language, capitalized, listed
+from nsm.core import draws
 
 SIZE = 6                  # the grid's numbers go from 0 to SIZE - 1
 LANDMARKS = ("park", "school", "bridge", "garden", "lake", "shop", "house", "station",
@@ -156,7 +157,7 @@ def _move(rng: random.Random, points) -> Question | None:
 def _numbers(i: int) -> Record:
     """Three points as numbers: a comparison, the steps between two in
     one row or column (another comparison if none are), a move."""
-    rng = random.Random(f"grid:numbers:{i}")
+    rng = draws.rng(f"grid:numbers:{i}")
     points = _points(rng, rng.random() < ALIGNED)
     first = _compare(rng, points)
     pairs = [(a.name, b.name) for a in points for b in points if a.name < b.name
@@ -176,7 +177,7 @@ def _legend(i: int) -> tuple[str, ...]:
     per_round = len(LANDMARKS) // len(NAMES)
     turn, index = divmod(i, per_round)
     deck = list(LANDMARKS)
-    random.Random(f"grid:landmarks:{turn}").shuffle(deck)
+    draws.rng(f"grid:landmarks:{turn}").shuffle(deck)
     start = index * len(NAMES)
     return tuple(deck[start:start + len(NAMES)])
 
@@ -184,7 +185,7 @@ def _legend(i: int) -> tuple[str, ...]:
 def _picture(i: int) -> Record:
     """Three points on a picture of the grid: one's coordinates, which
     one is at a place, and a comparison."""
-    rng = random.Random(f"grid:picture:{i}")
+    rng = draws.rng(f"grid:picture:{i}")
     points = _points(rng, rng.random() < ALIGNED / 2)
     one, other = rng.sample(points, 2)
     return Record(points, True, rng.random() < RULE,

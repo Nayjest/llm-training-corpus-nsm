@@ -56,7 +56,7 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from nsm.core import words
+from nsm.core import draws, words
 from nsm.core.realize import Language, capitalized, listed
 
 OPERATIONS = ("spell", "join", "first", "last", "nth", "length", "count",
@@ -140,7 +140,7 @@ def first_of(words: list, op: str, k: int) -> list:
     a word may come as a tuple that starts with it."""
     def word(w) -> str:
         return w if isinstance(w, str) else w[0]
-    return sorted(words, key=lambda w: _hash("spelling", op, word(w)))[:k]
+    return sorted(words, key=lambda w: _hash(draws.key("spelling"), op, word(w)))[:k]
 
 
 # --- the alphabets -----------------------------------------------------------

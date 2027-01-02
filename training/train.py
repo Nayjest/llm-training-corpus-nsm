@@ -70,6 +70,12 @@ it changes a run whose config leaves it out):
                       seed (`pool.FIXED`) read K times an epoch, so every
                       type comes as often as in a run on the release and a
                       story K times less often; `weights` still overrides
+  [data] fresh        true: the pool also draws K - 1 fresh passes of the
+                      one-pass types (training/pool.py, docs/data-supply.md)
+                      and reads each type as often as its release records
+                      would be read K times: a renewed type about once, a
+                      bounded one K times (`reads.json`); folder d<version>-
+                      xK-fresh
   [data] contrast     include complete contrast chats in spare space on
                       standard runs (default true, --no-contrast disables)
   [books] enabled     read the bundled training manifest, use BookSchedule
@@ -82,6 +88,11 @@ it changes a run whose config leaves it out):
                       consecutive passages together in rows of 2048 while
                       the corpus keeps its rows (training/README.md, Long
                       book rows); the run's name gains `-long2048`
+  [books] records     true: the corpus's records too long for the model's
+                      context but not for `[books] context` are read too,
+                      in long rows of their own among the passages' rows
+                      (training/README.md, Long records); without it they
+                      are left out. The run's name gains `-longrec`
   [structured] share  override the standard recipes' fresh replacements
                       within each language's release token budget. A positive
                       share sizes the stream explicitly as before. Zero
@@ -206,7 +217,7 @@ def training_geglu(model, version, text_backend, previous):
     if getattr(model.config, "ffn_activation", None) != "gelu":
         return None
     use = text_backend == "inductor" if previous is None else previous.get("geglu_backend") == "triton"
-    if (common.network(version) not in ("2.1", 3, 4, 5, 6, 7) or not use or not supports_inductor(model)
+    if (common.network(version) not in ("2.1", 3, 4, 5, 6, 7, 8) or not use or not supports_inductor(model)
             or torch.are_deterministic_algorithms_enabled()):
         return "torch"
     from training.fused_geglu import Fused
@@ -217,7 +228,7 @@ def training_geglu(model, version, text_backend, previous):
 
 def training_canon(model, version, text_backend, geglu_backend, previous):
     """Use the verified dense S/M/L kernels. Preserve the prior run's selection."""
-    if (version not in ("5.1", 6, "6.1", 7) or text_backend != "inductor" or geglu_backend != "triton"
+    if (version not in ("5.1", 6, "6.1", 7, 8, "8.1") or text_backend != "inductor" or geglu_backend != "triton"
             or model.config.hidden_size not in (320, 448, 576)
             or (previous is not None and previous.get("canon_backend") != "triton")
             or torch.are_deterministic_algorithms_enabled()):
@@ -233,7 +244,7 @@ def training_delta(model, version, text_backend, geglu_backend, previous, contex
     """Enable only for a compiled fixed-length training pass, honoring the original run on resume.
     `context` is the length of the text rows, the model's positions unless long book rows
     ([books] context) make those longer; the long rows keep the PyTorch recurrence."""
-    if (version not in ("6.1", 7) or text_backend != "inductor" or geglu_backend != "triton"
+    if (version not in ("6.1", 7, 8, "8.1") or text_backend != "inductor" or geglu_backend != "triton"
             or torch.version.hip is not None or model.config.head_dim != 64
             or (context or model.config.max_position_embeddings) != 512
             or (previous is not None and previous.get("delta_backend") != "triton")
@@ -248,7 +259,7 @@ def training_delta(model, version, text_backend, geglu_backend, previous, contex
 
 def text_ce_backend(version, vocab, geglu_backend, previous):
     """Follow the training kernel selection and preserve older runs' loss arithmetic."""
-    if version not in ("4.1", 5, "5.1", 6, "6.1", 7) or vocab != 8192 or geglu_backend != "triton":
+    if version not in ("4.1", 5, "5.1", 6, "6.1", 7, 8, "8.1") or vocab != 8192 or geglu_backend != "triton":
         return "torch"
     return "triton" if previous is None or previous.get("text_ce_backend") == "triton" else "torch"
 
@@ -296,7 +307,7 @@ def check_micro_batch(t: dict) -> None:
 
 
 def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_backend="torch",
-              long_rows=None, span: int = 1):
+              long_rows=None, span: int = 1, eager_short_tail: bool = True):
     """A step's gradients and its loss: the whole batch at once, or with `[train] micro_batch`
     that many rows at a time, each part's loss weighted by its share of the batch's targets.
     The gradient is then the whole batch's (only the rounding of its sums differs), so the
@@ -306,7 +317,8 @@ def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_
     (`[books] context`): each `span` of them, in order, is one long row. They go
     through the model apart from the other rows, which keep their own rows."""
     if long_rows is not None and bool(long_rows.any()):
-        return long_step(model, decoder, batch, t, eos, instruction_mask, long_rows, span, ce_backend)
+        return long_step(model, decoder, batch, t, eos, instruction_mask, long_rows, span, ce_backend,
+                         eager_short_tail=eager_short_tail)
     micro = micro_rows(t)
     if micro >= len(batch):
         loss, n = text_loss(model, decoder, batch, t["batch"], eos, instruction_mask,
@@ -326,7 +338,8 @@ def text_step(model, decoder, batch, t: dict, eos, instruction_mask=None, *, ce_
     return (summed / total).float(), total
 
 
-def long_step(model, decoder, batch, t: dict, eos, instruction_mask, long_rows, span: int, ce_backend):
+def long_step(model, decoder, batch, t: dict, eos, instruction_mask, long_rows, span: int, ce_backend,
+              *, eager_short_tail: bool = True):
     """`text_step` of a batch with long rows: the short rows in parts of `[train] micro_batch`
     rows (all of them without it), then the long rows, as many a pass as hold that many
     tokens; each part weighted by its share of the batch's targets."""
@@ -339,6 +352,9 @@ def long_step(model, decoder, batch, t: dict, eos, instruction_mask, long_rows, 
     short, long = batch[~long_rows], batch[long_rows].reshape(-1, span * batch.shape[1])
     short_mask = mask[~long_rows] if mask is not None else None
     micro = micro_rows(t)
+    # A partial final batch can introduce a short shape used just once.
+    # Keep full micro-batches and the usual long book rows on the compiled path.
+    tail = eager_short_tail and len(batch) < t["batch"]
     parts = [(short[i:i + micro], short_mask[i:i + micro] if short_mask is not None else None)
              for i in range(0, len(short), micro)]
     wide = max(1, micro // span)
@@ -349,7 +365,8 @@ def long_step(model, decoder, batch, t: dict, eos, instruction_mask, long_rows, 
     for (part, m), n_part in zip(parts, counts):
         if not bool(n_part):
             continue                                    # nothing to learn in these rows
-        loss, n = text_loss(model, decoder, part, len(part), eos, m, ce_backend=ce_backend)
+        expected = micro if tail and part.shape[1] == batch.shape[1] else len(part)
+        loss, n = text_loss(model, decoder, part, expected, eos, m, ce_backend=ce_backend)
         (loss * (n / total)).backward()
         summed += loss.detach().to(torch.float64) * n
     return (summed / total).float(), total
@@ -804,6 +821,10 @@ def main() -> None:
                         help="retain vg3: its tokenizer, which splits some decisive words, and its id")
     legacy.add_argument("--legacy-vg3.1", dest="legacy_vg31", action="store_true",
                         help="retain the vg3.1 decoder, whole-word tokenizer and run id")
+    legacy.add_argument("--legacy-vg8", action="store_true",
+                        help="train vg8 with compiled short slices in partial mixed batches")
+    legacy.add_argument("--legacy-vg7", action="store_true",
+                        help="train the vg7 decoder without the Binding attention head")
     legacy.add_argument("--legacy-vg6.1", dest="legacy_vg61", action="store_true",
                         help="train the vg6.1 decoder without conditional FFN reuse")
     legacy.add_argument("--legacy-vg6", action="store_true", help="retain the original vg6 training arithmetic and id")
@@ -856,7 +877,7 @@ def main() -> None:
         legacy_vg = dict(legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3,
                          legacy_vg31=a.legacy_vg31, legacy_vg4=a.legacy_vg4, legacy_vg41=a.legacy_vg41,
                          legacy_vg5=a.legacy_vg5, legacy_vg51=a.legacy_vg51, legacy_vg6=a.legacy_vg6,
-                         legacy_vg61=a.legacy_vg61)
+                         legacy_vg61=a.legacy_vg61, legacy_vg7=a.legacy_vg7, legacy_vg8=a.legacy_vg8)
         code_version = common.arch_version(m["arch"], **legacy_vg)
     except ValueError as e:
         ap.error(str(e))
@@ -888,6 +909,11 @@ def main() -> None:
         ap.error(f"books.context needs train.batch to be a whole number of its rows ({book_span})")
     if book_span > 1 and cfg.get("skills"):
         ap.error("books.context above the model's context does not take the skill stream yet")
+    long_records = bool(use_books and book_cfg.get("records"))
+    if long_records and book_span == 1:
+        ap.error("books.records needs books.context above the model's context")
+    # the longest record train keeps: one of a long row, where those rows take the corpus's records
+    longest = book_span * m["context"] if long_records else m["context"]
     steps = None if (a.smoke or a.epochs) else (t["plateau"]["max_steps"] if t.get("plateau") else t.get("steps"))
     if use_books and steps and (not book_cfg["fixed_rows"] or book_cfg["schedule"] not in ("mixed", "none")):
         ap.error("a step budget needs the fixed-row mixed or none book schedule")
@@ -1005,23 +1031,29 @@ def main() -> None:
     published_train = Counter()
     types = {lang: data.types(lang, levels=levels.get(lang), train_counts=published_train) for lang in langs}
     k_pool = int(d.get("pool") or 0)
+    fresh_pool = bool(d.get("fresh"))
+    if fresh_pool and not k_pool:
+        ap.error("data.fresh draws a pool: set data.pool")
     pool_meta = None
     if k_pool:
-        pool_meta = pool.ensure(langs, k_pool, levels=need_levels)
+        pool_meta = pool.ensure(langs, k_pool, levels=need_levels, fresh=fresh_pool)
         train_all = []
         for lang in langs:
-            texts, kinds = pool.records(version, k_pool, lang)
+            texts, kinds, reads = pool.records(version, k_pool, lang, fresh_pool)
             if need_levels:
-                path = pool.folder(version, k_pool) / lang / "layers.json"
+                path = pool.folder(version, k_pool, fresh_pool) / lang / "layers.json"
                 if common.sha256(path) != pool_meta["sha256"][f"{lang}/layers.json"]:
                     raise SystemExit(f"{path}: pool layers changed")
                 extra = common.read_json(path)
                 start = pool_meta["languages"][lang]["release_train"]
                 levels[lang].update((s.strip("\n"), v) for s, v in zip(texts[start:], extra, strict=True))
-            train_all += data.encode(tok, lang, "train", kinds, texts)
+            encoded = data.encode(tok, lang, "train", kinds, texts)
+            for r in encoded:
+                r.reads = reads[r.index]
+            train_all += encoded
     else:
         train_all = [r for lang in langs for r in data.encode(tok, lang, "train", types[lang])]
-    fit = data.fitting(train_all, m["context"])
+    fit = data.fitting(train_all, longest)
     inventory = common.stats()["languages"]
     usage = Coverage([inventory[code] for code in langs], train_all, fit, (state or {}).get("coverage"),
                      partial=state is not None and "coverage" not in state, published_train=published_train)
@@ -1043,7 +1075,7 @@ def main() -> None:
     # as many as a run on the release reads in as many steps, not one epoch's questions K times.
     spread = k_pool if periodic and k_pool and pins else 1
     if k_pool:
-        repeated = pool.FIXED & {r.type for r in fit}
+        repeated = pool.fixed(fresh_pool) & {r.type for r in fit}
         if spread > 1:
             repeated -= {"access"}
         weights = {**{kind: k_pool for kind in repeated}, **weights}
@@ -1070,8 +1102,8 @@ def main() -> None:
         static = static[::50]
 
     replacements = {}
-    # vg6.1 already rotated structured records. Keep that recipe when reproducing it.
-    fixed_structured = a.legacy_qwen3 or any(v for k, v in legacy_vg.items() if k != "legacy_vg61")
+    # Keep the structured record rotation introduced with vg6.1.
+    fixed_structured = a.legacy_qwen3 or any(v for k, v in legacy_vg.items() if k not in ("legacy_vg61", "legacy_vg7", "legacy_vg8"))
     if structured_stream.automatic(cfg, a.config, legacy=fixed_structured,
                                    previous=before if state is not None else None):
         static, replacements = structured_stream.replace(static, tok, a.seed, m["context"], layouts)
@@ -1095,7 +1127,7 @@ def main() -> None:
     # every 20th record of train, read as valid is: the gap between them is what was memorized;
     # a fresh pool's train is K times larger, so its stride grows until it holds no more than valid
     for lang in langs:
-        trained = [r for r in safe if r.lang == lang and weights.get(r.type, 1)
+        trained = [r for r in safe if r.lang == lang and weights.get(r.type, 1) and r.size + 1 <= m["context"]
                    and not (lang in replacements and r.type == structured_stream.TYPE)]
         sets[(lang, "train")] = trained[::max(20, len(trained) // max(1, len(sets[(lang, "valid")])))]
     if a.smoke:
@@ -1124,7 +1156,7 @@ def main() -> None:
             epochs = len(step_counts(rows_before_books, t["batch"], epochs, steps))
         schedule = data.BookSchedule(train_recs, corpus.train, book_cfg, epochs, m["context"], a.seed, tok, layouts,
                                      epoch_records=epoch_records if rotations or fresh_structured or replacements else None,
-                                     span=book_span)
+                                     span=book_span, records=long_records, eos=eos)
         print(f"books: {schedule.meta}", flush=True)
     skill_tests = stream.tests(16 if a.smoke else int(cfg["skills"].get("eval_records", 512))) if stream else {}
     prompts = samples.prompts(langs, types, 2 if a.smoke else samples.PER_LANG)
@@ -1249,7 +1281,7 @@ def main() -> None:
                        if rotations else {}),
                     **({"books": {**corpus.meta, **schedule.meta}} if schedule else {}),
                     **({"weights": weights} if weights else {}),
-                    **({"pool": {"k": k_pool, "sha256": pool_meta["sha256"],
+                    **({"pool": {"k": k_pool, **({"fresh": True} if fresh_pool else {}), "sha256": pool_meta["sha256"],
                                  "languages": {lang: pool_meta["languages"][lang] for lang in langs}}}
                        if pool_meta else {}),
                     **({"first": first, "first_tokens": sum(r.size for p in first_recs for r in p)}
@@ -1282,12 +1314,14 @@ def main() -> None:
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
-    if common.network(m["arch_version"]) in (3, 4, 5, 6, 7):
+    if common.network(m["arch_version"]) in (3, 4, 5, 6, 7, 8):
         c = model.config
-        info["decoder_shape"] = dict(hidden_size=c.hidden_size, layers=c.num_hidden_layers,
+        info["decoder_shape"] = dict(hidden_size=c.hidden_size, layers=c.block_count,
                                      heads=c.num_attention_heads, head_dim=c.head_dim, ffn_widths=c.ffn_widths)
         if c.delta_rank:
             info["decoder_shape"]["delta_rank"] = c.delta_rank
+            if c.binding_rank:
+                info["decoder_shape"]["binding_rank"] = c.binding_rank
             if c.refine:
                 info["decoder_shape"]["refine_layer"] = c.delta_slots[-1]
             if c.dual_delta:
@@ -1347,8 +1381,8 @@ def main() -> None:
         append_jsonl(metrics, row)
         print(f"  eval epoch {epoch}: train bpc {results['train/mean']['bpc']:.4f}  "
               f"valid bpc {results['valid/mean']['bpc']:.4f} "
-              f"answers {results['valid/mean']['accuracy']:.3f}  probe bpc {results['probe/mean']['bpc']:.4f} "
-              f"answers {results['probe/mean']['accuracy']:.3f}"
+              f"answers {evaluate.answer_rates(results['valid/mean'])}  probe bpc {results['probe/mean']['bpc']:.4f} "
+              f"answers {evaluate.answer_rates(results['probe/mean'])}"
               + (f"  skills {found['passed']}/{found['total']} at 90%" if stream else ""), flush=True)
         return results, scored
 
@@ -1444,7 +1478,7 @@ def main() -> None:
                 mask[:len(keep)] = keep
             added += padding.fill(seqs_cpu[:upto], mask, eligible, eos, f"epoch-{epoch}", trace=trace)
             keep = mask
-        instruction_mask = keep.to(device) if keep is not None else None
+        instruction_mask = keep
         if added:
             if stream and stream.lazy:
                 corpus_tokens[epoch - 1] += added
@@ -1454,12 +1488,14 @@ def main() -> None:
                     original = round(fill * seqs_cpu.numel())
                     skill_shares[epoch - 1] *= original / max(1, original + added)
                 fill += added / seqs_cpu.numel()
-        seqs = seqs_cpu.long().to(device)
+        # The epoch stays in host memory and each step takes its rows to the GPU, so the GPU
+        # holds the model and one batch whatever the epoch's length: a fresh pool's epoch is K
+        # of the release's (training/README.md#fresh-pools).
+        seqs = seqs_cpu
         long_at = None
         if book_span > 1 and schedule:
             long_at = torch.zeros(len(seqs_cpu), dtype=torch.bool)
             long_at[schedule.long_rows(epoch - 1)] = True
-            long_at = long_at.to(device)
         del seqs_cpu
         epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0
         for b in range(next_batch if epoch == done_epochs + 1 else 0, end, t["batch"]):
@@ -1467,16 +1503,17 @@ def main() -> None:
                 break
             if stream and stream.lazy:          # the skill rows this batch reads, drawn by the latest weights
                 for places, rows in stream.due(epoch - 1, b + t["batch"]):
-                    seqs[places.to(device)] = rows.long().to(device)
+                    seqs[places.cpu()] = rows.cpu().to(seqs.dtype)
                     lazy_tokens[epoch - 1] += int((rows >= 0).sum())
-            batch = seqs[b:b + t["batch"]]
-            keep_rows_mask = instruction_mask[b:b + len(batch)] if instruction_mask is not None else None
+            batch = seqs[b:b + t["batch"]].to(device).long()
+            keep_rows_mask = (instruction_mask[b:b + len(batch)].to(device)
+                              if instruction_mask is not None and b < len(instruction_mask) else None)
             rate = text_lr_at(step, total_steps, t, counts, plan.get("boost"))
             for group in opt.param_groups:
                 group["lr"] = rate
             loss, n = text_step(model, decoder, batch, t, eos, keep_rows_mask, ce_backend=ce_backend,
-                                long_rows=long_at[b:b + len(batch)] if long_at is not None else None,
-                                span=book_span)
+                                long_rows=long_at[b:b + len(batch)].to(device) if long_at is not None else None,
+                                span=book_span, eager_short_tail=m["arch_version"] == "8.1")
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()
             opt.zero_grad(set_to_none=True)
@@ -1570,7 +1607,7 @@ def main() -> None:
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
                                         contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
-                                        ema=common.network(m["arch_version"]) in (3, 4, 5, 6, 7), usage=usage)
+                                        ema=common.network(m["arch_version"]) in (3, 4, 5, 6, 7, 8), usage=usage)
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
@@ -1688,7 +1725,7 @@ def main() -> None:
             "probe": results["probe/mean"],
             **({"skills": info["result"]["skills"]} if final_skills else {})})
     print(f"done in {seconds / 60:.1f} min: valid bpc {results['valid/mean']['bpc']:.4f}, "
-          f"answers {results['valid/mean']['accuracy']:.3f}; best epoch {best_epoch}", flush=True)
+          f"answers {evaluate.answer_rates(results['valid/mean'])}; best epoch {best_epoch}", flush=True)
     if final_skills:
         print(skills_report(final_skills, stream.passed), flush=True)
     if skills_chat:

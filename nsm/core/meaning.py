@@ -54,7 +54,7 @@ from functools import cache
 from pathlib import Path
 
 from nsm.concepts import Concepts
-from nsm.core import yamlio
+from nsm.core import draws, yamlio
 from nsm.core.realize import Language
 
 LANGS = Path(__file__).resolve().parent.parent / "langs"
@@ -221,7 +221,7 @@ def frame(lang: Language, shape: str, key: str) -> str:
     id or a word of its `also`) every time."""
     frames = lang.meaning[shape]
     frames = [frames] if isinstance(frames, str) else frames
-    return frames[zlib.crc32(f"{key}:{shape}".encode("utf-8")) % len(frames)]
+    return frames[zlib.crc32(draws.key(f"{key}:{shape}").encode("utf-8")) % len(frames)]
 
 
 def frames(lang: Language, shape: str, form: str = "") -> list[str]:
@@ -238,7 +238,7 @@ def noun_frame(lang: Language, entry: Entry) -> str:
     same wording for it every time."""
     shape = "who" if entry.who else "what"
     found = frames(lang, shape, entry.form)
-    said = found[zlib.crc32(f"{entry.id}:{shape}".encode("utf-8")) % len(found)]
+    said = found[zlib.crc32(draws.key(f"{entry.id}:{shape}").encode("utf-8")) % len(found)]
     said = said.format(**{shape: entry.who or entry.what})
     # the euphony the answer gets too, where the language asks for it
     # (`meaning.euphony`): «Qu'est-ce qu'un abri ?»

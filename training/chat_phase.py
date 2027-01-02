@@ -186,7 +186,7 @@ def main() -> None:
     chat_steps, tokens = chat_phase(model, opt, train_recs, tok, eos, m["context"], src["seed"] + 7919,
                                     steps, t, lr_schedule(a.lr, steps), metrics, 0, 0, 0,
                                     instruction_rate=rate, languages=langs, instruction_stats=stats,
-                                    ema=common.network(arch_version) in (3, 4, 5, 6, 7))
+                                    ema=common.network(arch_version) in (3, 4, 5, 6, 7, 8))
     if stats:
         info["dataset"]["chat_instructions"] = stats
     seconds = time.perf_counter() - start
@@ -228,8 +228,8 @@ def main() -> None:
             "probe": results["probe/mean"]})
     v, c = results["valid/mean"], chat_results["valid/mean"]
     print(f"done in {seconds / 60:.1f} min: valid answers in the corpus format "
-          f"{before['valid/mean']['accuracy']:.3f} → {v['accuracy']:.3f}, in the template "
-          f"{before_chat['valid/mean']['accuracy']:.3f} → {c['accuracy']:.3f}", flush=True)
+          f"{evaluate.answer_rates(before['valid/mean'])} → {evaluate.answer_rates(v)}, in the template "
+          f"{evaluate.answer_rates(before_chat['valid/mean'])} → {evaluate.answer_rates(c)}", flush=True)
 
 
 if __name__ == "__main__":

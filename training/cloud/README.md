@@ -49,7 +49,11 @@ New config runs train with [Value + Gated Attention](../README.md#value--gated-a
 at every size. To reproduce the legacy Qwen3 decoder add `legacy_qwen3: true`
 to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks
 the separate `-qwen3v1` name. Every run's name ends with its decoder and
-version. New runs use [`-vg7`](../README.md#vg7). To continue a vg6.1 run,
+version. New runs use [`-vg8.1`](../README.md#vg81). To continue a vg8 run,
+set `legacy_vg8: true` on its original config row. The agent passes
+`--legacy-vg8` to retain the original mixed-batch policy. To continue a vg7 run,
+set `legacy_vg7: true` on its original config row. The agent passes
+`--legacy-vg7` and keeps the decoder without Binding. To continue a vg6.1 run,
 set `legacy_vg61: true` on its original config row. The agent passes
 `--legacy-vg6.1` and keeps the decoder without Refine. To continue a vg6 run,
 set `legacy_vg6: true` on its config row. The agent passes `--legacy-vg6`
@@ -201,7 +205,7 @@ for how much. Copy it to try something else (`python -m training.cloud up my.yml
 | `max_price` | dollars an hour per machine, at most. |
 | `budget` | dollars for the whole launch. When it is spent, results are taken home and the machines are destroyed. |
 | `max_hours` | each machine stops itself after this long, even if the launcher on your computer is gone. |
-| `offer` | what a host must have: `reliability`, `inet_down` (Mbit/s), `cpu_cores`, `cuda` (highest CUDA its driver runs), `verified`, and the `disk` to rent in GB. |
+| `offer` | what a host must have: `reliability`, `inet_down` (Mbit/s), `cpu_cores`, `cuda` (highest CUDA its driver runs), `verified`, the `disk` to rent in GB and, optionally, `cpu_ram`, its memory in GB (a run on a fresh pool holds several times the release's records). |
 | `exclude_countries` | countries whose hosts are never rented (`CN`: Docker Hub is too slow from there). |
 | `boot_minutes` | a machine that is not running the code by then is dropped, and another one is rented. Its host is skipped by every launch for a day (`checkpoints/_cloud/bad_hosts.json`). |
 | `price_slack` | among offers at most this much dearer per unit of work than the cheapest (0.15: 15%), the one with the fastest link is rented. |

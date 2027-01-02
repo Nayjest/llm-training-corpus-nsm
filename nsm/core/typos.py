@@ -27,9 +27,9 @@ word, by one slip.
 
 from __future__ import annotations
 
-import random
 import re
 from functools import cache
+from nsm.core import draws
 
 SLIP = 0.2                 # of the typed questions, how many have one slip
 TYPED = 0.25               # stories and talks: how often a record's questions are typed
@@ -81,14 +81,19 @@ def eligible(text: str, frame: frozenset[str]) -> list[int]:
 
 
 def slipped(text: str, frame: frozenset[str], key: str, words: frozenset[str] = frozenset(),
-            ends: bool = False) -> str:
+            ends: bool = False, euphonic=None) -> str:
     """The typed question as typed: one time in SLIP with one slip in one
     of its frame words, drawn from `key` (the record) alone; never a slip
     that is a word itself (`words`, the language's `lexicon`): "what"
     is not "hat". `ends` — the word keeps its first and last letters,
     where names are put in after the slip: the euphony chooses again
-    next to them, and «попросив у Павла» is «попросви в Павла»."""
-    rng = random.Random(f"slip:{key}")
+    next to them, and «попросив у Павла» is «попросви в Павла».
+    `euphonic` — the language's euphony (`Language._euphonic`): a slip
+    that would leave a euphonic question one the euphony changes
+    («de ofotball» for «de football») is drawn again among those that do
+    not, since the names put in later are fitted only into a euphonic
+    line («qu'Émilie», not «que Émilie»)."""
+    rng = draws.rng(f"slip:{key}")
     if rng.random() >= SLIP:
         return text
     places = eligible(text, frame)
@@ -102,7 +107,17 @@ def slipped(text: str, frame: frozenset[str], key: str, words: frozenset[str] = 
              and (not ends or (v[0], v[-1]) == (said[i][0], said[i][-1]))]
     if not clean:
         return text
-    said[i] = rng.choice(clean)
+    chosen = rng.choice(clean)
+    if euphonic is not None and euphonic(text) == text:
+        def keeps(v: str) -> bool:
+            line = " ".join([*said[:i], v, *said[i + 1:]])
+            return euphonic(line) == line
+        if not keeps(chosen):
+            fine = [v for v in clean if keeps(v)]
+            if not fine:
+                return text
+            chosen = fine[rng.randrange(len(fine))]
+    said[i] = chosen
     return " ".join(said)
 
 
@@ -186,12 +201,13 @@ def typed(lang, text: str, key: str, always: bool = False, slips: bool = True) -
     The text and the answers stay as written. `always` — typed whatever
     the draw; `slips` — with no slips, as the validator reads them back."""
     from nsm.core.realize import casual
-    if not always and random.Random(f"typed:{key}").random() >= TYPED:
+    if not always and draws.rng(f"typed:{key}").random() >= TYPED:
         return text
     frame, words = asked(lang.code), lexicon(lang.code)
     lines = text.split("\n")
     for n, line in enumerate(lines):
         if line.startswith("> "):
             said = casual(line[2:])
-            lines[n] = "> " + (slipped(said, frame, f"{key}:{n}", words, ends=True) if slips else said)
+            lines[n] = "> " + (slipped(said, frame, f"{key}:{n}", words, ends=True, euphonic=lang._euphonic)
+                               if slips else said)
     return "\n".join(lines)

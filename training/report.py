@@ -760,6 +760,26 @@ def write_table(name: str, title: str, lines: list[str], note: str = "") -> None
     (TABLES / f"{name}.md").write_text("\n".join(body) + "\n", encoding="utf-8", newline="\n")
 
 
+def answer_table(found: list[dict]) -> list[str]:
+    """Split answer quality from termination without relabeling historical runs."""
+    rows = []
+    for r in found:
+        for layout, field in (("corpus", "results"), ("chat", "results_chat")):
+            for split in ("valid", "probe"):
+                stats = r["summary"].get(field, {}).get(f"{split}/mean", {})
+                if "reply_accuracy" not in stats:
+                    continue
+                values = [stats.get(key) for key in
+                          ("accuracy", "reply_accuracy", "content_accuracy", "ending_accuracy")]
+                scores = " | ".join("—" if v is None else f"{100 * v:.1f}%" for v in values)
+                rows.append(f"| [{r['id']}](runs/{r['id']}/) | {layout} | {split} | {scores} |")
+    if not rows:
+        return []
+    return ["", "### [Answers and endings](#answer-metrics)", "",
+            "| run | layout | split | strict | reply | content | ending |",
+            "|---|---|---|---:|---:|---:|---:|", *rows]
+
+
 def readme_runs(found: list[dict]) -> None:
     path = HERE / "README.md"
     text = path.read_text(encoding="utf-8")
@@ -772,6 +792,7 @@ def readme_runs(found: list[dict]) -> None:
                     f"{r['dataset']['version']} | {r['train_seconds'] / 60:.0f} | {s['valid/mean']['bpc']:.3f} | "
                     f"{100 * s['valid/mean']['accuracy']:.1f}% | {100 * s['probe/mean']['accuracy']:.1f}% | "
                     + (f"{bench['all']['passed']}/{bench['all']['total']}" if bench else "—") + " |")
+    rows.extend(answer_table(found))
     cognitive = [(r["id"], r["summary"]["book_cognition_v2"]) for r in found if "book_cognition_v2" in r["summary"]]
     if cognitive:
         rows += ["", "### [Book cognition v2](../bench/books/README.md)", "",

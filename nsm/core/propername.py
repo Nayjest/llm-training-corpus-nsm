@@ -59,7 +59,7 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from nsm.core import names
+from nsm.core import draws, names
 from nsm.core.realize import Language, listed, opened
 
 KINDS = ("parts", "family", "case", "address")
@@ -222,7 +222,7 @@ def two_parents(lang: Language) -> bool:
 def draw(lang: Language, kind: str, i: int) -> Record:
     """The i-th record of a kind: genders, orders, roles and styles in
     turn, the names and the rest drawn from a seed of its own."""
-    rng = random.Random(f"propername:{kind}:{i}")
+    rng = draws.rng(f"propername:{kind}:{i}")
     said = section(lang, kind)
     taken: set[str] = set()
     g, h = "mf"[i % 2], "mf"[i // 2 % 2]

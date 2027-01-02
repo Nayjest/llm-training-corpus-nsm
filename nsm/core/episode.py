@@ -103,6 +103,7 @@ from dataclasses import dataclass, replace
 
 from nsm.core.names import PEOPLE, gender, person
 from nsm.core.realize import Language
+from nsm.core import draws
 
 KINDS = ("detour", "irony")
 RECORDS = 144             # records of each kind: each errand twenty-four times
@@ -364,7 +365,7 @@ def made() -> tuple[Record, ...]:
     out = []
     for kind in KINDS:
         given = Counter()
-        out += [_draw(random.Random(f"episode:{kind}:{i}"), kind, given, i) for i in range(RECORDS)]
+        out += [_draw(draws.rng(f"episode:{kind}:{i}"), kind, given, i) for i in range(RECORDS)]
     return tuple(out)
 
 

@@ -9,7 +9,7 @@ import torch
 from transformers import AutoConfig, AutoModelForCausalLM, Qwen3Config, Qwen3ForCausalLM
 
 from training.common import DECODERS, backend, longest_row, network
-from training.value_gated import Refine, ValueGatedConfig, ValueGatedForCausalLM, from_qwen3
+from training.value_gated import Binding, Refine, ValueGatedConfig, ValueGatedForCausalLM, from_qwen3
 
 # Install the local implementation for both local and Hub inference. Include
 # the standalone definition in new exports for readers without this package.
@@ -80,19 +80,21 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     gated = m["arch"] == "value_gated"
     version = m.get("arch_version", DECODERS["value_gated"][1]) if gated else None
     widths = None
-    if network(version) in (3, 4, 5, 6, 7):              # vg3.1 builds vg3's network (common.NETWORKS)
+    if network(version) in (3, 4, 5, 6, 7, 8):              # vg3.1 builds vg3's network (common.NETWORKS)
         m, widths = vg3_shape(m, vocab)
     model = Qwen3ForCausalLM(config_of({"model": m, "books": cfg.get("books")}, vocab, eos))
     if gated:
-        if network(version) not in (1, 2, "2.1", 3, 4, 5, 6, 7):
+        if network(version) not in (1, 2, "2.1", 3, 4, 5, 6, 7, 8):
             raise ValueError(f"Unknown Value + Gated version {version}")
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
-        if network(version) in (4, 5, 6, 7):
-            _install_delta(model, dual=network(version) in (6, 7))
-        if network(version) in (5, 6, 7):
+        if network(version) in (4, 5, 6, 7, 8):
+            _install_delta(model, dual=network(version) in (6, 7, 8))
+        if network(version) in (5, 6, 7, 8):
             _install_canon(model)
-        if network(version) == 7:
+        if network(version) in (7, 8):
             _install_refine(model)
+        if network(version) == 8:
+            _install_binding(model)
     return prepare(model, cfg["model"])
 
 
@@ -135,6 +137,21 @@ def _install_refine(model: ValueGatedForCausalLM) -> None:
     model.model.refine = Refine(cfg.hidden_size).to(layers[0].gate)
     i = max(range(len(layers)), key=cfg.ffn_widths.__getitem__)
     _narrow(layers[i], cfg, i, 8)
+
+
+@torch.no_grad()
+def _install_binding(model: ValueGatedForCausalLM) -> None:
+    """Each eight-channel GEGLU slice funds six channels in all four projections."""
+    cfg, layers = model.config, model.model.layers
+    slices = min(8, sum(f // 8 - 1 for f in cfg.ffn_widths))
+    if not slices:
+        raise ValueError("Insufficient FFN width for Binding")
+    cfg.binding_rank = slices * 6
+    cfg.num_hidden_layers += 1  # Transformers counts every cache layer, including the final read.
+    model.model.binding = Binding(cfg.hidden_size, cfg.binding_rank).to(layers[0].gate)
+    for _ in range(slices):
+        i = max(range(len(layers)), key=cfg.ffn_widths.__getitem__)
+        _narrow(layers[i], cfg, i, 8)
 
 
 def _narrow(layer, cfg, index, removed):

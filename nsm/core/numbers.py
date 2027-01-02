@@ -86,6 +86,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from nsm.core.realize import Language, listed
+from nsm.core import draws
 
 KINDS = ("power", "root", "fraction", "line", "pythagoras", "trig", "angles")
 RECORDS = 60              # records of each kind
@@ -498,7 +499,7 @@ def _made() -> tuple[Record, ...]:
     out = []
     for kind in KINDS:
         for i in range(RECORDS):
-            rng = random.Random(f"numbers:{kind}:{i}")
+            rng = draws.rng(f"numbers:{kind}:{i}")
             if kind in ("line", "trig"):
                 out.append({"line": _line, "trig": _trig}[kind](rng))
                 continue
