@@ -28,6 +28,24 @@ class Mix(unittest.TestCase):
     def test_no_weights_is_the_records_as_they_are(self):
         self.assertEqual(data.mixed(self.recs, {}), self.recs)
 
+    def test_booking_counts_reach_the_answer_loss(self):
+        from nsm import booking_release
+        from training import tokenizer
+
+        group = next(items for part, _, items in booking_release.groups("uk", 0)
+                     if part == "train" and len(items) == 6)
+        tok = tokenizer.load("bpe8k-de-en-es-fr-pl-uk-d0.36.0-chat-digits")
+        counts = {i.text: i.type for i in group[4:]}
+        records = data.encode(tok, "uk", "train", counts, list(counts))
+        selected = data.mixed(data.fitting(data.training_sources(records, False), 512), {})
+        self.assertEqual(len(selected), 2)
+        for layout in ("corpus", "chat"):
+            for record in selected:
+                seqs, _, mask = data.packed([record], 512, data.eos_id(tok), 7, 0,
+                                            tok, {layout: 1.0}, answer_only=True)
+                reply = tok.decode(seqs[mask.bool()].tolist(), skip_special_tokens=True)
+                self.assertEqual(reply.strip(), record.text.rsplit("\n< ", 1)[1])
+
     def test_weight_zero_leaves_a_type_out(self):
         got = data.mixed(self.recs, {"symbolic": 0})
         self.assertEqual([r.index for r in got], [0, 2, 4])

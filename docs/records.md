@@ -138,8 +138,16 @@ Each pair varies one policy, the order of two requests, one decision
 or one party size. The planner retains a pair only if one applicant's
 status changes and an independent question has the same answer.
 The [reader](../nsm/booking_text.py) reconstructs the list from the
-displayed text and checks both answers. Each question is published
-separately. The following two requests would trade places in the
+displayed text and checks every answer. When the two lists finish with
+different numbers of free places, the [release](../nsm/booking_release.py)
+also asks the same count question on both sides. For example, after a
+cancellation a group of two may be the only booking in a class of seven.
+The next group of five fits exactly, leaving zero places. If the first
+group needs three places instead, the group of five has to wait and
+four places remain free.
+
+Each question is a separate record. All four or six records stay in
+the same split. The following two requests would trade places in the
 partner story, putting Elizabeth on the waiting list.
 
 ```text
