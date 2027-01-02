@@ -13,6 +13,19 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.40.0 - 2027-01-02
+
+`shape` draws on grids of 20, 28 and 36 cells a side instead of 64, 80
+and 100. A cell is about a token, so a record is now 500 to 1,500 tokens
+and a run reads it in a row of 2,048 (`[books] records`). Before, every
+`shape` record was 4,000 to 10,000 tokens and no row took it. The point P
+keeps a margin from the lines that grows with the grid.
+
+A typed question's slip that would make the euphony change the word
+next to it is drawn again. In French this gives «est-ce qu'Emilie va dans
+une école de musiquee» where 0.39.0 had «est-ce que Emilie va dans une
+école de umsique». A few records of each language change.
+
 ## 0.39.0 - 2027-01-02
 
 Each language gains 320 pairs of waiting-list stories in `composed`.
