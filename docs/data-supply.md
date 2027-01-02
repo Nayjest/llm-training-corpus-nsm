@@ -84,7 +84,7 @@ Measured on the pool of 5 of datasets 0.39.0 (`python -m training.pool 5 --fresh
 | science | 117 | 274 | 1.50 | 282 | partly drawn | 16 things, 2 traits |
 | words | 1,219 | 2,315 | 1.73 | 2,193 | partly drawn | 62 objects, 65 verbs, one scene per scenario |
 | application | 568 | 937 | 1.89 | 937 | partly drawn | 114 hand-written passages; only distractors and order drawn |
-| known | 2,863 | 3,911 | 2.11 | 3,870 | partly drawn | 50 countries and 11 rivers in 5 wordings each, the checks sampled |
+| known | 2,863 | 3,910 | 2.11 | 3,870 | partly drawn | 50 countries and 11 rivers in 5 wordings each, the checks sampled |
 | about | 1,752 | 2,272 | 2.18 | 2,275 | partly drawn | 486 cards, 50 countries, 189 facts, each in a fixed set of asks |
 | meaning | 13,673 | 7,477 | 3.23 | 7,935 | bounded | about 3,000 cards, each in a fixed set of asks |
 | vocabulary | 2,436 | 89 | 4.82 | 103 | bounded | one question per fact of 2,573 senses |
@@ -93,7 +93,7 @@ Measured on the pool of 5 of datasets 0.39.0 (`python -m training.pool 5 --fresh
 <!-- supply:end -->
 
 Over all these types, four passes add 59% of what a full renewal would:
-137,356 Ukrainian records where 231,900 would renew every one (59.5% in
+137,355 Ukrainian records where 231,900 would renew every one (59.5% in
 English). Most of what still repeats is `meaning`, `vocabulary`, `clock`
 and `calendar`.
 
