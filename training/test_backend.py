@@ -33,6 +33,7 @@ class BackendTests(unittest.TestCase):
                 coverage = "" if capped else "-full1"
                 longest = common.longest_row(cfg)                    # long book rows, as in the release sizes
                 long = f"-long{longest}" if longest != common.context_of(cfg) else ""
+                long += "-longrec" if books.get("records") else ""    # the corpus's long records too
                 self.assertIn(f"-mixed{coverage}{suffix}{long}-inplace0.5", default["name"])
                 self.assertEqual(books.get("supplement"), supplement)
                 with patch.object(common, "stats", return_value={"version": "0.28.0"}):
