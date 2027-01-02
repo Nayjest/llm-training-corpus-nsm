@@ -26,6 +26,18 @@ token changes. Sparse evaluation can select a different row count,
 which can alter rounding. Check that the top token stays the same and
 that the largest absolute difference stays below 0.000005.
 
+## Matched inputs
+
+From the same one-epoch pack, take complete batches at evenly spaced
+midpoints in order. Each model sees 2,500 of 6,761 text steps, including
+9,245 book passages with 2,048 tokens, then 125 of 338 chat steps.
+The resulting inputs have 37,381,884 text and 417,122 chat prediction
+targets. The one-epoch pack delivered 3,196 of 5,358 contrast families
+before sampling. Input SHA-256 including book positions, instruction
+masks and chat targets is
+`9df90c8b3950bfcaf7d5016f5b3a2168591f4d77844f522893ce69d63e00e55a`.
+This measures early learning. Avoid comparing raw scores to a full run.
+
 ## Training throughput
 
 Measure the existing fused GEGLU kernel on the second pass in isolation.
