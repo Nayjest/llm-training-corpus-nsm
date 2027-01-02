@@ -59,7 +59,7 @@ Measured on the pool of 5 of datasets 0.39.0 (`python -m training.pool 5 --fresh
 | people | 1,187 | 4,748 | 1.00 | 4,744 | drawn | 7 kinds of facts about people |
 | propername | 480 | 1,920 | 1.00 | 1,457 | drawn | 128 records of each of 3-4 kinds |
 | relation | 511 | 2,044 | 1.00 | 2,053 | drawn | families of born and kin |
-| shape | 54 | 216 | 1.00 | 228 | drawn | figures and angles on grids of 64-100 (no record fits a row) |
+| shape | 54 | 216 | 1.00 | 228 | drawn | figures and angles at any slope; on grids of 64-100 in 0.39.0, none read |
 | transfer | 722 | 2,888 | 1.00 | 2,877 | drawn | 7 families, 4 note words for two of them |
 | geography | 575 | 2,299 | 1.00 | 2,231 | drawn | 974 country pairs, 21,000 direction chains, 110 river pairs |
 | followup | 1,900 | 7,587 | 1.00 | 7,588 | drawn | 5 shapes of 2-3 people and 8 predicates |
