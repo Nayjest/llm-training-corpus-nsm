@@ -30,6 +30,7 @@ python -m nsm.concepts --audit                # concept cards: closure, levels, 
 python -m unittest nsm.concepts.test_concepts # …and docs/concepts.md is up to date
 python -m unittest nsm.test_docs              # every example in the docs is the corpus
 python -m unittest nsm.test_release           # release tables the same under any hash seed
+python -m unittest nsm.test_booking           # replay the waiting lists from the published wording in all six languages
 python -m unittest nsm.test_forms             # a title, a question first, a list, a table, a summary, a dialogue or a device adds nothing to the text
 python -m nsm.guess                           # questions a reader could answer without the text
 python -m nsm.guess --lang uk --all           # …and every fixed pattern, of each kind

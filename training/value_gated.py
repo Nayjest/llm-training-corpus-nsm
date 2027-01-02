@@ -43,6 +43,7 @@ class ValueGatedConfig(PreTrainedConfig):
     delta_rank: int = 0
     dual_delta: bool = False
     canon: bool = False
+    refine: bool = False  # vg7 reuses the last recurrent layer's FFN on selected tokens.
     tie_word_embeddings: bool = True
     use_cache: bool = True
     bos_token_id: int = 0
@@ -302,6 +303,33 @@ class ValueGatedLayer(nn.Module):
         return x + b.down((F.gelu(gate) if self.geglu else F.silu(gate)) * up), first_v
 
 
+class Refine(nn.Module):
+    """Token-local hard routing to a second application of the same GEGLU.
+
+    The dense training graph has fixed shapes. Use a straight-through
+    gradient for skipped tokens. Eager inference projects selected rows only.
+    No token's decision depends on any other score in the batch or prefix.
+    """
+
+    def __init__(self, width):
+        super().__init__()
+        self.score = nn.Linear(width, 1, bias=False)
+        nn.init.normal_(self.score.weight, std=.02)
+
+    def forward(self, x, block):
+        z = block.ffn_norm(x)
+        prob = self.score(z).float().sigmoid()
+        if self.training:
+            scale = torch.where(prob > .5, prob, prob - prob.detach())
+            gate, up = block.gate_up(z).chunk(2, dim=-1)
+            return x + scale * block.down(F.gelu(gate) * up)
+        slots = (prob.flatten() > .5).nonzero(as_tuple=True)[0]
+        selected = z.flatten(0, 1).index_select(0, slots)
+        gate, up = block.gate_up(selected).chunk(2, dim=-1)
+        update = prob.reshape(-1, 1).index_select(0, slots) * block.down(F.gelu(gate) * up)
+        return x.flatten(0, 1).index_add(0, slots, update.to(x.dtype)).view_as(x)
+
+
 class ValueGatedDecoder(nn.Module):
     def __init__(self, cfg):
         super().__init__()
@@ -309,6 +337,7 @@ class ValueGatedDecoder(nn.Module):
         self.embed_tokens = nn.Embedding(cfg.vocab_size, cfg.hidden_size, cfg.pad_token_id)
         self.layers = nn.ModuleList(ValueGatedLayer(cfg, i) for i in range(cfg.num_hidden_layers))
         self.norm = nn.RMSNorm(cfg.hidden_size, eps=cfg.rms_norm_eps)
+        self.refine = Refine(cfg.hidden_size) if cfg.refine else None
 
     def forward(self, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None,
                 inputs_embeds=None, use_cache=None):
@@ -340,6 +369,8 @@ class ValueGatedDecoder(nn.Module):
         for depth, layer in enumerate(self.layers):
             layer_mask = delta_mask if layer.edit is not None else mask
             x, first_v = layer(x, phases, layer_mask, past_key_values, depth, first_v, delta_mask)
+            if self.refine is not None and depth == cfg.delta_slots[-1]:
+                x = self.refine(x, layer.block)
         return BaseModelOutputWithPast(last_hidden_state=self.norm(x),
                                        past_key_values=past_key_values if use_cache else None)
 

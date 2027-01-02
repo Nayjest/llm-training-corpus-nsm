@@ -998,6 +998,13 @@ are optimiser steps at batch 256.
   recurrent RoPE raised text throughput 2.14% but lost 23 answers on
   average. Adding a local filter before GEGLU lost 9.7 on average.
 
+- **F68. Reuse the last recurrent layer's GEGLU on selected tokens.**
+  In a [short 0.38.0 screen](confirm_sat/README.md#conditional-ffn-reuse-on-0380),
+  vg7 gained 24, 13 and 37 correct replies on S, M and L over vg6.1.
+  Mean text throughput fell 4.36%. One seed and a partial epoch leave
+  the ten-epoch ranking open. Binding gained 12.7 replies on average.
+  Bridge lost 29.3.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -1152,7 +1159,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    recurrent update (F64). [vg6.1](confirm_sat/README.md#vg61-text-training)
    accelerates both recurrent layers in text training (F65). The next
    three decoder trials left vg6.1 ahead on mean chat accuracy (F67).
-   Hold the decoder revision fixed for
+   [vg7](confirm_sat/README.md#conditional-ffn-reuse-on-0380) reuses one
+   feed-forward block conditionally (F68). Check whether the gain holds
+   through full training with long book rows. Hold the decoder revision fixed for
    dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
    Revisit KV sharing if cache size becomes a deployment constraint.

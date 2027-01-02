@@ -13,6 +13,16 @@ before it runs the release, and CI checks the step
 
 Each version is tagged `datasets-v<version>` in git.
 
+## 0.39.0 - 2027-01-02
+
+Each language gains 320 pairs of waiting-list stories in `composed`.
+Changing the priority rule, order of requests, size of a group or a
+decision to withdraw affects one answer and leaves another unchanged.
+Each story states what happens to confirmed places. Questions are
+published separately and a whole event pattern stays in one split.
+The six languages gain 5,760 training records, 1,080 validation records
+and 840 probes. All 684,604 earlier records remain in their original splits.
+
 ## 0.38.0 - 2027-01-01
 
 All six languages gain four grouped types. `roles` changes one fact and
