@@ -102,7 +102,35 @@ class Booking(unittest.TestCase):
                 booking_release.validate_group(code, corpus.loads(corpus.dumps(items))[::-1])
             records = []
             counts = release.add_groups(records, groups, release.Held.of(Language.load(code)))
-            self.assertEqual(counts["composed"], dict(generated=1280, train=960, valid=180, probe=140))
+            self.assertEqual(counts["composed"], dict(generated=1742, train=1302, valid=254, probe=186))
+
+    def test_changed_counts_cover_every_axis(self):
+        axes, splits = Counter(), Counter()
+        for pair, (split, _, rows) in zip(booking.pairs(0, booking_release.COUNT),
+                                         booking_release.groups("en", 0), strict=True):
+            family, axis, plans, _ = pair
+            self.assertEqual(family.split, split)
+            original = [f"{body}\n> {q}\n< {a}" for body, turns in booking_text.render("en", pair, 0)
+                        for q, a in turns]
+            self.assertEqual([r.text for r in rows[:4]], original)
+            left, right = (play(p)[-1].free for p in plans)
+            if left == right:
+                self.assertEqual(len(rows), 4)
+                continue
+            axes[axis] += 1
+            splits[split] += 1
+            for item, n in zip(rows[4:], (left, right), strict=True):
+                self.assertEqual(item.text.rsplit("\n< ", 1)[1], f"{n}.")
+        self.assertEqual(set(axes), set(booking.AXES))
+        self.assertEqual(splits, dict(train=171, valid=37, probe=23))
+
+    def test_missing_or_corrupted_seat_change(self):
+        rows = next(g for _, _, g in booking_release.groups("uk", 0) if len(g) == 6)
+        with self.assertRaisesRegex(ValueError, "missing changed seat count"):
+            booking_release.validate_group("uk", rows[:4])
+        broken = replace(rows[-1], text=rows[-1].text.rsplit("\n< ", 1)[0] + "\n< 99.")
+        with self.assertRaisesRegex(ValueError, "incorrect changed seat count"):
+            booking_release.validate_group("uk", [*rows[:-1], broken])
 
     def test_reject_damaged_records(self):
         _, _, rows = next(booking_release.groups("uk", 5))
