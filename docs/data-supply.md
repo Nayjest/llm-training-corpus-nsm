@@ -41,11 +41,61 @@ run's seed, so any seed gives the release's records again; a seed only
 renames the people, and the release counts two texts that differ in names
 alone as one. A fresh pass (`draws.salted(n)`, nsm/core/draws.py) salts
 every key, so the same generators, with the same shapes and constants,
-make other draws. The table counts what one fresh pass adds to the
+make other draws. The table counts what four fresh passes add to the
 release's training records.
 
 <!-- supply:start -->
+Measured on the pool of 5 of datasets 0.39.0 (`python -m training.pool 5 --fresh`, its `meta.json`): a type's training records in the release, what 4 fresh passes added, and its reads an epoch (5 for a type the passes cannot renew, 1 for one they renew in full). Drawn: the passes added at least 90% of what a full renewal would; bounded: under 20%.
+
+| type | uk release train | uk added by 4 passes | uk reads an epoch | en added | class | what it draws from |
+|---|---:|---:|---:|---:|---|---|
+| conversation | 2,251 | 9,004 | 1.00 | 8,864 | drawn | drawn from pools of the other types |
+| episode | 250 | 1,000 | 1.00 | 992 | drawn | 6 errands, about 600 story shapes |
+| estimate | 282 | 1,128 | 1.00 | 1,139 | drawn | ranges to 99,999 |
+| form | 377 | 1,508 | 1.00 | 1,508 | drawn | 3 forms, one wording each |
+| history | 290 | 1,160 | 1.00 | 1,164 | drawn | 17 events, 650 triples |
+| logic | 908 | 3,632 | 1.00 | 3,640 | drawn | 8 predicates, 4 statement types |
+| mind | 459 | 1,836 | 1.00 | 1,812 | drawn | 8 things, 8 places, 4 boxes, 2-3 people |
+| people | 1,187 | 4,748 | 1.00 | 4,744 | drawn | 7 kinds of facts about people |
+| propername | 480 | 1,920 | 1.00 | 1,457 | drawn | 128 records of each of 3-4 kinds |
+| relation | 511 | 2,044 | 1.00 | 2,053 | drawn | families of born and kin |
+| shape | 54 | 216 | 1.00 | 228 | drawn | figures and angles on grids of 64-100 (no record fits a row) |
+| transfer | 722 | 2,888 | 1.00 | 2,877 | drawn | 7 families, 4 note words for two of them |
+| geography | 575 | 2,299 | 1.00 | 2,231 | drawn | 974 country pairs, 21,000 direction chains, 110 river pairs |
+| followup | 1,900 | 7,587 | 1.00 | 7,588 | drawn | 5 shapes of 2-3 people and 8 predicates |
+| numbers | 397 | 1,581 | 1.00 | 1,595 | drawn | 7 kinds of number questions |
+| predict | 511 | 2,029 | 1.01 | 2,020 | drawn | dominoes, gears, climbs and cycles to ten |
+| steps | 231 | 914 | 1.01 | 907 | drawn | 8 jobs of 4-6 steps, 16 tools |
+| instruct | 808 | 3,193 | 1.01 | 3,116 | drawn | lists, texts, branches and rules of many edits |
+| grid | 233 | 917 | 1.01 | 896 | drawn | 3 points on a grid of 6 |
+| translate | 4,163 | 16,234 | 1.02 | 16,128 | drawn | 2,400 scenes and 2,000 words in 5 other languages |
+| unknown | 750 | 2,876 | 1.03 | 2,870 | drawn | 50 people, 8 predicates |
+| game | 609 | 2,320 | 1.04 | 2,285 | drawn | tic-tac-toe positions, 76 cities, pebble states |
+| figure | 178 | 657 | 1.07 | 674 | drawn | 19 comparisons, 3 likenesses, 7 heaps, 5 scenes, 3 sayings |
+| pretend | 482 | 1,775 | 1.07 | 1,760 | drawn | 50 places and 30 facts, the false values drawn |
+| symbolic | 3,706 | 13,399 | 1.08 | 13,364 | drawn | 104 kinds, 23 of them small tables |
+| explain | 35 | 126 | 1.09 | 125 | drawn | 12 rules in 20 sets |
+| sequence | 611 | 2,004 | 1.17 | 1,960 | partly drawn | 4,903 number rules, letter and pattern rules |
+| spelling | 1,589 | 5,020 | 1.20 | 5,083 | partly drawn | the first names by a hash of 10-16 thousand |
+| hello | 336 | 1,046 | 1.22 | 1,049 | partly drawn | 5 greetings, 8 openers, 4 closers |
+| measure | 101 | 308 | 1.24 | 315 | partly drawn | 5 heavy and 4 long things |
+| arithmetic | 7,729 | 23,400 | 1.24 | 23,401 | partly drawn | sums within ten, the table, halves and parity all used; past ten sampled |
+| program | 477 | 1,312 | 1.33 | 1,308 | partly drawn | 28 domains, some small |
+| science | 117 | 274 | 1.50 | 282 | partly drawn | 16 things, 2 traits |
+| words | 1,219 | 2,315 | 1.73 | 2,193 | partly drawn | 62 objects, 65 verbs, one scene per scenario |
+| application | 568 | 937 | 1.89 | 937 | partly drawn | 114 hand-written passages; only distractors and order drawn |
+| known | 2,863 | 3,911 | 2.11 | 3,870 | partly drawn | 50 countries and 11 rivers in 5 wordings each, the checks sampled |
+| about | 1,752 | 2,272 | 2.18 | 2,275 | partly drawn | 486 cards, 50 countries, 189 facts, each in a fixed set of asks |
+| meaning | 13,673 | 7,477 | 3.23 | 7,935 | bounded | about 3,000 cards, each in a fixed set of asks |
+| vocabulary | 2,436 | 89 | 4.82 | 103 | bounded | one question per fact of 2,573 senses |
+| calendar | 326 | 0 | 5.00 | 0 | bounded | 7 days, 12 months, 4 seasons, every question asked |
+| clock | 1,829 | 0 | 5.00 | 0 | bounded | every full and half hour of a 12-hour dial, every move |
 <!-- supply:end -->
+
+Over all these types, four passes add 59% of what a full renewal would:
+137,356 Ukrainian records where 231,900 would renew every one (59.5% in
+English). Most of what still repeats is `meaning`, `vocabulary`, `clock`
+and `calendar`.
 
 Stories and talks are not in the table: every extra draw gives a new one.
 The last chunk of the release's stories was 98.9% new in Ukrainian and
