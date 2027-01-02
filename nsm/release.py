@@ -442,11 +442,16 @@ def gzipped(text: str) -> int:
     return len(gzip.compress(text.encode("utf-8"), compresslevel=9, mtime=0))
 
 
+def group_adapters():
+    """Generators used by every release, in duplicate resolution order."""
+    from nsm import (booking_release, branch_release, cancellation_release, composed_release,
+                     guided_release, lesson_release, role_release, transfer_release)
+    return (transfer_release, branch_release, role_release, guided_release,
+            composed_release, lesson_release, booking_release, cancellation_release)
+
+
 def release(lang: str, target: int, drawn: Results,
             extra: list[Future], names: Future, seed: int) -> dict:
-    from nsm import (booking_release, branch_release, composed_release, guided_release, lesson_release,
-                     role_release, transfer_release)
-
     held = Held.of(Language.load(lang))
     items, curve = stories(drawn, target)
     sums = build(list(ONE_PASS), lang, 0, 99, seed)
@@ -459,9 +464,8 @@ def release(lang: str, target: int, drawn: Results,
     # told of other people, a story train has is new to probe: it asks
     # whether a name never seen is read as well as a known one
     items += unique(item for item in names.result() if held.named(item.text))
-    adapters = (transfer_release, branch_release, role_release, guided_release,
-                composed_release, lesson_release, booking_release)
-    families = add_groups(items, chain.from_iterable(m.groups(lang, seed) for m in adapters), held)
+    groups = chain.from_iterable(m.groups(lang, seed) for m in group_adapters())
+    families = add_groups(items, groups, held)
     for kind, counts in families.items():
         if not counts.get("train"):
             raise ValueError(f"{lang}: no training records for {kind}: {counts}")
