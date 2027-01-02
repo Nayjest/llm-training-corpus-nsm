@@ -1,0 +1,54 @@
+# Does Binding add to Refine on 0.39.0?
+
+The baseline is vg7 at `fb115292`. This branch holds the experiment
+only. We compare one pair per size, seed 0, on a shared subset of the
+C recipe. Use the same tokenizer, optimizer, long book rows, chat EMA
+and 2,818 chat prompts. Choose the decoder with the higher unweighted
+mean number of correct replies across S, M and L.
+
+## Quality
+
+A 48-channel attention head reads the prefix at the end of the decoder.
+It takes keys after the first recurrent layer and values after the second
+layer's Refine update. Its output projection starts at zero. Removing
+64 GEGLU channels in aligned groups from the widest layers covers the
+four projections exactly. The new head adds one key/value cache.
+
+| Size | vg7 parameters | Binding + Refine parameters |
+| --- | ---: | ---: |
+| S | 8,903,173 | 8,903,173 |
+| M | 17,278,022 | 17,278,022 |
+| L | 36,289,736 | 36,289,736 |
+
+[CPU checks](cpu.json) cover gradient flow, cached decoding and causality.
+The training pass must leave the prefix bit-identical when the last
+token changes. Sparse evaluation can select a different row count,
+which can alter rounding. Check that the top token stays the same and
+that the largest absolute difference stays below 0.000005.
+
+## Training throughput
+
+Measure the existing fused GEGLU kernel on the second pass in isolation.
+The quality runs retain the vg7 arithmetic in both arms. The timing job
+rotates all four variants on one RTX 3090 after 24 warm-up steps per
+variant. Each measurement includes the dense 32 × 512 text pass, loss,
+backward, clipping and AdamW. Check outputs and gradients against vg7.
+Time eight blocks of 24 steps per variant per size. This excludes the
+2,048-token book rows, compilation, generation and chat.
+
+## Reproduce
+
+Run from the root of this study branch.
+
+```sh
+python -m experiments.refine039.check
+NSM_SCREEN=1 python -m experiments.refine039.prepare
+python -m experiments.refine039.subset 2500
+python -m experiments.refine039.lean quality pack
+```
+
+The packaged batches include the per-row book flags, training masks
+and shifted chat targets. The runner verifies the SHA-256 digest of all
+input tensors before training. Run `python -m experiments.refine039.steps`
+for the timing job on a supported CUDA machine. The launcher's `up`
+command rents GPUs and incurs charges.

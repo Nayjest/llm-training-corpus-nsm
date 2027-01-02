@@ -43,6 +43,7 @@ class ValueGatedConfig(PreTrainedConfig):
     delta_rank: int = 0
     dual_delta: bool = False
     canon: bool = False
+    binding: bool = False
     refine: bool = False  # vg7 reuses the last recurrent layer's FFN on selected tokens.
     tie_word_embeddings: bool = True
     use_cache: bool = True
@@ -64,6 +65,8 @@ class ValueGatedConfig(PreTrainedConfig):
         if self.delta_rank:
             for i in self.delta_slots:
                 types[i] = "linear_attention"
+        if self.binding:
+            types.append("full_attention")
         return types
 
     @property
@@ -313,15 +316,21 @@ class Refine(nn.Module):
 
     def __init__(self, width):
         super().__init__()
+        self.use_kernel = False
         self.score = nn.Linear(width, 1, bias=False)
         nn.init.normal_(self.score.weight, std=.02)
 
-    def forward(self, x, block):
+    def forward(self, x, block, kernel=None):
         z = block.ffn_norm(x)
         prob = self.score(z).float().sigmoid()
         if self.training:
             scale = torch.where(prob > .5, prob, prob - prob.detach())
-            gate, up = block.gate_up(z).chunk(2, dim=-1)
+            packed = block.gate_up(z)
+            if (self.use_kernel and kernel is not None and torch.is_grad_enabled()
+                    and packed.is_cuda and packed.dtype == torch.bfloat16 and packed.is_contiguous()
+                    and 0 < packed.shape[0] * packed.shape[1] <= 65535):
+                return x + scale * block.down(kernel(packed))
+            gate, up = packed.chunk(2, dim=-1)
             return x + scale * block.down(F.gelu(gate) * up)
         slots = (prob.flatten() > .5).nonzero(as_tuple=True)[0]
         selected = z.flatten(0, 1).index_select(0, slots)
@@ -338,6 +347,7 @@ class ValueGatedDecoder(nn.Module):
         self.layers = nn.ModuleList(ValueGatedLayer(cfg, i) for i in range(cfg.num_hidden_layers))
         self.norm = nn.RMSNorm(cfg.hidden_size, eps=cfg.rms_norm_eps)
         self.refine = Refine(cfg.hidden_size) if cfg.refine else None
+        self.binding = None
 
     def forward(self, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None,
                 inputs_embeds=None, use_cache=None):
@@ -365,12 +375,19 @@ class ValueGatedDecoder(nn.Module):
             mask = None if dense else create_causal_mask(cfg, x, attention_mask, past_key_values, position_ids)
             delta_mask = attention_mask
         phases = _rotary(position_ids, cfg.head_dim, cfg.rope_theta)
-        first_v = None
+        first_v = keys = payload = None
         for depth, layer in enumerate(self.layers):
             layer_mask = delta_mask if layer.edit is not None else mask
             x, first_v = layer(x, phases, layer_mask, past_key_values, depth, first_v, delta_mask)
             if self.refine is not None and depth == cfg.delta_slots[-1]:
-                x = self.refine(x, layer.block)
+                x = self.refine(x, layer.block, layer.training_geglu)
+            if self.binding is not None:
+                if depth == cfg.delta_slots[0]:
+                    keys = x
+                if depth == cfg.delta_slots[-1]:
+                    payload = x
+        if self.binding is not None:
+            x = x + self.binding(x, keys, payload, mask, past_key_values, len(self.layers))
         return BaseModelOutputWithPast(last_hidden_state=self.norm(x),
                                        past_key_values=past_key_values if use_cache else None)
 

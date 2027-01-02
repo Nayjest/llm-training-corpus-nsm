@@ -791,7 +791,7 @@ def keep_rows(metrics: Path, step: int) -> None:
     metrics.write_text("".join(f"{line}\n" for line in rows), encoding="utf-8", newline="\n")
 
 
-def main() -> None:
+def main(*, collect=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config", type=Path)
     ap.add_argument("--seed", type=int, default=0)
@@ -1368,7 +1368,8 @@ def main() -> None:
     step, tokens, best, best_epoch, done_epochs, next_batch = 0, 0, math.inf, 0, 0, 0
     elapsed = paused = 0.0           # paused: seconds spent evaluating, sampling and saving
     if state is None:
-        eval_row(0, 0, 0)
+        if collect is None:
+            eval_row(0, 0, 0)
     else:
         # a last.pt of before --resume has only the weights, the optimizer, the step and the epoch
         step, done_epochs, next_batch = state["step"], state["epoch"], state["next_batch"]
@@ -1460,6 +1461,12 @@ def main() -> None:
             long_at = torch.zeros(len(seqs_cpu), dtype=torch.bool)
             long_at[schedule.long_rows(epoch - 1)] = True
             long_at = long_at.to(device)
+        if collect is not None:
+            assert not periodic and not (stream and stream.lazy)
+            collect(epoch, seqs_cpu[:end], keep, counts, eos, tok, info, long_at[:end])
+            usage.stop = end
+            del seqs_cpu, seqs
+            continue
         del seqs_cpu
         epoch_evaluates = epoch == epochs or epoch == epochs - 1 or epoch % eval_every == 0
         for b in range(next_batch if epoch == done_epochs + 1 else 0, end, t["batch"]):
