@@ -628,6 +628,46 @@ three sentences or more, within 512 tokens, questions the text
 answers. `python -m nsm.chat` writes any released record in the same
 messages shape, without changing `datasets/`.
 
+## Answer metrics
+
+The standard evaluator prints four scores for the same answers. For a
+visible answer in the corpus format, use **reply**. For comparison with
+older runs, use **strict**. Each score is a fraction in `run.json`,
+`metrics.jsonl` and the evaluation summary. The split mean averages
+languages with a defined score.
+
+| Log label | JSON key | What passes |
+|---|---|---|
+| reply | `reply_accuracy` | All answer tokens followed by the required stop. At the end of a corpus record a single newline also closes the visible answer. |
+| content | `content_accuracy` | All answer tokens through punctuation or the closing fence. The model may still have continued writing. |
+| ending | `ending_accuracy` | The required separator token after the reference answer, with the correct prefix supplied. |
+| strict | `accuracy` | All answer tokens and the required stop, as in previous runs. |
+
+The expected stop is a newline between corpus turns, `<|endoftext|>` at
+the end of the record and `<|end|>` for a chat turn. The reply score
+requires the exact chat stop. It never gives credit for a word appended
+to a correct answer. A tokenizer that fuses punctuation with a line
+break keeps the whole token in the content score. Only independently
+scored stops enter the ending denominator. All matches use token
+predictions given the reference prefix, including the existing checker
+for accepted conversation replies. A prefix match alone cannot establish
+what a complete free-running reply would have said.
+
+For example, replaying the 0.38.0 final 2XL checkpoint on the 768
+`composed` probe records on CPU gave 768 matching prefixes, 732 complete
+visible replies and 176 strict matches. The model predicted a newline
+in 556 cases and continued with another token in 36. The original GPU
+run recorded 175 strict matches. Comparisons should use the same
+backend and precision.
+
+`answers.jsonl.gz` stores `reply_right`, `content_right`, `ending` and
+`ending_right` alongside the original `right`. Per-type counts include
+`ending_only_errors`, the number with correct content but a failed strict
+stop. Historical files lack these flags. Re-evaluate the checkpoint to
+recover them. The token losses and the decoded text alone generally
+cannot identify the argmax at the stop. These diagnostics leave
+training targets, skill gates, BPC and the separate chat benchmark unchanged.
+
 ## Layouts and the chat phase
 
 A config's `[data]` may give `layouts` — shares of `chat`, `corpus`

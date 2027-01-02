@@ -1347,8 +1347,8 @@ def main() -> None:
         append_jsonl(metrics, row)
         print(f"  eval epoch {epoch}: train bpc {results['train/mean']['bpc']:.4f}  "
               f"valid bpc {results['valid/mean']['bpc']:.4f} "
-              f"answers {results['valid/mean']['accuracy']:.3f}  probe bpc {results['probe/mean']['bpc']:.4f} "
-              f"answers {results['probe/mean']['accuracy']:.3f}"
+              f"answers {evaluate.answer_rates(results['valid/mean'])}  probe bpc {results['probe/mean']['bpc']:.4f} "
+              f"answers {evaluate.answer_rates(results['probe/mean'])}"
               + (f"  skills {found['passed']}/{found['total']} at 90%" if stream else ""), flush=True)
         return results, scored
 
@@ -1688,7 +1688,7 @@ def main() -> None:
             "probe": results["probe/mean"],
             **({"skills": info["result"]["skills"]} if final_skills else {})})
     print(f"done in {seconds / 60:.1f} min: valid bpc {results['valid/mean']['bpc']:.4f}, "
-          f"answers {results['valid/mean']['accuracy']:.3f}; best epoch {best_epoch}", flush=True)
+          f"answers {evaluate.answer_rates(results['valid/mean'])}; best epoch {best_epoch}", flush=True)
     if final_skills:
         print(skills_report(final_skills, stream.passed), flush=True)
     if skills_chat:
