@@ -48,6 +48,21 @@ backward, clipping and AdamW. Check outputs and gradients against vg7.
 Time eight blocks of 24 steps per variant per size. This excludes the
 2,048-token book rows, compilation, generation and chat.
 
+**Reject the fused Refine path.** On one 300 W RTX 3090 the mean change
+across the three sizes was −0.09%. Replacing the pointwise activation
+preserves the two large matrix projections in the extra block. That
+change alone did not recover the cost of the second pass.
+
+| Size | vg6.1 targets/s | vg7 targets/s | Fused Refine targets/s | Fused vs vg7 | Combined targets/s | Combined vs vg7 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| S | 409,351 | 392,802 | 392,791 | −0.003% | 388,491 | −1.10% |
+| M | 243,492 | 233,965 | 233,907 | −0.025% | 233,899 | −0.03% |
+| L | 139,320 | 133,656 | 133,336 | −0.239% | 131,746 | −1.43% |
+
+The [raw GPU measurements](speed/gpu.json) include relative errors
+of the forward output and gradients, temperatures, and eight timed
+blocks per arm. The gate uses the same threshold in both variants.
+
 ## Reproduce
 
 Run from the root of this study branch.

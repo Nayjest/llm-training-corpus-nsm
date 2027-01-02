@@ -62,9 +62,9 @@ def main():
                 raw["runs"].append(dict(name=f"r39-{size}-{arm}", weight=dict(l=3.0,m=2.0,s=1.0)[size],
                     command=base+f" NSM_SCREEN=1 && python -u -m experiments.refine039.run {arm} {size}",
                     results=f"experiments/refine039/screen/{size}-{arm}"))
-    raw.update(machines=1 if speed else 3, interruptible=True, bid=1.11, max_price=.163,
-               budget=.083 if speed else .33, max_hours=.50 if speed else .67,
-               pull_minutes=4 if speed else 12, outbid_minutes=3, boot_minutes=5)
+    raw.update(machines=1 if speed else 3, interruptible=speed, bid=1.11, max_price=.163 if speed else .235,
+               budget=.083 if speed else .38, max_hours=.50 if speed else .89,
+               pull_minutes=4 if speed else 8, outbid_minutes=3, boot_minutes=5)
     raw["offer"]["disk"] = 20
     for job in raw["runs"]:
         job["languages"] = []
@@ -72,9 +72,9 @@ def main():
 
     def match(offers, cfg, skip=frozenset()):
         usable = [o for o in offers if (o.get("gpu_max_power") or 0) >= 300
-                  and (o.get("cpu_ram") or 0) >= 16000
-                  and (o.get("inet_up_cost") or 0) <= .012
-                  and (o.get("inet_down_cost") or 0) <= .012]
+                  and (o.get("cpu_ram") or 0) >= 15000
+                  and (o.get("inet_up_cost") or 0) <= .014
+                  and (o.get("inet_down_cost") or 0) <= .014]
         return choose(usable, cfg, skip)
 
     config.choose = match
