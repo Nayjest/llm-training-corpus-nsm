@@ -38,6 +38,7 @@ def ship_ready(langs, out, runs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["pack", "offers", "up"])
+    parser.add_argument("--split", action="store_true", help="two jobs reassigned from the slow worker")
     args = parser.parse_args()
     if args.command == "pack":
         package()
@@ -59,6 +60,12 @@ def main():
     raw.update(machines=4, interruptible=False, max_price=.255,
                budget=.82, max_hours=1.15, pull_minutes=8, outbid_minutes=3, boot_minutes=5)
     raw["offer"]["disk"] = 20
+    if args.split:
+        raw["runs"] = [dict(job, name=job["name"].replace("rd39-", "rd39b-"))
+                       for job in raw["runs"] if job["name"] in ("rd39-m-smooth", "rd39-s-early")]
+        raw["offer"]["cpu_cores"] = 8
+        raw.update(machines=2, budget=.15, max_hours=.385, dashboard_port=8932)
+
     choose = config.choose
 
     def match(offers, cfg, skip=frozenset()):
@@ -80,7 +87,8 @@ def main():
         assert not by_key
         return result
 
-    config.share = share
+    if not args.split:
+        config.share = share
     control.package = ship_ready
     if args.command == "up" and not ARCHIVE.is_file():
         raise SystemExit("Run pack first")

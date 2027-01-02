@@ -7,5 +7,5 @@ The mean only includes arms with all three sizes. See the [protocol](README.md).
 | --- | ---: | ---: | ---: | ---: | ---: |
 | vg81 | 757 | 801 | 840 | 799.33 | +0.00 |
 | early | — | 785 | 820 | — | — |
-| smooth | 787 | — | 841 | — | — |
-| twice | — | — | 845 | — | — |
+| smooth | 787 | 779 | 841 | 802.33 | +3.00 |
+| twice | — | 840 | 845 | — | — |
