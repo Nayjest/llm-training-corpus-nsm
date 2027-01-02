@@ -444,7 +444,7 @@ def gzipped(text: str) -> int:
 
 def release(lang: str, target: int, drawn: Results,
             extra: list[Future], names: Future, seed: int) -> dict:
-    from nsm import (branch_release, composed_release, guided_release, lesson_release,
+    from nsm import (booking_release, branch_release, composed_release, guided_release, lesson_release,
                      role_release, transfer_release)
 
     held = Held.of(Language.load(lang))
@@ -460,7 +460,7 @@ def release(lang: str, target: int, drawn: Results,
     # whether a name never seen is read as well as a known one
     items += unique(item for item in names.result() if held.named(item.text))
     adapters = (transfer_release, branch_release, role_release, guided_release,
-                composed_release, lesson_release)
+                composed_release, lesson_release, booking_release)
     families = add_groups(items, chain.from_iterable(m.groups(lang, seed) for m in adapters), held)
     for kind, counts in families.items():
         if not counts.get("train"):
