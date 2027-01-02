@@ -87,6 +87,7 @@ class Record:
     cache: dict = field(default_factory=dict, repr=False)
     # layout → (ids as array, answers) of `variant`, filled as layouts are read
     level: float = 0           # release layer, including the basic frames at 0.5
+    reads: int = 1             # times an epoch reads it: a fresh pool's share (`pool.spread`)
 
     @property
     def size(self) -> int:
@@ -108,6 +109,22 @@ class Chunk:
     @property
     def size(self) -> int:
         return len(self.ids) + 1
+
+
+@dataclass
+class Long(Chunk):
+    """Records of the corpus too long for a row of the context, read together in one
+    row of `[books] context` where a book passage would be (`[books] records`). Each
+    record is followed by `<|endoftext|>`, as in a row of the context, so `ids` holds the
+    separators between them; `pieces` is each record's size with its separator, `kinds`
+    its type and `answers` its answer tokens, for the coverage count."""
+    kinds: tuple = ()
+    answers: tuple = ()
+
+
+def passages(chunks) -> list[Chunk]:
+    """The book passages of placed chunks: every chunk but the corpus's long records."""
+    return [c for c in chunks if not isinstance(c, Long)]
 
 
 def difficulty(unit: Record | Chunk, highest: float = 0) -> float:
@@ -409,9 +426,12 @@ def layout_of(rec: Record, seed: int, epoch: int, layouts: dict[str, float]) -> 
 
 
 def _epoch_view(recs: list[Record], context: int, seed: int, epoch: int,
-                tok: Tokenizer | None, layouts: dict[str, float] | None, level_prefix: float = 0):
+                tok: Tokenizer | None, layouts: dict[str, float] | None, level_prefix: float = 0,
+                *, longest: int = 0):
     """One epoch's (ids, answers, sizes) per record, in the layout drawn
-    for it, and the shuffled order of the records that fit this layout."""
+    for it, and the shuffled order of the records that fit this layout.
+    With `longest`, also the records too long for a row of the context
+    that fit a row of `longest`, in the same shuffled order."""
     if layouts and tok is not None:
         drawn = [layout_of(r, seed, epoch, layouts) for r in recs]
         encode_variants(recs, tok, drawn)
@@ -425,7 +445,41 @@ def _epoch_view(recs: list[Record], context: int, seed: int, epoch: int,
     if level_prefix:
         n = round(len(fits) * level_prefix)
         fits[:n] = sorted(fits[:n], key=lambda i: difficulty(recs[i]))  # ties stay shuffled
+    if longest:
+        return chosen, sizes, fits, [i for i in order if context - 1 < sizes[i] <= longest - 1]
     return chosen, sizes, fits
+
+
+def long_units(recs: list[Record], chosen, sizes, at: list[int], capacity: int, eos: int,
+               epoch: int) -> list[Long]:
+    """The records `at` (their variants `chosen`, sizes with the separator), in order, in
+    rows of `capacity` tokens: a record starts the next row when it does not fit, as in
+    `_assign_rows`."""
+    out, run = [], []
+
+    def close() -> None:
+        if not run:
+            return
+        ids = array("I")
+        for j, i in enumerate(run):
+            if j:
+                ids.append(eos)
+            ids.extend(chosen[i][0])
+        out.append(Long(recs[run[0]].lang, "", f"nsm:{epoch}:{len(out)}", ids, 0.0,
+                        hashlib.sha256(ids.tobytes()).hexdigest(),
+                        pieces=tuple(int(sizes[i]) for i in run),
+                        kinds=tuple(recs[i].type for i in run),
+                        answers=tuple(sum(b - a for a, b, _ in chosen[i][1]) for i in run)))
+
+    left = capacity - 1
+    for i in at:
+        if sizes[i] > left:
+            close()
+            run, left = [], capacity - 1
+        run.append(i)
+        left -= int(sizes[i])
+    close()
+    return out
 
 
 def packed_count(recs: list[Record], context: int, seed: int, epoch: int,
@@ -532,9 +586,10 @@ def fitting(recs: list[Record], context: int) -> list[Record]:
 
 def mixed(recs: list[Record], weights: dict[str, int]) -> list[Record]:
     """The records one epoch reads: each as many times as its type's
-    weight (a config's `[data] weights`); a type not named is read once,
-    and a weight of 0 leaves the type out."""
-    return [r for r in recs for _ in range(weights.get(r.type, 1))]
+    weight (a config's `[data] weights`) times its own reads (a fresh
+    pool's, `pool.spread`); a type not named is read once, and a weight
+    of 0 leaves the type out."""
+    return [r for r in recs for _ in range(weights.get(r.type, 1) * r.reads)]
 
 
 def first_passes(recs: list[Record], first: dict[str, int]) -> list[list[Record]]:
@@ -656,12 +711,21 @@ class BookSchedule:
     rows, or one passage in the k rows, read as one row by the trainer
     (`book_rows`). NSM rows keep their packed order and their own rows; an
     epoch's last unit is filled up with empty rows.
+
+    With `records` (`[books] records`) the records of an epoch too long for
+    a row of the context but not for one of the span are read too: in
+    rows of the span of their own (`Long`), spread evenly over the epoch
+    after the passages are placed. A run without it leaves them out, as
+    before.
     """
 
     def __init__(self, recs: list[Record], chunks: list[Chunk], cfg: dict, epochs: int,
-                 context: int, seed: int, tok, layouts, *, epoch_records=None, span: int = 1):
+                 context: int, seed: int, tok, layouts, *, epoch_records=None, span: int = 1,
+                 records: bool = False, eos: int = 0):
         if type(span) is not int or span < 1:
             raise ValueError(f"a book row spans a whole number of rows, not {span!r}")
+        if records and span == 1:
+            raise ValueError("records longer than the context need book rows longer than the context")
         self.span = span
         mode = cfg.get("schedule", "ordered")
         share = float(cfg.get("share", 0.3))
@@ -674,9 +738,14 @@ class BookSchedule:
         self.rows, row_targets = [], []
         replaceable = []
         targets = 0
+        longs = []
         for e in range(epochs):
             current = epoch_records(e) if epoch_records else recs
-            _, sizes, order = _epoch_view(current, context, seed, e, tok, layouts, self.prefix if e == 0 else 0)
+            view = _epoch_view(current, context, seed, e, tok, layouts, self.prefix if e == 0 else 0,
+                               longest=span * context if records else 0)
+            chosen, sizes, order = view[:3]
+            if records:
+                longs.append(long_units(current, chosen, sizes, view[3], span * context, eos, e))
             if not order:
                 raise ValueError("books require fitting NSM records for replay")
             targets += int(sizes[order].sum())
@@ -775,6 +844,27 @@ class BookSchedule:
             total = sum(amounts.values())
             self.meta.update(draws=len(drawn) + len(extra), unique=len(full), share=total / (targets + total),
                              extra_prose_rows=len(extra), full_passes=min(full.values()))
+        if records:
+            self.insert_long(longs)
+            self.meta["long_records"] = {
+                "records": sum(len(c.pieces) for epoch in longs for c in epoch),
+                "rows": sum(len(epoch) for epoch in longs),
+                "targets": sum(c.size for epoch in longs for c in epoch)}
+
+    def insert_long(self, longs: list[list[Long]]) -> None:
+        """Each epoch's long records among its units, spread evenly, as `insert_prose`
+        spreads passages over the run; every other unit keeps its order."""
+        self.places = list(self.places)         # `replaced` may be the same list
+        for e, extra in enumerate(longs):
+            if not extra:
+                continue
+            size = self.units(e)
+            slots = [(2 * i + 1) * size // (2 * len(extra)) for i in range(len(extra))]
+            existing = [(p + bisect_right(slots, p), c) for p, c in zip(self.places[e], self.chunks[e], strict=True)]
+            added = [(p + j, c) for j, (p, c) in enumerate(zip(slots, extra, strict=True))]
+            merged = sorted(existing + added, key=lambda pair: pair[0])
+            self.places[e] = [p for p, _ in merged]
+            self.chunks[e] = [c for _, c in merged]
 
     def insert_prose(self, extra: list[Chunk]) -> None:
         """Insert complete passages evenly across the existing stream, preserving every base row."""
@@ -960,6 +1050,14 @@ class BookSchedule:
                 continue
             out[i, 0] = out[i, c.size] = eos
             out[i, 1:c.size] = c.ids
+        if trace is not None:                   # the corpus's long records: each in its unit's first row
+            longs = [(i, c) for i, c in zip(self.places[epoch], self.chunks[epoch], strict=True)
+                     if isinstance(c, Long)]
+            if longs:
+                trace.whole(np.array([i * k for i, c in longs for _ in c.kinds], dtype=np.int64),
+                            [kind for _, c in longs for kind in c.kinds],
+                            np.array([n for _, c in longs for n in c.pieces], dtype=np.int64),
+                            np.array([n for _, c in longs for n in c.answers], dtype=np.int64))
         out = out.reshape(-1, context)
         return torch.from_numpy(out), float((out >= 0).mean())
 

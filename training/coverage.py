@@ -25,6 +25,13 @@ class Rows:
                               dtype=np.int32, count=len(order))
         self.parts.append((rows, list(kinds), ids, answers if answer_only else sizes[order], answers))
 
+    def whole(self, rows, types, targets, answers):
+        """Records read whole in the rows `rows` (the corpus's long records: `data.Long`):
+        every token a target, `answers` of them in answer spans."""
+        kinds = {}
+        ids = np.fromiter((kinds.setdefault(t, len(kinds)) for t in types), dtype=np.int32, count=len(types))
+        self.parts.append((rows, list(kinds), ids, targets, answers))
+
     def remap(self, positions):
         """Map old to new row numbers. A removed row stays removed."""
         for rows, *_ in self.parts:
