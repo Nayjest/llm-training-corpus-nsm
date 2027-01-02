@@ -1,0 +1,61 @@
+{
+  "size": "m",
+  "torch": "2.13.0+cu130",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "probes": [
+    {
+      "rows": 8,
+      "eager": {
+        "seconds": 0.2823382059868891,
+        "loss": 9.09470272064209,
+        "targets": 3736,
+        "graphs": 1
+      },
+      "compiled": {
+        "seconds": 12.100371137988986,
+        "loss": 9.094579696655273,
+        "targets": 3736,
+        "graphs": 2
+      },
+      "relative_l2": 0.012772210873663425
+    },
+    {
+      "rows": 12,
+      "eager": {
+        "seconds": 0.05200081897783093,
+        "loss": 9.090161323547363,
+        "targets": 5031,
+        "graphs": 2
+      },
+      "compiled": {
+        "seconds": 11.356764575000852,
+        "loss": 9.090191841125488,
+        "targets": 5031,
+        "graphs": 3
+      },
+      "relative_l2": 0.012327254749834538
+    },
+    {
+      "rows": 16,
+      "eager": {
+        "seconds": 0.06681828899309039,
+        "loss": 9.105700492858887,
+        "targets": 7148,
+        "graphs": 3
+      },
+      "compiled": {
+        "seconds": 11.819530397013295,
+        "loss": 9.105779647827148,
+        "targets": 7148,
+        "graphs": 4
+      },
+      "relative_l2": 0.011834852397441864
+    }
+  ],
+  "warmup": {
+    "seconds": 12.071584776014788,
+    "loss": 9.102222442626953,
+    "targets": 8502,
+    "graphs": 1
+  }
+}
