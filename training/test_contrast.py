@@ -145,6 +145,9 @@ class Training(unittest.TestCase):
             def count(self, epoch):
                 return 440
 
+            def book_rows(self, epoch):
+                return self.places[epoch]
+
         eligible = instructions.corpus_rows(base, skills, Schedule(), 0)
         self.assertFalse(eligible[skills].any())
         self.assertFalse(eligible[(~skills).nonzero().flatten()[[10, 15]]].any())

@@ -91,7 +91,7 @@ def corpus_rows(seqs, skill_at, schedule, epoch):
     eligible = torch.ones(len(seqs), dtype=torch.bool) if skill_at is None else ~skill_at
     if schedule and schedule.places[epoch]:
         text = eligible.nonzero().flatten()[-schedule.count(epoch):]
-        eligible[text[schedule.places[epoch]]] = False
+        eligible[text[schedule.book_rows(epoch)]] = False
     return eligible
 
 

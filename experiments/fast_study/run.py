@@ -41,6 +41,7 @@ def recipe(size):
     # The archived 0.23.0 runs used four languages and no early LR boost.
     cfg["data"]["languages"] = ["en", "es", "pl", "uk"]
     cfg["train"].pop("early_lr_boost", None)
+    cfg.pop("books", None)         # nor long book rows (#612)
     cfg["name"] = f"fast-{size}"
     return cfg
 

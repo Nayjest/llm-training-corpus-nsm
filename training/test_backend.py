@@ -31,7 +31,9 @@ class BackendTests(unittest.TestCase):
                                  (.05, questions, chat))
                 capped = bool(cfg["train"].get("steps") or cfg["train"].get("plateau"))
                 coverage = "" if capped else "-full1"
-                self.assertIn(f"-mixed{coverage}{suffix}-inplace0.5", default["name"])
+                longest = common.longest_row(cfg)                    # long book rows, as in the release sizes
+                long = f"-long{longest}" if longest != common.context_of(cfg) else ""
+                self.assertIn(f"-mixed{coverage}{suffix}{long}-inplace0.5", default["name"])
                 self.assertEqual(books.get("supplement"), supplement)
                 with patch.object(common, "stats", return_value={"version": "0.28.0"}):
                     self.assertEqual(common.book_config(cfg), {k: v for k, v in books.items() if k != "supplement"})

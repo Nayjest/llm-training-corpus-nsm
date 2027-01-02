@@ -64,7 +64,7 @@ from typing import Callable
 from nsm.chat import check_prompt, corpus_of, prompt_of
 from training.common import END, RUNS, read_json, write_json
 
-CONTEXT = 512                     # as at training (training.ask.CONTEXT)
+CONTEXT = 512                     # as at training (training.ask.CONTEXT), unless the model says more
 LAYOUTS = ("chat", "corpus")
 Messages = list[dict[str, str]]
 
@@ -156,6 +156,13 @@ class Model:
         return self.model.last
 
     @property
+    def context(self) -> int:
+        """The tokens the model saw at once: its longest training row (the config's
+        `max_position_embeddings`, longer with `[books] context`), else 512."""
+        config = getattr(getattr(self.model, "model", None), "config", None)
+        return int(getattr(config, "max_position_embeddings", None) or CONTEXT)
+
+    @property
     def has_template(self) -> bool:
         """The messages go to the model in the chat template: the run was
         trained in it (`layout`), and its tokenizer carries it."""
@@ -187,16 +194,16 @@ class Model:
         if max_new < 1:
             raise ValueError("max_new must be at least 1")
         messages = [dict(m) for m in messages]
-        budget = CONTEXT - max_new - 1         # generation prepends <|endoftext|>
+        budget = self.context - max_new - 1    # generation prepends <|endoftext|>
         if self.size(messages) > budget:
             messages, dropped = trim(messages, self.size, budget)
             if dropped:
                 print(f"warning: dropped {dropped} oldest exchange(s) to fit "
-                      f"the {CONTEXT} tokens", file=sys.stderr)
+                      f"the {self.context} tokens", file=sys.stderr)
             if self.size(messages) > budget:
                 raise ValueError(
                     f"the text alone is {self.size(messages)} tokens of the "
-                    f"{CONTEXT} the model saw; it is too long for the model")
+                    f"{self.context} the model saw; it is too long for the model")
         started = False
 
         def piece(s: str) -> None:            # the format's leading space is not the reply's
@@ -342,14 +349,16 @@ def main() -> None:
     ap.add_argument("--layout", choices=LAYOUTS,
                     help="how the messages reach the model, instead of what run.json says it was trained on")
     a = ap.parse_args()
-    if not 1 <= a.max_new < CONTEXT:
-        ap.error(f"--max-new must be between 1 and {CONTEXT}")
+    if a.max_new < 1:
+        ap.error("--max-new must be at least 1")
     from training.terminal import quiet_loading
     quiet_loading()
     try:
         m = Model.load(a.run, a.weights, a.hub, "cpu" if a.cpu else None, a.layout)
     except ValueError as error:
         ap.error(str(error))
+    if a.max_new >= m.context:
+        ap.error(f"--max-new must be below the model's {m.context} tokens")
     loop(m, a.temperature, a.max_new, a.system, fresh=a.fresh)
 
 
