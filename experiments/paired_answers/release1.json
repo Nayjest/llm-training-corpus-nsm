@@ -1,0 +1,96 @@
+{
+  "seed": 1,
+  "inputs": {
+    "train": "d41a685dd7adf961e3d0e8601ec228e10db4186c08181b28c696a677b9a84398",
+    "valid": "4ea8c528bb3535faafb495dde749df2fbfcb9a32d5e7d70d2a479b878adbd7de",
+    "probe": "1a347cee18653745d4b4ace34b526c25c92364b11675c6d51338c416648ce8c6"
+  },
+  "results": {
+    "direct": {
+      "valid": [
+        {
+          "step": 192,
+          "one": {
+            "groups": 512,
+            "exact": 626,
+            "whole": 114
+          }
+        },
+        {
+          "step": 384,
+          "one": {
+            "groups": 512,
+            "exact": 1024,
+            "whole": 512
+          }
+        },
+        {
+          "step": 576,
+          "one": {
+            "groups": 512,
+            "exact": 1024,
+            "whole": 512
+          }
+        },
+        {
+          "step": 768,
+          "one": {
+            "groups": 512,
+            "exact": 1024,
+            "whole": 512
+          }
+        }
+      ],
+      "probe": {
+        "one": {
+          "groups": 512,
+          "exact": 1024,
+          "whole": 512
+        }
+      }
+    },
+    "shuffled": {
+      "valid": [
+        {
+          "step": 192,
+          "one": {
+            "groups": 512,
+            "exact": 512,
+            "whole": 0
+          }
+        },
+        {
+          "step": 384,
+          "one": {
+            "groups": 512,
+            "exact": 512,
+            "whole": 0
+          }
+        },
+        {
+          "step": 576,
+          "one": {
+            "groups": 512,
+            "exact": 512,
+            "whole": 0
+          }
+        },
+        {
+          "step": 768,
+          "one": {
+            "groups": 512,
+            "exact": 512,
+            "whole": 0
+          }
+        }
+      ],
+      "probe": {
+        "one": {
+          "groups": 512,
+          "exact": 512,
+          "whole": 0
+        }
+      }
+    }
+  }
+}

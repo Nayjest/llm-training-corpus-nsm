@@ -1,0 +1,302 @@
+{
+  "seed": 1,
+  "steps": 384,
+  "batch": 4,
+  "inputs": {
+    "train": "0265fb9c4d566d2084f0d5e49de0e61a8202f135163a711d7d93e9fcb510bff0",
+    "valid": "e16205022919f167e7223cef3845e8966043b8b2894b4a399599710641f2dbfd",
+    "probe": "5e62a3e6b8b7427bf3659ea3ee685e5240e0c295a61114df029fa4940af65f93"
+  },
+  "vocab": 322,
+  "torch": "2.13.0+cu130",
+  "results": {
+    "base": {
+      "valid": [
+        {
+          "step": 96,
+          "groups": 512,
+          "exact": 1022,
+          "changed": 0,
+          "stable": 255,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 192,
+          "groups": 512,
+          "exact": 1019,
+          "changed": 1,
+          "stable": 254,
+          "both": 0,
+          "ranked": 1
+        },
+        {
+          "step": 288,
+          "groups": 512,
+          "exact": 1026,
+          "changed": 0,
+          "stable": 257,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 384,
+          "groups": 512,
+          "exact": 1015,
+          "changed": 4,
+          "stable": 249,
+          "both": 0,
+          "ranked": 4
+        }
+      ],
+      "probe": {
+        "groups": 512,
+        "exact": 1024,
+        "changed": 1,
+        "stable": 255,
+        "both": 0,
+        "ranked": 1
+      }
+    },
+    "rank": {
+      "valid": [
+        {
+          "step": 96,
+          "groups": 512,
+          "exact": 1022,
+          "changed": 0,
+          "stable": 255,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 192,
+          "groups": 512,
+          "exact": 1023,
+          "changed": 6,
+          "stable": 251,
+          "both": 2,
+          "ranked": 6
+        },
+        {
+          "step": 288,
+          "groups": 512,
+          "exact": 1026,
+          "changed": 0,
+          "stable": 257,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 384,
+          "groups": 512,
+          "exact": 1023,
+          "changed": 27,
+          "stable": 231,
+          "both": 12,
+          "ranked": 27
+        }
+      ],
+      "probe": {
+        "groups": 512,
+        "exact": 1039,
+        "changed": 16,
+        "stable": 249,
+        "both": 5,
+        "ranked": 16
+      }
+    },
+    "stable": {
+      "valid": [
+        {
+          "step": 96,
+          "groups": 512,
+          "exact": 1022,
+          "changed": 0,
+          "stable": 255,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 192,
+          "groups": 512,
+          "exact": 1021,
+          "changed": 1,
+          "stable": 254,
+          "both": 0,
+          "ranked": 1
+        },
+        {
+          "step": 288,
+          "groups": 512,
+          "exact": 1026,
+          "changed": 0,
+          "stable": 257,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 384,
+          "groups": 512,
+          "exact": 1019,
+          "changed": 3,
+          "stable": 250,
+          "both": 0,
+          "ranked": 3
+        }
+      ],
+      "probe": {
+        "groups": 512,
+        "exact": 1025,
+        "changed": 2,
+        "stable": 255,
+        "both": 0,
+        "ranked": 2
+      }
+    },
+    "weighted": {
+      "valid": [
+        {
+          "step": 96,
+          "groups": 512,
+          "exact": 1022,
+          "changed": 0,
+          "stable": 255,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 192,
+          "groups": 512,
+          "exact": 1022,
+          "changed": 0,
+          "stable": 255,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 288,
+          "groups": 512,
+          "exact": 1026,
+          "changed": 0,
+          "stable": 257,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 384,
+          "groups": 512,
+          "exact": 1015,
+          "changed": 28,
+          "stable": 223,
+          "both": 5,
+          "ranked": 28
+        }
+      ],
+      "probe": {
+        "groups": 512,
+        "exact": 1044,
+        "changed": 27,
+        "stable": 239,
+        "both": 4,
+        "ranked": 27
+      }
+    },
+    "joint": {
+      "valid": [
+        {
+          "step": 96,
+          "groups": 512,
+          "exact": 1022,
+          "changed": 0,
+          "stable": 255,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 192,
+          "groups": 512,
+          "exact": 1022,
+          "changed": 0,
+          "stable": 255,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 288,
+          "groups": 512,
+          "exact": 1026,
+          "changed": 0,
+          "stable": 257,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 384,
+          "groups": 512,
+          "exact": 1033,
+          "changed": 31,
+          "stable": 228,
+          "both": 11,
+          "ranked": 31
+        }
+      ],
+      "probe": {
+        "groups": 512,
+        "exact": 1051,
+        "changed": 30,
+        "stable": 237,
+        "both": 6,
+        "ranked": 30
+      }
+    },
+    "shuffled": {
+      "valid": [
+        {
+          "step": 96,
+          "groups": 512,
+          "exact": 1022,
+          "changed": 0,
+          "stable": 255,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 192,
+          "groups": 512,
+          "exact": 1022,
+          "changed": 0,
+          "stable": 255,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 288,
+          "groups": 512,
+          "exact": 1026,
+          "changed": 0,
+          "stable": 257,
+          "both": 0,
+          "ranked": 0
+        },
+        {
+          "step": 384,
+          "groups": 512,
+          "exact": 1026,
+          "changed": 0,
+          "stable": 257,
+          "both": 0,
+          "ranked": 0
+        }
+      ],
+      "probe": {
+        "groups": 512,
+        "exact": 1012,
+        "changed": 0,
+        "stable": 250,
+        "both": 0,
+        "ranked": 0
+      }
+    }
+  }
+}
