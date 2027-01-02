@@ -228,8 +228,8 @@ def main() -> None:
             "probe": results["probe/mean"]})
     v, c = results["valid/mean"], chat_results["valid/mean"]
     print(f"done in {seconds / 60:.1f} min: valid answers in the corpus format "
-          f"{before['valid/mean']['accuracy']:.3f} → {v['accuracy']:.3f}, in the template "
-          f"{before_chat['valid/mean']['accuracy']:.3f} → {c['accuracy']:.3f}", flush=True)
+          f"{evaluate.answer_rates(before['valid/mean'])} → {evaluate.answer_rates(v)}, in the template "
+          f"{evaluate.answer_rates(before_chat['valid/mean'])} → {evaluate.answer_rates(c)}", flush=True)
 
 
 if __name__ == "__main__":
