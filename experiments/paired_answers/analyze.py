@@ -1,0 +1,77 @@
+"""Rebuild the measured tables from the committed seed files."""
+import argparse
+import json
+from pathlib import Path
+from statistics import mean
+
+HERE = Path(__file__).parent
+SEEDS = range(3)
+ARMS = ("base", "rank", "stable", "weighted", "joint", "shuffled")
+DIAGNOSTICS = ("question", "state", "control", "predict", "unrelated")
+
+
+def read(name, seed):
+    return json.loads((HERE / f"{name}{seed}.json").read_bytes())
+
+
+def steps(rows):
+    return next((str(r["step"]) for r in rows if r["both"] >= 0.9 * r["groups"]), "–")
+
+
+def report():
+    runs = [read("seed", seed) for seed in SEEDS]
+    assert len({r["inputs"]["train"] for r in runs}) == len(runs)
+    for split in ("valid", "probe"):
+        assert len({r["inputs"][split] for r in runs}) == 1
+    for i, run in enumerate(runs):
+        assert (run["seed"], run["steps"], run["batch"]) == (i, 384, 4)
+        assert tuple(run["results"]) == ARMS
+    lines = ["# Paired answer results", "",
+             "Held-out probe at the last update, in seed order 0, 1, 2. Each seed has 512 groups.",
+             "Exact counts individual replies including EOS. Changed and stable require both sides.",
+             "All four requires both sides of both questions. Ranked compares Yes and No on the",
+             "changed question and requires both choices correct. All but ranked require EOS.",
+             "Each percentage is the mean across seeds.", "",
+             "| Arm | Exact /2048 | Exact % | Changed /512 | Stable /512 | All four /512 | Ranked /512 |",
+             "|---|---|---:|---|---|---|---|"]
+    valid = ["", "## Validation during training", "",
+             "Best all-four count on the 512 validation groups and the first measured step",
+             "at or above 90%. A dash means the arm never reached that level at a checkpoint.",
+             "Scores were logged every 96 steps. Checkpoints were not selected on probe.", "",
+             "| Arm | Best /512 | Steps to 90% | Seeds reaching 90% |", "|---|---|---|---:|"]
+    for arm in (*ARMS, *DIAGNOSTICS):
+        records = [r["results"][arm] for r in runs] if arm in ARMS else [read(arm, s) for s in SEEDS]
+        for r in records:
+            assert [v["step"] for v in r["valid"]] == [96, 192, 288, 384]
+            for sample in [r["probe"], *r["valid"]]:
+                assert sample["groups"] == 512
+                assert 0 <= sample["both"] <= min(sample["changed"], sample["stable"])
+                assert sample["exact"] <= 2048
+
+        def column(metric):
+            return ", ".join(str(r["probe"][metric]) for r in records)
+
+        pct = 100 * mean(r["probe"]["exact"] for r in records) / 2048
+        lines.append(f"| {arm} | {column('exact')} | {pct:.2f} | {column('changed')} | "
+                     f"{column('stable')} | {column('both')} | {column('ranked')} |")
+        best = [str(max(v["both"] for v in r["valid"])) for r in records]
+        reached = [steps(r["valid"]) for r in records]
+        valid.append(f"| {arm} | {', '.join(best)} | {', '.join(reached)} | {3 - reached.count('–')} |")
+    lines += ["", "Correct intermediate status out of 2,048 prompts per seed", "",
+              "| Target | 0 | 1 | 2 |", "|---|---:|---:|---:|"]
+    for arm in ("predict", "unrelated"):
+        statuses = " | ".join(str(read(arm, s)["probe"]["status_right"]) for s in SEEDS)
+        lines.append(f"| {arm} | {statuses} |")
+    return "\n".join(lines + valid) + "\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    path = HERE / "RESULTS.md"
+    if args.check:
+        if path.read_text(encoding="utf-8") != report():
+            raise SystemExit("stale results")
+    else:
+        path.write_text(report(), encoding="utf-8", newline="\n")

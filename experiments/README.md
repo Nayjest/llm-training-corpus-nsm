@@ -1005,6 +1005,16 @@ are optimiser steps at batch 256.
   the ten-epoch ranking open. Binding gained 12.7 replies on average.
   Bridge lost 29.3.
 
+- **F69. Checking a stated status is easier than reconstructing it.**
+  On [English waiting lists](paired_answers/README.md), neither paired
+  ranking, an invariance term nor extra answer weight produced a stable
+  gain across seeds. Giving the decoder the final status of the queried
+  group solved the readout in all three trials. Supplying only the
+  requested predicate left every changed pair unsolved. Predicting an
+  intermediate status helped on some seeds but left most pairs unsolved.
+  The oracle status comes from an independent reader. The full training
+  recipe stays unchanged pending evidence on larger models.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -1096,7 +1106,10 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    [Dialogue data audit](dialogue/README.md) measures the supply of
    contextual instructions after packing in six languages, with
    separate counts for all replies and the indexed reply. Learning
-   and retention against matched replay remain open.
+   and retention against matched replay remain open. The
+   [waiting-list screen](paired_answers/RESULTS.md) separates reading a
+   supplied state from inferring it. Next, test supervision after each
+   event with intermediate states hidden at evaluation.
 5. **Thinking across shapes.** E4 (#345) found the conditions: no
    position embedding, digit places, many shapes. Open: more lines than
    trained, both numbers longer, other families. Multi-step skills in

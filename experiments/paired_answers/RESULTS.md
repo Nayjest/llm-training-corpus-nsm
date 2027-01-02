@@ -1,0 +1,48 @@
+# Paired answer results
+
+Held-out probe at the last update, in seed order 0, 1, 2. Each seed has 512 groups.
+Exact counts individual replies including EOS. Changed and stable require both sides.
+All four requires both sides of both questions. Ranked compares Yes and No on the
+changed question and requires both choices correct. All but ranked require EOS.
+Each percentage is the mean across seeds.
+
+| Arm | Exact /2048 | Exact % | Changed /512 | Stable /512 | All four /512 | Ranked /512 |
+|---|---|---:|---|---|---|---|
+| base | 1012, 1024, 1036 | 50.00 | 0, 1, 0 | 250, 255, 262 | 0, 0, 0 | 0, 1, 0 |
+| rank | 1012, 1039, 1036 | 50.24 | 0, 16, 0 | 250, 249, 262 | 0, 5, 0 | 0, 16, 0 |
+| stable | 1012, 1025, 1036 | 50.02 | 0, 2, 0 | 250, 255, 262 | 0, 0, 0 | 0, 2, 0 |
+| weighted | 1012, 1044, 1036 | 50.33 | 0, 27, 0 | 250, 239, 262 | 0, 4, 0 | 0, 27, 0 |
+| joint | 1012, 1051, 1036 | 50.44 | 0, 30, 0 | 250, 237, 262 | 0, 6, 0 | 0, 30, 0 |
+| shuffled | 1012, 1012, 1036 | 49.80 | 0, 0, 0 | 250, 250, 262 | 0, 0, 0 | 0, 0, 0 |
+| question | 1012, 1036, 1036 | 50.20 | 0, 0, 0 | 250, 262, 262 | 0, 0, 0 | 0, 0, 0 |
+| state | 2048, 2048, 2048 | 100.00 | 512, 512, 512 | 512, 512, 512 | 512, 512, 512 | 512, 512, 512 |
+| control | 2048, 2048, 2048 | 100.00 | 512, 512, 512 | 512, 512, 512 | 512, 512, 512 | 512, 512, 512 |
+| predict | 1114, 998, 1185 | 53.66 | 55, 0, 58 | 248, 243, 275 | 3, 0, 2 | 55, 0, 58 |
+| unrelated | 1012, 1036, 1036 | 50.20 | 0, 15, 0 | 250, 247, 262 | 0, 5, 0 | 0, 15, 0 |
+
+Correct intermediate status out of 2,048 prompts per seed
+
+| Target | 0 | 1 | 2 |
+|---|---:|---:|---:|
+| predict | 1114 | 998 | 1185 |
+| unrelated | 998 | 944 | 1050 |
+
+## Validation during training
+
+Best all-four count on the 512 validation groups and the first measured step
+at or above 90%. A dash means the arm never reached that level at a checkpoint.
+Scores were logged every 96 steps. Checkpoints were not selected on probe.
+
+| Arm | Best /512 | Steps to 90% | Seeds reaching 90% |
+|---|---|---|---:|
+| base | 0, 0, 1 | –, –, – | 0 |
+| rank | 0, 12, 0 | –, –, – | 0 |
+| stable | 0, 0, 0 | –, –, – | 0 |
+| weighted | 0, 5, 0 | –, –, – | 0 |
+| joint | 0, 11, 0 | –, –, – | 0 |
+| shuffled | 0, 0, 0 | –, –, – | 0 |
+| question | 11, 0, 0 | –, –, – | 0 |
+| state | 512, 512, 512 | 192, 192, 192 | 3 |
+| control | 512, 512, 512 | 192, 192, 192 | 3 |
+| predict | 9, 11, 3 | –, –, – | 0 |
+| unrelated | 0, 8, 0 | –, –, – | 0 |

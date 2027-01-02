@@ -1,0 +1,105 @@
+# Paired answer losses on waiting lists
+
+This is a local screen for [plan item 4](../README.md#plan), understanding
+a rule stated in prose. The standard [booking generator](../../nsm/booking.py)
+makes a pair of stories. An intervention changes the answer to one question
+and leaves a second answer unchanged. In a conventional language model each
+answer contributes its own loss. Does comparing the two readings also help?
+
+**Keep the training defaults.** The joint arm solved both changed answers
+in 0, 30 and 0 of 512 groups. The higher score on the middle seed coincided
+with fewer correct stable pairs. Neither the individual terms nor their
+combination reliably improved the paired task.
+
+The largest gap was between supplying the queried group's final status
+and asking the model to infer it. The supplied status solved every group
+on all three seeds. Even when trained to predict that status before
+answering, the model solved all four answers together on only 3, 0 and
+2 groups. Supplying the true intermediate training target gave 53.66%
+individual accuracy versus 50.20% with scrambled status supervision.
+Both methods solved five complete groups in total across the three
+evaluations of the same probe. A useful next test would supervise the sequence of changes,
+then hide that trace at evaluation. [Full results](RESULTS.md)
+
+## Design
+
+- The English generator produces complete stories and questions. One example
+  consists of four independent prompts. The two stories are never in the same
+  attention window. Every group has one changing and one invariant yes/no
+  question. Controls about counts are excluded. The independent reader checks
+  the rendered records. No prompt repeats across the three splits of a run.
+- Sampling follows the release split by the event pattern. Seeds 0, 1, 2
+  use distinct training draws, each with 1,536 groups seen once. The same
+  512 validation and 512 probe groups are used across seeds. The input
+  digests in the seed files check this pairing. Groups can share a pattern
+  inside a split. They are not 512 distinct kinds of situation.
+- Each arm starts from the same seed with a new two-layer causal decoder
+  of width 64, two heads and RoPE. The whitespace vocabulary is learned
+  on train only. The target is a whole answer word with punctuation followed
+  by EOS. Training uses 384 AdamW updates of four groups (16 records) at
+  0.003. Every run uses the CPU and deterministic PyTorch operations. A
+  second baseline run at seed 0 reproduced all saved checkpoints' scores.
+  Local compute incurred no cloud charge.
+- All arms use full language modeling, ignoring padding. The ordinary loss
+  is a sum over tokens divided by their weight sum. The two additional
+  terms each have weight two per pair in that numerator. They do not
+  supervise other tokens. Hyperparameters were fixed across seeds.
+- Validation is every 96 steps. The probe is scored once at the final
+  step. Exact match includes EOS. The ranked metric compares first-token
+  logits for the two possible answer words. These are tiny model results
+  and do not establish transfer to books or changes in S through 2XL.
+
+## Losses
+
+Write the margin for an example as the logit of the correct answer
+minus the other answer's logit. Both logits are read at the same prompt
+position, before either answer is visible.
+
+| Arm | Additional supervision |
+|---|---|
+| base | None |
+| rank | For a changing pair, softplus of the negative sum of its two margins. With opposite labels this compares the Yes versus No gap across contexts. |
+| stable | Smooth L1 between the two margins on an invariant question. |
+| weighted | Eight times the normal weight on the answer word. EOS keeps weight one. |
+| joint | All three interventions together. |
+| shuffled | Joint loss with the second margin rotated by one group in each batch, after signing by its own label. Same supervision budget but the two margins come from unrelated stories. |
+
+## State diagnostics
+
+The initial experiment left most pairs unsolved. The following exploratory
+checks ask how much the model can do if part of the task is already solved.
+Each starts from scratch. Validation and probe include the same additional
+information as training, except for the predicted state.
+
+| Arm | Information after the question |
+|---|---|
+| question | The requested predicate, booked or waiting, read from the question. |
+| state | The queried group's actual final status, reconstructed from the story by the independent reader. |
+| control | Actual status and requested predicate. Comparing them gives the answer. |
+| predict | Train to write the actual status before the answer. Supply no status at evaluation. Run the decoder again with its own greedy intermediate token in place of the reference. |
+| unrelated | Shuffle intermediate training targets across prompts using the seed. Repeat predict with that supervision and the same inference procedure. |
+
+The first three checks have the weighted arm's loss. The state and control
+checks deliberately supply privileged information. Those scores measure
+how easy the remaining readout is. They cannot be counted as inference
+from prose. The predict arm gives weight eight to both the intermediate
+token and the answer. Its intermediate token costs one more position and
+an extra evaluation pass. Its answer score measures the visible answer
+after that step. We also count agreement with the reference status.
+
+## Reproduce
+
+From the repository root, for each seed N in 0, 1 and 2, run the following
+commands with N replaced by the seed. RUN is experiments/paired_answers.
+The first command draws and trains the six principal arms. For the second,
+replace MODE with question, state, control, predict and unrelated in turn.
+Run the final two commands after collecting all seeds.
+
+```text
+python -m experiments.paired_answers.run --seed N --output RUN/seedN.json
+python -m experiments.paired_answers.calibrate --seed N --mode MODE --output RUN/MODEN.json
+python -m experiments.paired_answers.analyze --check
+python -m unittest experiments.paired_answers.test_pairs
+```
+
+[Measured counts and validation checkpoints](RESULTS.md)
