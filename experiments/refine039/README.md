@@ -6,6 +6,30 @@ C recipe. Use the same tokenizer, optimizer, long book rows, chat EMA
 and 2,818 chat prompts. Choose the decoder with the higher unweighted
 mean number of correct replies across S, M and L.
 
+## Results
+
+**Select Binding + Refine for vg8** by the higher unweighted mean.
+The [full comparison](screen-comparison.json) shows a small gain
+of 7 replies out of 8,454 comparisons, 967 gained and 960 lost.
+Transfer ranking stayed near chance (50.13% to 49.91%). The single
+seed and short run do not establish a repeatable advantage.
+
+| Decoder | S / 2,818 | M / 2,818 | L / 2,818 | Mean correct |
+| --- | ---: | ---: | ---: | ---: |
+| vg7 | 762 | 816 | 836 | 804.7 |
+| Binding + Refine | 768 | 811 | 842 | 807.0 |
+
+See [saved replies](screen) and [mixed-length step times](mixed-timing.json).
+Each size ran on one RTX 3090 with the control first. The first three
+interruptible quality rentals stopped before any models finished.
+We released them and retried on three on-demand machines. Total
+cost with the separate throughput run was about $0.29.
+
+Run `python -m experiments.refine039.analyze` on this branch to
+regrade the replies. The study loads weights by arm and state dict.
+The production export also counts the additional cache layer in the
+Transformers config. It keeps the number of GEGLU blocks unchanged.
+
 ## Quality
 
 A 48-channel attention head reads the prefix at the end of the decoder.
