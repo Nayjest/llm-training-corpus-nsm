@@ -55,6 +55,12 @@ class Offers(unittest.TestCase):
         f = cloud_config.filters(cfg())
         self.assertEqual(f["gpu_name"], {"in": ["RTX 3090", "RTX 4090"]})
         self.assertEqual(f["num_gpus"], {"eq": 1})
+        self.assertNotIn("cpu_ram", f)
+
+    def test_filters_ask_for_memory_when_told(self):
+        c = cfg()
+        c["offer"] = {**c["offer"], "cpu_ram": 48}
+        self.assertEqual(cloud_config.filters(c)["cpu_ram"], {"gte": 48000})
 
 
 class Runs(unittest.TestCase):

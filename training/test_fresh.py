@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import unittest
 import zlib
+from collections import Counter
 from dataclasses import dataclass
 
 from nsm import release
@@ -63,6 +64,32 @@ class Fresh(unittest.TestCase):
         self.assertIn("arithmetic", pool.FIXED)
         self.assertIn("defrule", pool.FIXED)
         self.assertNotIn("talk", pool.FIXED)
+
+
+class Shares(unittest.TestCase):
+    """A fresh pool (`--fresh`) keeps every type's share of the release: a drawn type of n
+    release records has K·n reads an epoch over the records the pool has of it."""
+
+    def test_reads_keep_a_types_share(self):
+        k = 4
+        kinds = ["sums"] * 6 + ["clock"] * 3 + ["feed_dog"] * 5 + ["sums"] * 17 + ["clock"] * 1
+        texts = [f"text {i}" for i in range(len(kinds))]
+        reads = pool.spread(kinds, texts, k, Counter({"sums": 6, "clock": 3}))
+        total = Counter()
+        for kind, n in zip(kinds, reads):
+            total[kind] += n
+        self.assertEqual(total, Counter({"sums": k * 6, "clock": k * 3, "feed_dog": 5}))
+        self.assertEqual(Counter(n for kind, n in zip(kinds, reads) if kind == "sums"), {1: 22, 2: 1})  # 24 over 23
+        self.assertEqual(sorted(n for kind, n in zip(kinds, reads) if kind == "clock"), [3, 3, 3, 3])
+        self.assertEqual(reads, pool.spread(kinds, texts, k, Counter({"sums": 6, "clock": 3})))
+
+    def test_a_fresh_pool_repeats_only_what_is_renewed_otherwise(self):
+        self.assertNotIn("arithmetic", pool.fixed(True))
+        self.assertIn("arithmetic", pool.fixed(False))
+        for kind in ("access", "structured", "defrule", "contrast", "roles"):
+            self.assertIn(kind, pool.fixed(True))
+        self.assertEqual(set(pool.DRAWN) | pool.OWN, set(release.ONE_PASS))
+        self.assertNotEqual(pool.folder("0.39.0", 10, True), pool.folder("0.39.0", 10))
 
 
 class Plateaus(unittest.TestCase):

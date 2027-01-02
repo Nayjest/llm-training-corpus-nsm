@@ -1865,8 +1865,63 @@ take it out again, so their recipes stay the ones they archived.
 The value must be a whole multiple of the model's context, and
 `train.batch` a whole number of its rows. A run with it has `-long2048`
 in its name. It does not yet take the skill stream or `data.first`.
-Records of the corpus longer than 512 tokens are still left out: of the
-450 of datasets 0.36.0 only 113, 62,667 tokens, would fit 2,048.
+
+#### Long records
+
+`[books] records = true` reads the corpus's records that are too long
+for a row of 512 but not for one of `[books] context`. Without it they are
+left out, as before. Of the 453 such training records of datasets 0.38.0,
+116 fit 2,048 tokens, all of them `conversation` and `episode`. The other
+337 are the `shape` pictures, of 4,000 to 10,000 tokens, which fit no row.
+
+- **The rows.** Each epoch's long records, in the layout drawn for them
+  and in the epoch's shuffled order, fill rows of 2,048 as the records
+  of 512 fill theirs (`data.long_units`): each record whole, followed by
+  `<|endoftext|>`. The rows are spread evenly over the epoch's units once
+  the passages are placed (`BookSchedule.insert_long`), and the trainer
+  reads them as it reads prose rows (`long_rows`). Every other row is the
+  one a run without the key reads (`training.test_long_rows`).
+- **Once an epoch.** A long record is read as often as any other record
+  of the corpus, and `coverage` counts it (`Rows.whole`). The sample of
+  train that is evaluated, valid and probe keep rows of 512, as does the
+  chat phase, which leaves such records out.
+- **The name.** A run with it has `-longrec` in its name. The release
+  recipes on a fresh pool (`*-c-pool5`) set it.
+
+### Fresh pools
+
+`[data] pool = K` with `fresh = true` reads a pool of K times the
+release in which every type keeps its release share, and a record is
+repeated only where its generator has no other
+([docs/data-supply.md](../docs/data-supply.md)):
+
+```sh
+python -m training.pool 5 --fresh --lang de,en,es,fr,pl,uk   # training/pools/d<version>-x5-fresh/
+python -m nsm.validate --fresh 1 --lang uk                   # a fresh pass, checked as the release is
+```
+
+- **What it holds.** The release's train records; K times its stories
+  and talks, as without `fresh`; and K − 1 fresh passes of every one-pass
+  type but access and structured, each in `draws.salted(n)`: the same
+  generators with other draws. A pass adds the records the release does
+  not have and would put in train.
+- **The shares.** A drawn type of n release records is read K·n times an
+  epoch, spread over the records the pool has of it (`reads.json`, each
+  record's reads). A type a pass renews has about K·n records, each read
+  about once; a bounded one has its n, each read K times. The grouped
+  families, the Ukrainian dictionary, access and structured are read K
+  times, and their streams renew them as on the release. `meta.json`
+  lists each drawn type's release records, additions and reads.
+- **The size.** A pool of five for the six languages holds about 2.2
+  million records. The trainer keeps them in memory, about 10 GB, so the
+  release launch asks for hosts with at least 32 GB (`offer.cpu_ram`). It
+  takes under an hour to draw here, and the launch ships it.
+- **The epochs.** A pool epoch reads K epochs of the release. With
+  `[train] periodic` the early boost, the contrast chats and the chat
+  phase are planned per ten epochs of the release, as the ten-epoch run
+  plans them. So `s-c-pool5` at 2 epochs reads the tokens of `s-c-e10`, and
+  `2xl-c-pool5` at 8 epochs those of `2xl-c-e40`; its chat share of 0.2 of
+  a ten-epoch span gives the same chat phase as `2xl-c-e40`.
 
 ### Questions about the passages
 

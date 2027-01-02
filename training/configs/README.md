@@ -111,6 +111,10 @@ an older decoder the whole words. See
 | [l-c-e10](l-c-e10.toml) | L, 36M | `m-c-e10` one size up: the base of the chat studies at L, from [one size up](../README.md#one-size-up) (F33) on. |
 | [2xl-c-e10](2xl-c-e10.toml) | 2XL, 99M without the embedding | `l-c-e10` at 2XL: the largest standard size. At the ten epochs' 506M tokens it is the knee of abilities against training time, about 3 hours on one RTX 3090 (F62); 3XL adds little for 1.65 times the time. |
 | [2xl-c-e40](2xl-c-e40.toml) | 2XL, 99M without the embedding | `2xl-c-e10` for 40 epochs: 2XL at its optimum of tokens, about 20 a parameter (`python -m training.plan <run> --optimum`). The release's 2XL since datasets 0.38.0, about 13-14 hours on one RTX 3090. |
+| [s-c-pool5](s-c-pool5.toml) | S, 8.9M | `s-c-e10` on a fresh pool: five times the release, every type in its share ([data supply](../../docs/data-supply.md)), read twice, so ten epochs of the release in tokens but a renewable record read about twice instead of ten times. Records longer than 512 tokens are read in rows of 2,048 (`[books] records`). The release's S from datasets 0.39.0. |
+| [m-c-pool5](m-c-pool5.toml) | M, 17.3M | `s-c-pool5` at M. |
+| [l-c-pool5](l-c-pool5.toml) | L, 36.3M | `s-c-pool5` at L. |
+| [2xl-c-pool5](2xl-c-pool5.toml) | 2XL, 99M without the embedding | `2xl-c-e40` on the same fresh pool, read eight times: forty epochs of the release in tokens, a renewable record read about eight times instead of forty. About 13-14 hours on one RTX 3090. |
 | [s-c-fast](s-c-fast.toml) | S, 8.9M | The chat model in about 20 minutes on one RTX 3090: `s-c`'s layouts, skills and chat phase, with the text read once from a fresh pool. A small model to test ideas on. |
 | [s-c-fast-x3](s-c-fast-x3.toml) | S, 8.9M | `s-c-fast` at three times its steps, about an hour: where the abilities flatten against training time (F35). |
 | [s-c-fast-x3-det](s-c-fast-x3-det.toml) | S, 8.9M | `s-c-fast-x3` with deterministic kernels: a repeat of a seed gives the same weights, at about 1.1× the step time. It is for arms paired on seeds and for a control that later arms reuse ([deterministic runs](../README.md#deterministic-runs)). |
