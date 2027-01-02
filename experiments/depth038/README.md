@@ -2,8 +2,27 @@
 
 This research branch starts at main `7ac78aad`. The control is vg6.1.
 The architecture decision requires the same benchmark on S, M and L.
-The [CPU checks](cpu-checks.json) test implementation correctness only.
-No quality or speed result is implied by these checks.
+The [complete screen](screen-comparison.json) selected **Refine**.
+The [CPU checks](cpu-checks.json) cover implementation correctness.
+
+| Arm | S / 2,818 | M / 2,818 | L / 2,818 | Mean | Text targets/s change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| vg6.1 | 778 | 830 | 859 | 822.3 | 0% |
+| Bridge | 731 | 777 | 871 | 793.0 | −1.17% |
+| Binding | 802 | 835 | 868 | 835.0 | −1.05% |
+| Refine | 802 | 843 | 896 | 847.0 | −4.36% |
+
+All twelve runs share 37,889,610 text and 423,482 chat targets.
+Refine gained 954 replies and lost 880. It selected 4,137 of 5,987
+control misses and 1,757 of 2,467 control hits for an extra pass at
+the first answer token. We did not observe preferential routing to
+the control's misses. The full training horizon was not tested.
+
+The separate speed job and short runs cost about $0.184 combined.
+A preemption ended the first Bridge L attempt before completion.
+Only the restarted run is scored. The control L trained on a different
+RTX 3090 from the other eleven. The separate timing job measured all
+four arms on one RTX 3090.
 
 ## Three independent trials
 
