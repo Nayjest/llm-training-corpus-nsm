@@ -1034,8 +1034,18 @@ are optimiser steps at batch 256.
   questions ask for the same number on both sides of an edit.
   [The generator change](https://github.com/Nayjest/llm-training-corpus-nsm/pull/629)
   covers the missing cases. Both the added and repeat arms solved zero
-  changing count pairs at the last step on each seed. The full training
-  recipe stays unchanged.
+  changing count pairs at the last step on each seed.
+  [Isolating a cancellation](paired_answers/RESULTS.md#cancellations)
+  let the model learn which withdrawals free places. Each seed solved
+  512 of 512 pairs drawn from [the proposed generator](https://github.com/Nayjest/llm-training-corpus-nsm/pull/632)
+  with unseen settings. Scrambling the answers left every pair unsolved.
+  These are variations on 17 held person and size combinations. Adding
+  the short pilot texts to training produced no consistent gain on long
+  stories. With two groups, replacing names by order of mention at both
+  training and evaluation improved complete quartets from zero to 397,
+  365 and 361 out of 512 with the vocabulary held fixed. This is a
+  diagnostic with supplied role assignments. The full training recipe
+  stays unchanged.
 
 ## Rules for every experiment
 

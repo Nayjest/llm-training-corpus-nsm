@@ -74,6 +74,48 @@ def followups():
     return lines
 
 
+def cancellations():
+    """Report each of the three tasks separately, with the same held inputs across seeds."""
+    lines = ["", "## Cancellations", "",
+             "Exact includes the answer token and EOS. Whole requires every answer",
+             "in the pair or quartet. Steps to 90% use whole validation groups.",
+             "A dash means no checkpoint reached the target. Each column lists seeds 0, 1, 2.", "",
+             "| Screen | Arm | Task | Exact | Whole | Best valid (whole) | Steps to 90% |",
+             "|---|---|---|---|---|---|---|"]
+
+    def show(items):
+        return ", ".join(map(str, items))
+
+    for name, arms, tasks in [
+        ("change", ("old", "new", "shuffled"), (("one", 2), ("two", 4), ("long", 2), ("original", 4))),
+        ("bind", ("plain", "split", "random", "local", "local_random",
+                  "same_vocab", "same_vocab_random"), (("roles", 4),)),
+        ("release", ("direct", "shuffled"), (("one", 2),)),
+    ]:
+        runs = [read(name, seed) for seed in SEEDS]
+        assert [r["seed"] for r in runs] == list(SEEDS)
+        assert len({r["inputs"]["train"] for r in runs}) == len(runs)
+        for split in ("valid", "probe"):
+            assert len({r["inputs"][split] for r in runs}) == 1
+        for arm in arms:
+            trials = [r["results"][arm] for r in runs]
+            for task, width in tasks:
+                def score(row):
+                    return row if task == "roles" else row[task]
+
+                results = [score(t["probe"]) for t in trials]
+                n, = {r.get("groups", 512) for r in results}
+                best = [max(score(v)["whole"] for v in t["valid"]) for t in trials]
+                at = [next((v["step"] for v in t["valid"]
+                            if score(v)["whole"] >= 0.9 * score(v).get("groups", 512)), "–")
+                      for t in trials]
+                exact = show(r["exact"] for r in results)
+                whole = show(r["whole"] for r in results)
+                lines.append(f"| {name} | {arm} | {task} | {exact} / {n * width} | {whole} / {n} | "
+                             f"{show(best)} | {show(at)} |")
+    return lines
+
+
 def report():
     runs = [read("seed", seed) for seed in SEEDS]
     assert len({r["inputs"]["train"] for r in runs}) == len(runs)
@@ -118,7 +160,7 @@ def report():
     for arm in ("predict", "unrelated"):
         statuses = " | ".join(str(read(arm, s)["probe"]["status_right"]) for s in SEEDS)
         lines.append(f"| {arm} | {statuses} |")
-    return "\n".join(lines + valid + followups()) + "\n"
+    return "\n".join(lines + valid + followups() + cancellations()) + "\n"
 
 
 if __name__ == "__main__":

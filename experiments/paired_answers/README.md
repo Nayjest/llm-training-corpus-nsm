@@ -136,8 +136,6 @@ changing count pairs. Each got 326 of 1,050 individual counts, matching
 the score of always writing zero. The aggregate scores alone do not tell
 us which number the model wrote in each story. The additional records
 expose a gap in coverage. They have not shown a benefit to this decoder.
-The next question is whether it can distinguish a cancellation of a
-confirmed booking from a withdrawal by a waiting group in a single step.
 
 These are small, deterministic screens of the English generator. The
 first seed repeated the ledger and added arms with matching scores.
@@ -146,6 +144,93 @@ was busy for count seed 2, so all three arms of that seed used a single
 CPU thread. Compare arms within each seed. Do not attribute differences
 between devices to the data. No cloud instances were rented. Multilingual
 training and the release decoders remain untested.
+
+## A group cancels
+
+A group booked four places and withdrew. That frees four places. A
+group that requested those places and was still waiting can withdraw
+without freeing any. The question and action are identical on the two
+sides. A constant zero gets half the answers and no complete pair.
+
+Three local CUDA screens used a fresh two-layer, two-head decoder of
+width 64 with RoPE, AdamW at 0.003, an answer weight of eight and
+whitespace tokens. Each answer includes the period and must be followed
+by EOS. Each run starts from scratch. Validation is checked periodically
+and the probe is read at the last update. The [tables](RESULTS.md#cancellations)
+show individual accuracy, complete groups and when each seed reaches
+90% on validation. The three seeds share the same probe.
+
+### Add short cases to long stories
+
+[changes.py](changes.py) uses the English pilot phrases in
+[changes.yaml](changes.yaml). Each of the 768 updates reads two
+long-story groups from the added-count condition. Every long group
+contributes four original turns plus both count questions if the
+number changes. The new arm also reads two single-group pairs and two
+two-group quartets per step. The shuffled control permutes the extra
+answers across all training prompts before training. Only those two
+arms match for total tokens. The old arm has the same number of updates.
+Validation runs every 192 steps.
+
+- **One** changes only whether the group had booked. A hash reserves
+  person and size combinations, with 126 for training, 21 for validation
+  and 17 for probe. The 512 probe pairs reuse these 17 combinations in
+  different wordings. The new arm solved 512, 506 and 512 pairs. Neither
+  control solved any.
+- **Two** assigns opposite statuses to two groups. Each group withdraws
+  in turn, then the statuses swap and each withdraws again. The split
+  hashes the unordered pair of people. Just one of the three runs solved
+  a single complete quartet.
+- **Long** requires both final counts on 525 changing pairs of long
+  stories. The new arm solved 0, 3 and 0 pairs. **Original** requires
+  the four yes/no answers on those same stories. All arms scored zero
+  complete groups on the probe.
+
+### Match the person to the right request
+
+[binding_cases.py](binding_cases.py) isolates the two-group quartets.
+Both the unordered name pair and the combination of sorted sizes and
+event are held out. Input prompts remain disjoint after renaming.
+Each seed trains on 3,072 generated quartets in 1,536 updates with
+validation every 256 steps.
+
+- **Plain** keeps each word intact. **Split** makes the possessive a
+  separate token so `Mary` and `Mary's` share a name. Both solved zero
+  complete quartets on every seed. **Random** scrambles split's labels.
+- **Local** replaces each name with a token for the first or second
+  person mentioned in this story. **Local_random** permutes answers
+  using the same vocabulary and inputs. **Same_vocab** keeps the split
+  vocabulary and reuses the first two alphabetically sorted training
+  name IDs for the two local roles. Split and same_vocab start with
+  identical weights. **Same_vocab_random** scrambles answers with those
+  same inputs and vocabulary. The local roles come from the order of the names,
+  independent of booking status and the question.
+
+Local solved 0, 328 and 371 of 512 complete quartets. The matched
+vocabulary version solved 397, 365 and 361. Each shuffled control solved
+zero quartets on every seed. The matched version got all 1,024 waiting
+withdrawals right on every seed, but missed 171, 193 and 213 confirmed
+withdrawals. This comparison fixes a major confound in local, where
+shrinking the vocabulary also changes initialization. It still gives
+the decoder a simpler job by replacing arbitrary identities with two
+known labels at both training and evaluation. It does not show that a
+model can learn to do that mapping itself from unrestricted prose.
+
+### Test the proposed release wording
+
+[candidate.py](candidate.py) reads the [six-language adapter](https://github.com/Nayjest/llm-training-corpus-nsm/pull/632)
+in English. The same 1,536 generated training pairs are shuffled in a
+different order per seed. The sampler uses many draws, rejecting either
+side of a pair if the prompt has already occurred. Each of the 768
+updates reads two pairs. The probe reserves two settings as well as
+the 17 person and size combinations. All three seeds solved all 512
+pairs. Permuting answers left all pairs unsolved. The validation
+threshold was reached at steps 192, 384 and 384.
+
+This isolates one decision with an explicit status. One release has
+only 126 English training pairs. The full training mix, its tokenizer
+and its multilingual decoders have yet to be tested for a learning
+benefit. No training loss or name substitution is proposed for them.
 
 ## Reproduce
 
@@ -168,12 +253,20 @@ since edits to the wording change both hashes and input tokens.
 python -m experiments.paired_answers.ledger 0 1 2
 python -m experiments.paired_answers.counts 0 1
 python -m experiments.paired_answers.counts 2
+python -m experiments.paired_answers.changes 0 1 2
+python -m experiments.paired_answers.binding_cases 0 1 2
+python -m experiments.paired_answers.candidate 0 1 2
 python -m experiments.paired_answers.analyze --check
-python -m unittest experiments.paired_answers.test_pairs
+python -m unittest experiments.paired_answers.test_pairs experiments.paired_answers.test_changes
 ```
 
 For the seed 2 count run, hide the GPU by setting `CUDA_VISIBLE_DEVICES`
 to `-1` before starting that command. The experiment records the device
 in the JSON. Clear the variable again before subsequent CUDA runs.
+
+The candidate command alone requires `nsm/cancellation_release.py` and
+`nsm/langs/en/cancellations.yaml` from [the generator commit](https://github.com/Nayjest/llm-training-corpus-nsm/commit/355f5e7a833cb25f7d9607a38f64f7914b0e44fe).
+Use a checkout containing those two files and this experiment. The
+other commands, including the table check, run without the new generator.
 
 [Measured counts and validation checkpoints](RESULTS.md)

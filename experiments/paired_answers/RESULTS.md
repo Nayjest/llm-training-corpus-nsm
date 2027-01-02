@@ -71,3 +71,33 @@ Always answering zero scores 326/1050 individual answers and 0/525 complete chan
 | repeat | 326, 326, 326 | 0, 0, 0 | 0, 0, 0 | 73, 73, 73 | 0, 1, 0 | –, –, – | 8282, 8324, 8258 | 862600, 867835, 857556 |
 | added | 326, 326, 326 | 0, 0, 0 | 0, 0, 0 | 73, 73, 73 | 2, 0, 0 | –, –, – | 8282, 8324, 8258 | 859390, 864537, 854396 |
 | shuffled | 326, 326, 326 | 0, 0, 0 | 0, 0, 0 | 73, 73, 73 | 0, 0, 0 | –, –, – | 8282, 8324, 8258 | 859390, 864537, 854396 |
+
+## Cancellations
+
+Exact includes the answer token and EOS. Whole requires every answer
+in the pair or quartet. Steps to 90% use whole validation groups.
+A dash means no checkpoint reached the target. Each column lists seeds 0, 1, 2.
+
+| Screen | Arm | Task | Exact | Whole | Best valid (whole) | Steps to 90% |
+|---|---|---|---|---|---|---|
+| change | old | one | 512, 512, 512 / 1024 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+| change | old | two | 1024, 1024, 1014 / 2048 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+| change | old | long | 326, 326, 326 / 1050 | 0, 0, 0 / 525 | 0, 0, 4 | –, –, – |
+| change | old | original | 1043, 1043, 1057 / 2100 | 0, 0, 0 / 525 | 6, 0, 6 | –, –, – |
+| change | new | one | 1024, 1018, 1024 / 1024 | 512, 506, 512 / 512 | 512, 512, 512 | 384, 384, 384 |
+| change | new | two | 1016, 1000, 1016 / 2048 | 0, 0, 1 / 512 | 0, 0, 0 | –, –, – |
+| change | new | long | 326, 327, 323 / 1050 | 0, 3, 0 / 525 | 4, 8, 3 | –, –, – |
+| change | new | original | 1043, 1030, 1057 / 2100 | 0, 0, 0 / 525 | 0, 0, 3 | –, –, – |
+| change | shuffled | one | 512, 512, 512 / 1024 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+| change | shuffled | two | 1024, 1024, 1024 / 2048 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+| change | shuffled | long | 326, 326, 326 / 1050 | 0, 0, 0 / 525 | 0, 0, 1 | –, –, – |
+| change | shuffled | original | 1043, 1043, 1057 / 2100 | 0, 0, 0 / 525 | 1, 0, 4 | –, –, – |
+| bind | plain | roles | 1026, 1020, 1021 / 2048 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+| bind | split | roles | 1023, 1014, 1021 / 2048 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+| bind | random | roles | 1024, 1024, 1024 / 2048 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+| bind | local | roles | 1058, 1839, 1857 / 2048 | 0, 328, 371 / 512 | 0, 352, 412 | –, –, – |
+| bind | local_random | roles | 1024, 1024, 1024 / 2048 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+| bind | same_vocab | roles | 1877, 1855, 1835 / 2048 | 397, 365, 361 / 512 | 404, 423, 375 | –, –, – |
+| bind | same_vocab_random | roles | 1024, 1024, 1024 / 2048 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
+| release | direct | one | 1024, 1024, 1024 / 1024 | 512, 512, 512 / 512 | 512, 512, 512 | 192, 384, 384 |
+| release | shuffled | one | 512, 512, 512 / 1024 | 0, 0, 0 / 512 | 0, 0, 0 | –, –, – |
