@@ -11,6 +11,10 @@ parameter budget at the same size. No new learned weights are available.
 | smooth | Replace the hard cutoff and straight-through gradient with sigmoid weighting on every token | Does training with the same smooth gate used at inference help? |
 | twice | Reuse the same Refine scorer after both recurrent layers with each layer's own GEGLU | Is a second opportunity for token-specific work worthwhile? |
 
+See the [current regraded scores](scores.md). Recompute them from the saved
+answers with `python -m experiments.readout039.analyze --partial`.
+For a completed run omit `--partial` to validate all twelve and select the winner.
+
 ## Selection rule
 
 Pick the highest unweighted mean number of correct whole replies over S,

@@ -1,0 +1,243 @@
+{
+ "configs": {
+  "s": {
+   "name": "s-c-e10",
+   "model": {
+    "arch": "value_gated",
+    "hidden_size": 256,
+    "layers": 8,
+    "heads": 4,
+    "kv_heads": 4,
+    "head_dim": 64,
+    "ffn": 768,
+    "context": 512,
+    "rope_theta": 10000.0,
+    "tie_embeddings": true
+   },
+   "data": {
+    "languages": [
+     "de",
+     "en",
+     "es",
+     "fr",
+     "pl",
+     "uk"
+    ],
+    "vocab": 8192,
+    "layouts": {
+     "chat": 0.4,
+     "corpus": 0.4,
+     "plain": 0.2
+    }
+   },
+   "train": {
+    "epochs": 1,
+    "batch": 32,
+    "lr": 0.001,
+    "min_lr": 0.0,
+    "warmup": 200,
+    "decay": 0.2,
+    "weight_decay": 0.1,
+    "betas": [
+     0.9,
+     0.95
+    ],
+    "clip": 1.0,
+    "log_every": 20,
+    "eval_every": 2
+   },
+   "chat": {
+    "enabled": true,
+    "share": 0.05
+   },
+   "books": {
+    "context": 2048
+   }
+  },
+  "m": {
+   "name": "m-c-e10",
+   "model": {
+    "arch": "value_gated",
+    "hidden_size": 384,
+    "layers": 8,
+    "heads": 6,
+    "kv_heads": 6,
+    "head_dim": 64,
+    "ffn": 1024,
+    "context": 512,
+    "rope_theta": 10000.0,
+    "tie_embeddings": true
+   },
+   "data": {
+    "languages": [
+     "de",
+     "en",
+     "es",
+     "fr",
+     "pl",
+     "uk"
+    ],
+    "vocab": 8192,
+    "layouts": {
+     "chat": 0.4,
+     "corpus": 0.4,
+     "plain": 0.2
+    }
+   },
+   "train": {
+    "epochs": 1,
+    "batch": 32,
+    "lr": 0.001,
+    "min_lr": 0.0,
+    "warmup": 200,
+    "decay": 0.2,
+    "weight_decay": 0.1,
+    "betas": [
+     0.9,
+     0.95
+    ],
+    "clip": 1.0,
+    "log_every": 20,
+    "eval_every": 2
+   },
+   "chat": {
+    "enabled": true,
+    "share": 0.05
+   },
+   "books": {
+    "context": 2048
+   }
+  },
+  "l": {
+   "name": "l-c-e10",
+   "model": {
+    "arch": "value_gated",
+    "hidden_size": 512,
+    "layers": 10,
+    "heads": 8,
+    "kv_heads": 8,
+    "head_dim": 64,
+    "ffn": 1408,
+    "context": 512,
+    "rope_theta": 10000.0,
+    "tie_embeddings": true
+   },
+   "data": {
+    "languages": [
+     "de",
+     "en",
+     "es",
+     "fr",
+     "pl",
+     "uk"
+    ],
+    "vocab": 8192,
+    "layouts": {
+     "chat": 0.4,
+     "corpus": 0.4,
+     "plain": 0.2
+    }
+   },
+   "train": {
+    "epochs": 1,
+    "batch": 32,
+    "lr": 0.001,
+    "min_lr": 0.0,
+    "warmup": 200,
+    "decay": 0.2,
+    "weight_decay": 0.1,
+    "betas": [
+     0.9,
+     0.95
+    ],
+    "clip": 1.0,
+    "log_every": 20,
+    "eval_every": 2
+   },
+   "chat": {
+    "enabled": true,
+    "share": 0.05
+   },
+   "books": {
+    "context": 2048
+   }
+  }
+ },
+ "seed": 0,
+ "dataset": "0.39.0",
+ "long_sequences": 9245,
+ "counts": [
+  2500
+ ],
+ "eos": 0,
+ "vocab": 8192,
+ "tokenizer": {
+  "name": "bpe8k-de-en-es-fr-pl-uk-whole-d0.39.0-chat-digits",
+  "kind": "byte-level BPE",
+  "vocab_size": 8192,
+  "special": [
+   "<|endoftext|>",
+   "<|system|>",
+   "<|user|>",
+   "<|assistant|>",
+   "<|end|>"
+  ],
+  "chat_template": true,
+  "digits": "split",
+  "made_from": {
+   "tokenizer": "bpe8k-de-en-es-fr-pl-uk-whole-d0.39.0-chat",
+   "tokenizer_sha256": "8d0319618d63a88121fa390db45ebd60e24ed8f8d3a8cd380c8c82e862a64928",
+   "changed": "Digits(individual_digits=True) in front of its pre-tokenizer; vocabulary and merges as they are"
+  },
+  "whole": {
+   "words": 521,
+   "times": 50000,
+   "list": "training/decisive_words.tsv",
+   "sha256": "06ab47ddacb8f38fd4b7902f0880ab068a0802651d21e1e4646e08c812bd2aff"
+  },
+  "trained_on": "train",
+  "languages": [
+   "en",
+   "es",
+   "pl",
+   "uk",
+   "de",
+   "fr"
+  ],
+  "dataset": {
+   "version": "0.39.0",
+   "sha256": {
+    "de/train.txt": "7c64107f0cf084f7c6e42f7a63485f5945302c61e0a5f4de9ea67266c2d36662",
+    "en/train.txt": "3368e046a82982cf407bcae7acb742dbf306a7c568bf054593e9df8205c17e39",
+    "es/train.txt": "d71fee98c29e252abb7c1b40196fc3dd57dfd465e2d45da77025e6922e876614",
+    "fr/train.txt": "d769e5abf968eb31d7e65d5925ec8cf013f0a0e3580b6011e667ea3dbba3a659",
+    "pl/train.txt": "93c191b923bd57a8a3068f48556b255d150a737014aa7def9b75ff5841e56b7f",
+    "uk/train.txt": "88f6ea201674c465f8b7523533bdaaa23e2606383f0e00dd38d0589e65daf281"
+   }
+  },
+  "tokenizer_sha256": "e8a21ea92efecd8cd3b7976c16035f71859662d3444d3d44f3880345fab07037"
+ },
+ "chat_steps": 125,
+ "chat_lr": 0.0001,
+ "inputs_sha": "9df90c8b3950bfcaf7d5016f5b3a2168591f4d77844f522893ce69d63e00e55a",
+ "prepare_s": 522.6590838999837,
+ "sampling": {
+  "method": "even midpoint batches",
+  "inputs": {
+   "epoch1.pt": {
+    "source_rows": 216344,
+    "selected_rows": 80000,
+    "batch_ids_sha256": "c955a4fb57dfd04715b1b3195b092aab44774c5d315e6055361ffc77cae283e6",
+    "long_sequences": 9245
+   },
+   "chat.pt": {
+    "source_rows": 10816,
+    "selected_rows": 4000,
+    "batch_ids_sha256": "4b5f1ec218247c8d29d941e87f408de0199880f66c6afcd917afedc8577445d8"
+   }
+  },
+  "source_sha256": "5845c9e1e93579d9ae2efca736c5bb504ac2ea2a21dd7b433a89d01894cbbb5d",
+  "source_steps": 6761,
+  "source_chat_steps": 338
+ }
+}

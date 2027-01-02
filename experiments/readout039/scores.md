@@ -1,0 +1,11 @@
+# Correct replies out of 2,818
+
+Each cell is one independently regraded model. A dash means results are pending.
+The mean only includes arms with all three sizes. See the [protocol](README.md).
+
+| Arm | S | M | L | Mean | Mean difference from vg8.1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| vg81 | 757 | — | 840 | — | — |
+| early | — | — | — | — | — |
+| smooth | — | — | 841 | — | — |
+| twice | — | — | — | — | — |
