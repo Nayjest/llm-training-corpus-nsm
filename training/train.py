@@ -217,7 +217,7 @@ def training_geglu(model, version, text_backend, previous):
     if getattr(model.config, "ffn_activation", None) != "gelu":
         return None
     use = text_backend == "inductor" if previous is None else previous.get("geglu_backend") == "triton"
-    if (common.network(version) not in ("2.1", 3, 4, 5, 6, 7, 8) or not use or not supports_inductor(model)
+    if (common.network(version) not in ("2.1", 3, 4, 5, 6, 7, 8, 9) or not use or not supports_inductor(model)
             or torch.are_deterministic_algorithms_enabled()):
         return "torch"
     from training.fused_geglu import Fused
@@ -228,7 +228,7 @@ def training_geglu(model, version, text_backend, previous):
 
 def training_canon(model, version, text_backend, geglu_backend, previous):
     """Use the verified dense S/M/L kernels. Preserve the prior run's selection."""
-    if (version not in ("5.1", 6, "6.1", 7, 8, "8.1") or text_backend != "inductor" or geglu_backend != "triton"
+    if (version not in ("5.1", 6, "6.1", 7, 8, "8.1", 9) or text_backend != "inductor" or geglu_backend != "triton"
             or model.config.hidden_size not in (320, 448, 576)
             or (previous is not None and previous.get("canon_backend") != "triton")
             or torch.are_deterministic_algorithms_enabled()):
@@ -244,7 +244,7 @@ def training_delta(model, version, text_backend, geglu_backend, previous, contex
     """Enable only for a compiled fixed-length training pass, honoring the original run on resume.
     `context` is the length of the text rows, the model's positions unless long book rows
     ([books] context) make those longer; the long rows keep the PyTorch recurrence."""
-    if (version not in ("6.1", 7, 8, "8.1") or text_backend != "inductor" or geglu_backend != "triton"
+    if (version not in ("6.1", 7, 8, "8.1", 9) or text_backend != "inductor" or geglu_backend != "triton"
             or torch.version.hip is not None or model.config.head_dim != 64
             or (context or model.config.max_position_embeddings) != 512
             or (previous is not None and previous.get("delta_backend") != "triton")
@@ -259,7 +259,7 @@ def training_delta(model, version, text_backend, geglu_backend, previous, contex
 
 def text_ce_backend(version, vocab, geglu_backend, previous):
     """Follow the training kernel selection and preserve older runs' loss arithmetic."""
-    if version not in ("4.1", 5, "5.1", 6, "6.1", 7, 8, "8.1") or vocab != 8192 or geglu_backend != "triton":
+    if version not in ("4.1", 5, "5.1", 6, "6.1", 7, 8, "8.1", 9) or vocab != 8192 or geglu_backend != "triton":
         return "torch"
     return "triton" if previous is None or previous.get("text_ce_backend") == "triton" else "torch"
 
@@ -821,6 +821,8 @@ def main() -> None:
                         help="retain vg3: its tokenizer, which splits some decisive words, and its id")
     legacy.add_argument("--legacy-vg3.1", dest="legacy_vg31", action="store_true",
                         help="retain the vg3.1 decoder, whole-word tokenizer and run id")
+    legacy.add_argument("--legacy-vg8.1", dest="legacy_vg81", action="store_true",
+                        help="train the vg8.1 decoder with one hard refinement and a final Binding read")
     legacy.add_argument("--legacy-vg8", action="store_true",
                         help="train vg8 with compiled short slices in partial mixed batches")
     legacy.add_argument("--legacy-vg7", action="store_true",
@@ -877,7 +879,8 @@ def main() -> None:
         legacy_vg = dict(legacy_vg2=a.legacy_vg2, legacy_vg21=a.legacy_vg21, legacy_vg3=a.legacy_vg3,
                          legacy_vg31=a.legacy_vg31, legacy_vg4=a.legacy_vg4, legacy_vg41=a.legacy_vg41,
                          legacy_vg5=a.legacy_vg5, legacy_vg51=a.legacy_vg51, legacy_vg6=a.legacy_vg6,
-                         legacy_vg61=a.legacy_vg61, legacy_vg7=a.legacy_vg7, legacy_vg8=a.legacy_vg8)
+                         legacy_vg61=a.legacy_vg61, legacy_vg7=a.legacy_vg7, legacy_vg8=a.legacy_vg8,
+                         legacy_vg81=a.legacy_vg81)
         code_version = common.arch_version(m["arch"], **legacy_vg)
     except ValueError as e:
         ap.error(str(e))
@@ -1103,7 +1106,8 @@ def main() -> None:
 
     replacements = {}
     # Keep the structured record rotation introduced with vg6.1.
-    fixed_structured = a.legacy_qwen3 or any(v for k, v in legacy_vg.items() if k not in ("legacy_vg61", "legacy_vg7", "legacy_vg8"))
+    fixed_structured = a.legacy_qwen3 or any(
+        v for k, v in legacy_vg.items() if k not in ("legacy_vg61", "legacy_vg7", "legacy_vg8", "legacy_vg81"))
     if structured_stream.automatic(cfg, a.config, legacy=fixed_structured,
                                    previous=before if state is not None else None):
         static, replacements = structured_stream.replace(static, tok, a.seed, m["context"], layouts)
@@ -1314,7 +1318,7 @@ def main() -> None:
         "environment": common.environment(),
         "started": dt.datetime.now().isoformat(timespec="seconds"),
     }
-    if common.network(m["arch_version"]) in (3, 4, 5, 6, 7, 8):
+    if common.network(m["arch_version"]) in (3, 4, 5, 6, 7, 8, 9):
         c = model.config
         info["decoder_shape"] = dict(hidden_size=c.hidden_size, layers=c.block_count,
                                      heads=c.num_attention_heads, head_dim=c.head_dim, ffn_widths=c.ffn_widths)
@@ -1322,8 +1326,10 @@ def main() -> None:
             info["decoder_shape"]["delta_rank"] = c.delta_rank
             if c.binding_rank:
                 info["decoder_shape"]["binding_rank"] = c.binding_rank
-            if c.refine:
-                info["decoder_shape"]["refine_layer"] = c.delta_slots[-1]
+            if c.refine_both:
+                info["decoder_shape"]["refine_layers"] = list(c.refine_slots)
+            elif c.refine:
+                info["decoder_shape"]["refine_layer"] = c.refine_slots[0]
             if c.dual_delta:
                 info["decoder_shape"]["delta_layers"] = list(c.delta_slots)
             else:
@@ -1513,7 +1519,7 @@ def main() -> None:
                 group["lr"] = rate
             loss, n = text_step(model, decoder, batch, t, eos, keep_rows_mask, ce_backend=ce_backend,
                                 long_rows=long_at[b:b + len(batch)].to(device) if long_at is not None else None,
-                                span=book_span, eager_short_tail=m["arch_version"] == "8.1")
+                                span=book_span, eager_short_tail=m["arch_version"] in ("8.1", 9))
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), t["clip"])
             opt.step()
             opt.zero_grad(set_to_none=True)
@@ -1607,7 +1613,7 @@ def main() -> None:
                                         instruction_stats=instruction_stats, instruction_rows=common.INSTRUCTION_ROWS,
                                         dialogue_config=dialogue_config, dialogue_stats=dialogue_stats,
                                         contrast_config=contrast_config, contrast_stats=contrast_stats, padding=padding,
-                                        ema=common.network(m["arch_version"]) in (3, 4, 5, 6, 7, 8), usage=usage)
+                                        ema=common.network(m["arch_version"]) in (3, 4, 5, 6, 7, 8, 9), usage=usage)
         if contrast_config:
             info["dataset"]["contrast"] = contrast_stats
         if dialogue_config:
