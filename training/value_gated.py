@@ -43,6 +43,7 @@ class ValueGatedConfig(PreTrainedConfig):
     delta_rank: int = 0
     dual_delta: bool = False
     canon: bool = False
+    binding: bool = False
     tie_word_embeddings: bool = True
     use_cache: bool = True
     bos_token_id: int = 0
@@ -63,6 +64,8 @@ class ValueGatedConfig(PreTrainedConfig):
         if self.delta_rank:
             for i in self.delta_slots:
                 types[i] = "linear_attention"
+        if self.binding:
+            types.append("full_attention")
         return types
 
     @property
@@ -197,6 +200,8 @@ class ValueGatedLayer(nn.Module):
         super().__init__()
         self.block = _Block(cfg, index)
         self.geglu = cfg.ffn_activation == "gelu"
+        self.anchor_router = None
+        self.capture_anchor = False
         self.training_delta = None
         self.training_canon = None
         self.training_geglu = None  # The trainer can install a callable. Exports stay self-contained.
@@ -274,10 +279,17 @@ class ValueGatedLayer(nn.Module):
         left, right = qk.chunk(2, dim=-1)
         qk = torch.cat((left * cos - right * sin, right * cos + left * sin), dim=-1)
         # Each cache slot already holds this layer's mixed values for past tokens.
+        raw = v
         if first_v is None:
             first_v = v
+        elif self.anchor_router is not None:
+            base, anchor = first_v
+            prob = self.anchor_router(z).sigmoid().to(v.dtype).unsqueeze(-1)
+            v = self.mix_values(z, v, torch.lerp(base, anchor, prob))
         else:
             v = self.mix_values(z, v, first_v)
+        if self.capture_anchor:
+            first_v = (first_v if self.anchor_router is None else first_v[0], raw)
         v = v.transpose(1, 2)
         if self.edit is not None:
             y = self.delta_attention(z, qk, v, mask, cache, depth)
@@ -309,6 +321,8 @@ class ValueGatedDecoder(nn.Module):
         self.embed_tokens = nn.Embedding(cfg.vocab_size, cfg.hidden_size, cfg.pad_token_id)
         self.layers = nn.ModuleList(ValueGatedLayer(cfg, i) for i in range(cfg.num_hidden_layers))
         self.norm = nn.RMSNorm(cfg.hidden_size, eps=cfg.rms_norm_eps)
+        self.binding = None
+        self.refine = None
 
     def forward(self, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None,
                 inputs_embeds=None, use_cache=None):
@@ -336,10 +350,19 @@ class ValueGatedDecoder(nn.Module):
             mask = None if dense else create_causal_mask(cfg, x, attention_mask, past_key_values, position_ids)
             delta_mask = attention_mask
         phases = _rotary(position_ids, cfg.head_dim, cfg.rope_theta)
-        first_v = None
+        first_v = keys = payload = None
         for depth, layer in enumerate(self.layers):
             layer_mask = delta_mask if layer.edit is not None else mask
             x, first_v = layer(x, phases, layer_mask, past_key_values, depth, first_v, delta_mask)
+            if self.binding is not None:
+                if depth == cfg.delta_slots[0]:
+                    keys = x
+                if depth == cfg.delta_slots[1]:
+                    payload = x
+            if self.refine is not None and depth == cfg.delta_slots[1]:
+                x = self.refine(x, layer.block)
+        if self.binding is not None:
+            x = x + self.binding(x, keys, payload, mask, past_key_values, len(self.layers))
         return BaseModelOutputWithPast(last_hidden_state=self.norm(x),
                                        past_key_values=past_key_values if use_cache else None)
 
