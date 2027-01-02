@@ -3,7 +3,64 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg7`](#conditional-ffn-reuse-on-0380) at all sizes.
+mixed results by language. New runs use [`vg8`](#binding-and-the-second-geglu-pass-on-0390) at all sizes.
+
+## Binding and the second GEGLU pass on 0.39.0
+
+**Adopt [Binding + Refine as vg8](../../training/README.md#vg8) for all sizes.**
+It had the higher unweighted mean by 2.3 correct replies. The net gain
+of 7 out of 8,454 comparisons (+0.083 percentage points) is small.
+One short run per size cannot establish a repeatable advantage or
+predict the result after ten epochs.
+
+| Decoder | S / 2,818 | M / 2,818 | L / 2,818 | Mean correct | Change vs vg7 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| vg7 | 762 | 816 | 836 | 804.7 | 0 |
+| Binding + Refine | 768 | 811 | 842 | 807.0 | +2.3 |
+
+**Comparison.** Start at `fb115292` on 0.39.0 with seed 0. Run vg7 first
+and the candidate second on the same RTX 3090 for each size. Both use
+the C recipe with the same tokenizer, optimizer and chat EMA. Sample
+2,500 of 6,761 text batches and 125 of 338 chat batches at evenly spaced
+midpoints in order. All six models read the same 37,381,884 text and
+417,122 chat targets, including 9,245 book passages of 2,048 tokens.
+The controller replaced interrupted rentals before any models finished.
+Only completed runs count. This tests early learning with one seed.
+
+Binding adds a 48-channel causal attention head. The last decoder state
+queries keys from the first recurrent layer and values after Refine in
+the second. The output projection starts at zero. Removing 64 channels
+across the widest GEGLUs keeps the parameter count identical to vg7.
+Of 8,454 answer pairs, vg8 gained 967 and lost 960. English gained
+19 and Ukrainian gained 5, while German lost 13. Transfer ranking
+remained near chance (50.13% to 49.91%).
+
+**Reject the fused Refine kernel.** On one 300 W RTX 3090 we rotated
+four paths through eight blocks of 24 steps per size after warming up.
+Throughput includes forward, backward, clipping and AdamW on dense
+32 × 512 inputs. The timing job used a zero learning rate. It excludes
+compilation, long book rows, chat and inference. Applying the existing
+fused GEGLU to Refine reduced throughput by 0.09% on average. Neither
+quality arm changed its activation kernel.
+
+| Size | vg7 targets/s | Fused Refine targets/s | Binding + Refine targets/s | Binding + Refine vs vg7 |
+| --- | ---: | ---: | ---: | ---: |
+| S | 392,802 | 392,791 | 388,491 | −1.10% |
+| M | 233,965 | 233,907 | 233,899 | −0.03% |
+| L | 133,656 | 133,336 | 131,746 | −1.43% |
+
+**Mixed-length training.** In the six quality runs, the first 250 steps
+include compilation for three different splits of short and long rows.
+Compare the median time per step over the next nine 250-step blocks.
+The candidate always ran second and could reuse compiler artifacts.
+
+| Size | vg7 ms/step | Binding + Refine ms/step | vg7 text total (s) | Binding + Refine text total (s) |
+| --- | ---: | ---: | ---: | ---: |
+| S | 55.6 | 57.6 | 516.7 | 465.2 |
+| M | 76.4 | 77.2 | 441.8 | 415.2 |
+| L | 198.4 | 195.6 | 781.9 | 790.2 |
+
+[Experiment code, input hashes, raw answers, cache checks and timings](https://github.com/Nayjest/llm-training-corpus-nsm/tree/ab2c7ae8c19cbdabc7297269e47a2b92339b682a/experiments/refine039)
 
 ## Conditional FFN reuse on 0.38.0
 

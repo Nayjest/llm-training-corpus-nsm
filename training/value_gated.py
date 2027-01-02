@@ -43,6 +43,7 @@ class ValueGatedConfig(PreTrainedConfig):
     delta_rank: int = 0
     dual_delta: bool = False
     canon: bool = False
+    binding_rank: int = 0
     refine: bool = False  # vg7 reuses the last recurrent layer's FFN on selected tokens.
     tie_word_embeddings: bool = True
     use_cache: bool = True
@@ -51,19 +52,26 @@ class ValueGatedConfig(PreTrainedConfig):
     pad_token_id: int = 0
 
     @property
+    def block_count(self):
+        """Binding needs a cache layer but has no feed-forward block."""
+        return self.num_hidden_layers - int(self.binding_rank > 0)
+
+    @property
     def delta_slots(self):
         """Keep layer zero for the shared values, even in a two-block decoder."""
-        n = self.num_hidden_layers
+        n = self.block_count
         if self.dual_delta and n >= 3:
             return (n // 3, 2 * n // 3)
         return (n // 2,)
 
     @property
     def layer_types(self):
-        types = ["hybrid" if self.canon else "full_attention"] * self.num_hidden_layers
+        types = ["hybrid" if self.canon else "full_attention"] * self.block_count
         if self.delta_rank:
             for i in self.delta_slots:
                 types[i] = "linear_attention"
+        if self.binding_rank:
+            types.append("full_attention")
         return types
 
     @property
@@ -71,7 +79,7 @@ class ValueGatedConfig(PreTrainedConfig):
         """Use the last allocated width or pay for all gates and mixing in this layer."""
         if self.ffn_widths is not None:
             return self.ffn_widths[-1]
-        d, n = self.hidden_size, self.num_hidden_layers
+        d, n = self.hidden_size, self.block_count
         extra = n * self.num_attention_heads * d + n - 1
         return 8 * ((3 * d * self.intermediate_size - extra) // (24 * d))
 
@@ -82,9 +90,9 @@ class ValueGatedConfig(PreTrainedConfig):
             raise ValueError("ValueGated requires full multi-head attention")
         if self.head_dim < 2 or self.head_dim % 2 or self.hidden_size != self.num_attention_heads * self.head_dim:
             raise ValueError("Expected an even head_dim and hidden_size = heads * head_dim")
-        if self.num_hidden_layers < 2 or not self.tie_word_embeddings:
+        if self.block_count < 2 or not self.tie_word_embeddings:
             raise ValueError("ValueGated requires at least two blocks and tied input and output")
-        if self.ffn_widths is not None and (len(self.ffn_widths) != self.num_hidden_layers or
+        if self.ffn_widths is not None and (len(self.ffn_widths) != self.block_count or
                                             any(w < 8 or w % 8 for w in self.ffn_widths)):
             raise ValueError("Expected one positive FFN width per layer in multiples of eight")
         if self.final_ffn_width <= 0:
@@ -108,7 +116,7 @@ class _Block(nn.Module):
         if cfg.ffn_widths is not None:
             f = cfg.ffn_widths[index]
         else:
-            f = cfg.final_ffn_width if index == cfg.num_hidden_layers - 1 else cfg.intermediate_size
+            f = cfg.final_ffn_width if index == cfg.block_count - 1 else cfg.intermediate_size
         self.heads, self.dim = cfg.num_attention_heads, cfg.head_dim
         self.dropout = cfg.attention_dropout
         self.attn_norm = nn.RMSNorm(d, eps=cfg.rms_norm_eps)
@@ -303,6 +311,33 @@ class ValueGatedLayer(nn.Module):
         return x + b.down((F.gelu(gate) if self.geglu else F.silu(gate)) * up), first_v
 
 
+class Binding(nn.Module):
+    """Write pairs at two depths. A late content query retrieves only the available prefix."""
+
+    def __init__(self, width, rank):
+        super().__init__()
+        self.query = nn.Linear(width, rank, bias=False)
+        self.key = nn.Linear(width, rank, bias=False)
+        self.value = nn.Linear(width, rank, bias=False)
+        self.out = nn.Linear(rank, width, bias=False)
+        for mod in (self.query, self.key, self.value):
+            nn.init.normal_(mod.weight, std=.02)
+        nn.init.zeros_(self.out.weight)
+
+    def forward(self, x, keys, payload, mask, cache, slot):
+        shape = (x.shape[-1],)
+        q = self.query(F.rms_norm(x, shape, eps=1e-6)).unsqueeze(1)
+        k = self.key(F.rms_norm(keys, shape, eps=1e-6)).unsqueeze(1)
+        v = self.value(F.rms_norm(payload, shape, eps=1e-6)).unsqueeze(1)
+        q = F.rms_norm(q.float(), (v.size(-1),), eps=1e-6).to(v.dtype)
+        k = F.rms_norm(k.float(), (v.size(-1),), eps=1e-6).to(v.dtype)
+        if cache is not None:
+            k, v = cache.update(k, v, slot)
+        y = F.scaled_dot_product_attention(q, k, v, attn_mask=mask,
+                                           is_causal=mask is None and x.shape[1] > 1)
+        return self.out(y.squeeze(1))
+
+
 class Refine(nn.Module):
     """Token-local hard routing to a second application of the same GEGLU.
 
@@ -335,9 +370,10 @@ class ValueGatedDecoder(nn.Module):
         super().__init__()
         self.config = cfg
         self.embed_tokens = nn.Embedding(cfg.vocab_size, cfg.hidden_size, cfg.pad_token_id)
-        self.layers = nn.ModuleList(ValueGatedLayer(cfg, i) for i in range(cfg.num_hidden_layers))
+        self.layers = nn.ModuleList(ValueGatedLayer(cfg, i) for i in range(cfg.block_count))
         self.norm = nn.RMSNorm(cfg.hidden_size, eps=cfg.rms_norm_eps)
         self.refine = Refine(cfg.hidden_size) if cfg.refine else None
+        self.binding = Binding(cfg.hidden_size, cfg.binding_rank) if cfg.binding_rank else None
 
     def forward(self, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None,
                 inputs_embeds=None, use_cache=None):
@@ -365,12 +401,19 @@ class ValueGatedDecoder(nn.Module):
             mask = None if dense else create_causal_mask(cfg, x, attention_mask, past_key_values, position_ids)
             delta_mask = attention_mask
         phases = _rotary(position_ids, cfg.head_dim, cfg.rope_theta)
-        first_v = None
+        first_v = keys = payload = None
         for depth, layer in enumerate(self.layers):
             layer_mask = delta_mask if layer.edit is not None else mask
             x, first_v = layer(x, phases, layer_mask, past_key_values, depth, first_v, delta_mask)
             if self.refine is not None and depth == cfg.delta_slots[-1]:
                 x = self.refine(x, layer.block)
+            if self.binding is not None:
+                if depth == cfg.delta_slots[0]:
+                    keys = x
+                if depth == cfg.delta_slots[-1]:
+                    payload = x
+        if self.binding is not None:
+            x = x + self.binding(x, keys, payload, mask, past_key_values, len(self.layers))
         return BaseModelOutputWithPast(last_hidden_state=self.norm(x),
                                        past_key_values=past_key_values if use_cache else None)
 

@@ -30,7 +30,7 @@ def whole() -> str:
 
 class Default(unittest.TestCase):
     def test_current_decoder_and_whole_word_predecessor(self):
-        self.assertEqual(common.DECODERS["value_gated"], ("vg", 7))
+        self.assertEqual(common.DECODERS["value_gated"], ("vg", 8))
         self.assertEqual(common.network("3.1"), 3)
         for version in (1, 2, "2.1", 3):
             self.assertEqual(common.network(version), version)

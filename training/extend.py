@@ -361,7 +361,7 @@ def main() -> None:
     start = time.perf_counter()
     trained, tokens = chat_phase(model, opt, train_recs, tok, eos, context, a.seed + 7919, steps, t,
                                  lr_schedule(a.lr, steps), metrics, 0, 0, 0, languages=langs,
-                                 ema=common.network(arch_version) in (3, 4, 5, 6, 7))
+                                 ema=common.network(arch_version) in (3, 4, 5, 6, 7, 8))
     seconds = time.perf_counter() - start
     export(model, ckpt / "final")
     hf_tokenizer(tok, chat=True).save_pretrained(ckpt / "final")

@@ -1005,6 +1005,13 @@ are optimiser steps at batch 256.
   the ten-epoch ranking open. Binding gained 12.7 replies on average.
   Bridge lost 29.3.
 
+- **F69. Binding after Refine gives a small gain on 0.39.0.**
+  In a [matched short comparison](confirm_sat/README.md#binding-and-the-second-geglu-pass-on-0390),
+  vg8 changed correct replies by +6 on S, −5 on M and +6 on L.
+  Mean dense text throughput fell 0.85%. Reusing the fused GEGLU
+  kernel for Refine alone did not improve speed. The six runs used
+  one seed and a partial epoch including 2,048-token book rows.
+
 ## Rules for every experiment
 
 1. **Fresh records from a generator.** Do not train from a small fixed
@@ -1160,7 +1167,9 @@ In order. Costs are estimates for RTX 3090s at about $0.20 an hour.
    accelerates both recurrent layers in text training (F65). The next
    three decoder trials left vg6.1 ahead on mean chat accuracy (F67).
    [vg7](confirm_sat/README.md#conditional-ffn-reuse-on-0380) reuses one
-   feed-forward block conditionally (F68). Check whether the gain holds
+   feed-forward block conditionally (F68).
+   [vg8](confirm_sat/README.md#binding-and-the-second-geglu-pass-on-0390)
+   adds a final attention head across depths (F69). Check whether the gain holds
    through full training with long book rows. Hold the decoder revision fixed for
    dataset comparisons. Track counting, uncertainty and
    paired book answers alongside general chat.
