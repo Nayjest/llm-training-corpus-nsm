@@ -49,7 +49,9 @@ New config runs train with [Value + Gated Attention](../README.md#value--gated-a
 at every size. To reproduce the legacy Qwen3 decoder add `legacy_qwen3: true`
 to a config row under `runs`. The agent passes `--legacy-qwen3` and tracks
 the separate `-qwen3v1` name. Every run's name ends with its decoder and
-version. New runs use [`-vg8.1`](../README.md#vg81). To continue a vg8 run,
+version. New runs use [`-vg9`](../README.md#vg9). To continue a vg8.1 run,
+set `legacy_vg81: true` on its original config row. The agent passes
+`--legacy-vg8.1` to keep the previous decoder. To continue a vg8 run,
 set `legacy_vg8: true` on its original config row. The agent passes
 `--legacy-vg8` to retain the original mixed-batch policy. To continue a vg7 run,
 set `legacy_vg7: true` on its original config row. The agent passes

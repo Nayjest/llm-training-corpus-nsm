@@ -3,7 +3,59 @@
 **Keep scalar Value mixing.** The ten-epoch C recipe now
 [raises the learning rate early](#early-learning-rate-on-0280) for
 S, M and L. This improved the overall benchmark on one seed with
-mixed results by language. New runs use [`vg8.1`](#compiling-mixed-length-vg8-batches-on-0390) at all sizes.
+mixed results by language. New runs use [`vg9`](#refine-and-binding-on-0390) at all sizes.
+
+## Refine and Binding on 0.39.0
+
+**Adopt [vg9](../../training/README.md#vg9) at every size.** The same
+learned scorer now decides whether to reuse the feed-forward block at
+each of the two recurrent layers. M accounts for 39 of the 54 extra
+correct replies. Moving Binding earlier and smoothing the gate both
+ranked below this change.
+
+Each cell counts correct whole replies on chat benchmark 7.0.0.
+Select by the unweighted mean over S, M and L and keep vg8.1 on a tie.
+
+| Decoder | S | M | L | Mean / 2,818 | Change in mean |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| vg8.1 control | 757 | 801 | 840 | 799.33 | 0.00 |
+| Earlier Binding | 725 | 785 | 820 | 776.67 | −22.67 |
+| Smooth Refine | 787 | 779 | 841 | 802.33 | +3.00 |
+| Refine at both layers | 767 | 840 | 845 | 817.33 | +18.00 |
+
+All twelve runs used the same 0.39.0 batches, tokenizer, C recipe,
+seed 0, target counts and generation settings. The training jobs
+matched initial weight hashes and parameter counts within each size.
+The short schedule has 2,500 text updates including 9,245 book
+passages of length 2,048, then 125 chat updates with EMA.
+Deterministic training used PyTorch kernels on RTX 3090s.
+A single short run per cell leaves full-training and seed effects open.
+
+Across 8,454 paired answers, vg9 gained 975 and lost 921. Net changes
+include +32 in Polish, +12 in Ukrainian and −2 in English. By skill,
+`belief` gained 7 and `logic` gained 5, while `count` lost 1 and
+`plan` lost 13. On the separate rule and event transfer test, source
+ranking stayed near chance (49.73% to 49.84%) and exact answers fell
+from 0.20% to 0.02%. The chat gain does not establish better general
+reasoning.
+
+| Size | vg8.1 text ms/step | vg9 text ms/step | vg8.1 generation ms | vg9 generation ms |
+| --- | ---: | ---: | ---: | ---: |
+| S | 69.9 | 72.3 | 579 | 405 |
+| M | 117.9 | 88.0 | 792 | 586 |
+| L | 164.0 | 159.9 | 465 | 470 |
+
+Text times are medians over nine 250-step intervals after step 250.
+Generation times are medians of three warm cached runs with 32 prompts
+of 96 tokens and 48 new tokens each. Hosts differed across cells.
+These timings cannot isolate the speed cost of the new pass.
+Training evaluates it densely. On a separate frozen chat sample the
+new gate selected 60.8%, 40.2% and 33.8% of input positions at the
+first recurrent layer on S, M and L respectively.
+
+[Protocol, code, generated answers and regraded results](https://github.com/Nayjest/llm-training-corpus-nsm/tree/c405ee62861556c542a6982d1ff0a5bf8d50be59/experiments/readout039)
+are on the research branch. The twelve completed runs cost about $0.75
+on Vast.ai including two interrupted starts on S.
 
 ## Compiling mixed-length vg8 batches on 0.39.0
 

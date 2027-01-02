@@ -80,21 +80,23 @@ def build(cfg: dict, vocab: int, eos: int, seed: int) -> Decoder:
     gated = m["arch"] == "value_gated"
     version = m.get("arch_version", DECODERS["value_gated"][1]) if gated else None
     widths = None
-    if network(version) in (3, 4, 5, 6, 7, 8):              # vg3.1 builds vg3's network (common.NETWORKS)
+    if network(version) in (3, 4, 5, 6, 7, 8, 9):              # vg3.1 builds vg3's network (common.NETWORKS)
         m, widths = vg3_shape(m, vocab)
     model = Qwen3ForCausalLM(config_of({"model": m, "books": cfg.get("books")}, vocab, eos))
     if gated:
-        if network(version) not in (1, 2, "2.1", 3, 4, 5, 6, 7, 8):
+        if network(version) not in (1, 2, "2.1", 3, 4, 5, 6, 7, 8, 9):
             raise ValueError(f"Unknown Value + Gated version {version}")
         model = from_qwen3(model, ffn_activation="silu" if version == 1 else "gelu", ffn_widths=widths)
-        if network(version) in (4, 5, 6, 7, 8):
-            _install_delta(model, dual=network(version) in (6, 7, 8))
-        if network(version) in (5, 6, 7, 8):
+        if network(version) in (4, 5, 6, 7, 8, 9):
+            _install_delta(model, dual=network(version) in (6, 7, 8, 9))
+        if network(version) in (5, 6, 7, 8, 9):
             _install_canon(model)
-        if network(version) in (7, 8):
+        if network(version) in (7, 8, 9):
             _install_refine(model)
-        if network(version) == 8:
+        if network(version) in (8, 9):
             _install_binding(model)
+        if network(version) == 9:
+            model.config.refine_both = True
     return prepare(model, cfg["model"])
 
 
