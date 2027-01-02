@@ -274,7 +274,9 @@ def turns(lang: Language, r: Record) -> list[tuple[str, str]]:
     """Each question of a record and its answer: one, or a follow-up's
     two or three."""
     first = question(lang, r)
-    out = [(typos.slipped(first, frame(lang.code), repr(r), typos.lexicon(lang.code)) if r.typed else first, answer(lang, r))]
+    if r.typed:
+        first = typos.slipped(first, frame(lang.code), repr(r), typos.lexicon(lang.code), euphonic=lang._euphonic)
+    out = [(first, answer(lang, r))]
     if r.kind == "follow":
         out.append((written(lang, elided(lang, r.rel, r.other), r.typed),
                     said(lang, r.rel, r.other)))

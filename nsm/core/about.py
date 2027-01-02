@@ -305,7 +305,9 @@ def frame(code: str) -> frozenset[str]:
 
 def render(lang: Language, r: Record) -> str:
     q = question(lang, r)
-    return f"> {typos.slipped(q, frame(lang.code), repr(r), typos.lexicon(lang.code)) if r.typed else q}\n< {reply(lang, r)}"
+    if r.typed:
+        q = typos.slipped(q, frame(lang.code), repr(r), typos.lexicon(lang.code), euphonic=lang._euphonic)
+    return f"> {q}\n< {reply(lang, r)}"
 
 
 def iter_records(lang: Language) -> Iterator[tuple[Record, str]]:

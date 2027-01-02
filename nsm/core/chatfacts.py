@@ -723,7 +723,8 @@ def as_typed(lang: Language, r: ChatRecord, text: str) -> str:
     lines = text.split("\n")
     i = next(n for n, line in enumerate(lines) if line.startswith("> "))
     said = lines[i][2:] if r.kind == "hello" else casual(lines[i][2:])
-    lines[i] = "> " + typos.slipped(said, frame(lang.code, r.kind), repr(r), typos.lexicon(lang.code))
+    lines[i] = "> " + typos.slipped(said, frame(lang.code, r.kind), repr(r), typos.lexicon(lang.code),
+                                    euphonic=lang._euphonic)
     return "\n".join(lines)
 
 
