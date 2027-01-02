@@ -40,6 +40,26 @@ the standard tokenizer, Canon-A, two recurrent layers and optimizer.
 The research modules are installed only by `candidates.candidate`.
 They are reconstructed from the arm identifier and a state dict.
 
+## Matched short run
+
+The actual screen uses a smaller sample of the one-epoch pack. The full
+release epoch is 6,623 text batches plus 331 chat batches. We took 2,500
+complete text batches and 125 complete chat batches at evenly spaced
+midpoints in order. All 12 models share the same pack and seed 0.
+The experiment measures early learning. It cannot establish the ranking
+after ten epochs. The original book and contrast counts describe the
+source pack only. In particular 3,130 of 5,358 contrast examples were
+delivered before subsampling.
+
+The source pack came from the CPU trainer in this checkout on Windows
+with `NSM_SCREEN=1`. Recreate it with `python -m experiments.depth038.prepare`,
+then use `python -m experiments.depth038.subset 2500` and
+`python -m experiments.depth038.lean pack`. The latter builds the bundle
+locally. Its `up` subcommand starts one interruptible GPU for all jobs.
+The SHA-256 for the sampled tensors is
+`3c7a98b8eb442ef7653d5af40406bec59cda1a152808021eb9e8216eafad6275`.
+See [measured throughput](speed/gpu.json) for the separate timing job.
+
 ## Evaluation
 
 Use seed 0, the six-language release 0.38.0, the C recipe, chat EMA and
